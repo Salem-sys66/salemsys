@@ -9,6 +9,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io"
 	"log"
 	"mime"
@@ -27,14 +28,89 @@ var siteFiles embed.FS
 
 const maxRequestBody = 16 * 1024
 const maxSubscriptionRequestBody = 1024
+const expertAutoSoftware = "Expert Automobile Algérie"
+
+// softwareCatalog lists the software names accepted by the portal; each one has its own inbox scope.
+var softwareCatalog = []string{
+	"FlexyCore (Télécoms & Grossistes)",
+	expertAutoSoftware,
+	"Imo-Promotion (Immobilier)",
+	"World-Bus (E-Commerce)",
+}
 
 type application struct {
 	db                      *sql.DB
 	adminEmail              string
 	adminPassword           string
+	softwareAdmins          []softwareAdmin
 	licenseServerURL        string
 	licenseServerAdminToken string
 	licenseServerHTTPClient *http.Client
+}
+
+// softwareAdmin can only read and update the inquiries of one software; PostgreSQL row-level security enforces it.
+type softwareAdmin struct {
+	Email    string `json:"email"`
+	Password string `json:"password"`
+	Software string `json:"software"`
+}
+
+// adminIdentity is the authenticated inbox scope. An empty Software means the global administrator.
+type adminIdentity struct {
+	Software string
+}
+
+type adminContextKey struct{}
+
+func (i adminIdentity) global() bool { return i.Software == "" }
+
+func (i adminIdentity) canActivateSubscriptions() bool {
+	return i.global() || i.Software == expertAutoSoftware
+}
+
+func adminFrom(r *http.Request) adminIdentity {
+	identity, _ := r.Context().Value(adminContextKey{}).(adminIdentity)
+	return identity
+}
+
+func validSoftware(name string) bool {
+	for _, candidate := range softwareCatalog {
+		if candidate == name {
+			return true
+		}
+	}
+	return false
+}
+
+// parseSoftwareAdmins reads the SOFTWARE_ADMINS secret: a JSON array of {"email","password","software"}.
+func parseSoftwareAdmins(raw, globalEmail string) ([]softwareAdmin, error) {
+	raw = strings.TrimSpace(raw)
+	if raw == "" {
+		return nil, nil
+	}
+	var admins []softwareAdmin
+	decoder := json.NewDecoder(strings.NewReader(raw))
+	decoder.DisallowUnknownFields()
+	if err := decoder.Decode(&admins); err != nil {
+		return nil, fmt.Errorf("SOFTWARE_ADMINS must be a JSON array of email, password and software: %w", err)
+	}
+	seen := map[string]bool{strings.ToLower(globalEmail): true}
+	for i := range admins {
+		admins[i].Email = strings.TrimSpace(admins[i].Email)
+		key := strings.ToLower(admins[i].Email)
+		switch {
+		case admins[i].Email == "" || len(admins[i].Email) > 254:
+			return nil, errors.New("SOFTWARE_ADMINS contains an invalid email")
+		case seen[key]:
+			return nil, fmt.Errorf("SOFTWARE_ADMINS email %q is duplicated or reuses the global administrator", admins[i].Email)
+		case len(admins[i].Password) < 16:
+			return nil, fmt.Errorf("SOFTWARE_ADMINS password for %q must contain at least 16 characters", admins[i].Email)
+		case !validSoftware(admins[i].Software):
+			return nil, fmt.Errorf("SOFTWARE_ADMINS software %q is not a known software", admins[i].Software)
+		}
+		seen[key] = true
+	}
+	return admins, nil
 }
 
 type inquiry struct {
@@ -83,6 +159,10 @@ func main() {
 	if len(adminPassword) < 16 {
 		log.Fatal("ADMIN_PASSWORD must contain at least 16 characters")
 	}
+	softwareAdmins, err := parseSoftwareAdmins(os.Getenv("SOFTWARE_ADMINS"), adminEmail)
+	if err != nil {
+		log.Fatal(err)
+	}
 
 	db, err := sql.Open("postgres", databaseURL)
 	if err != nil {
@@ -106,6 +186,7 @@ func main() {
 		db:                      db,
 		adminEmail:              adminEmail,
 		adminPassword:           adminPassword,
+		softwareAdmins:          softwareAdmins,
 		licenseServerURL:        licenseServerURL,
 		licenseServerAdminToken: licenseServerAdminToken,
 		licenseServerHTTPClient: &http.Client{
@@ -151,6 +232,10 @@ func main() {
 func (a *application) handleAdminSubscription(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
 		methodNotAllowed(w, http.MethodPost)
+		return
+	}
+	if !adminFrom(r).canActivateSubscriptions() {
+		writeJSON(w, http.StatusForbidden, map[string]string{"error": "This administrator cannot activate Expert Auto subscriptions."})
 		return
 	}
 	if a.licenseServerURL == "" || a.licenseServerAdminToken == "" {
@@ -304,7 +389,62 @@ func createSchema(ctx context.Context, db *sql.DB) error {
 		CREATE INDEX IF NOT EXISTS salemsys_inquiries_created_at_idx
 		ON salemsys_inquiries (created_at DESC)
 	`)
-	return err
+	if err != nil {
+		return err
+	}
+	return applyInquiryRLS(ctx, db)
+}
+
+const inquiryVisibility = `(COALESCE(current_setting('app.is_global_admin', true), '') = 'true'
+	OR software = NULLIF(current_setting('app.software', true), ''))`
+
+// applyInquiryRLS makes PostgreSQL itself enforce the inbox separation by software: anyone may add a request,
+// but only the global administrator, or the administrator of that software, can read or update it.
+func applyInquiryRLS(ctx context.Context, db *sql.DB) error {
+	tx, err := db.BeginTx(ctx, nil)
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback()
+	var bypassRLS bool
+	if err := tx.QueryRowContext(ctx, `SELECT rolsuper OR rolbypassrls FROM pg_roles WHERE rolname = current_user`).Scan(&bypassRLS); err != nil {
+		return fmt.Errorf("check PostgreSQL role privileges: %w", err)
+	}
+	if bypassRLS {
+		return errors.New("DATABASE_URL must use a role without SUPERUSER or BYPASSRLS, otherwise row-level security is not enforced")
+	}
+	if _, err := tx.ExecContext(ctx, `
+		ALTER TABLE salemsys_inquiries ENABLE ROW LEVEL SECURITY;
+		ALTER TABLE salemsys_inquiries FORCE ROW LEVEL SECURITY;
+		DROP POLICY IF EXISTS inquiries_public_insert ON salemsys_inquiries;
+		DROP POLICY IF EXISTS inquiries_software_select ON salemsys_inquiries;
+		DROP POLICY IF EXISTS inquiries_software_update ON salemsys_inquiries;
+		CREATE POLICY inquiries_public_insert ON salemsys_inquiries FOR INSERT WITH CHECK (true);
+		CREATE POLICY inquiries_software_select ON salemsys_inquiries FOR SELECT USING `+inquiryVisibility+`;
+		CREATE POLICY inquiries_software_update ON salemsys_inquiries FOR UPDATE USING `+inquiryVisibility+` WITH CHECK `+inquiryVisibility+`;
+	`); err != nil {
+		return fmt.Errorf("configure inquiry row-level security: %w", err)
+	}
+	return tx.Commit()
+}
+
+// scopedTx starts a transaction whose RLS context lasts only for that transaction.
+func (a *application) scopedTx(ctx context.Context, identity adminIdentity, authenticated bool) (*sql.Tx, error) {
+	tx, err := a.db.BeginTx(ctx, nil)
+	if err != nil {
+		return nil, err
+	}
+	globalAdmin := authenticated && identity.global()
+	software := ""
+	if authenticated {
+		software = identity.Software
+	}
+	if _, err := tx.ExecContext(ctx, `SELECT set_config('app.is_global_admin', $1, true), set_config('app.software', $2, true)`,
+		fmt.Sprint(globalAdmin), software); err != nil {
+		_ = tx.Rollback()
+		return nil, err
+	}
+	return tx, nil
 }
 
 func securityHeaders(next http.Handler) http.Handler {
@@ -409,11 +549,18 @@ func (a *application) handlePublicRequest(w http.ResponseWriter, r *http.Request
 
 	ctx, cancel := context.WithTimeout(r.Context(), 5*time.Second)
 	defer cancel()
-	_, err = a.db.ExecContext(ctx, `
+	tx, err := a.scopedTx(ctx, adminIdentity{}, false)
+	if err == nil {
+		defer tx.Rollback()
+		_, err = tx.ExecContext(ctx, `
 		INSERT INTO salemsys_inquiries
 			(id, request_type, software, period, name, email, message)
 		VALUES ($1, $2, $3, $4, $5, $6, $7)
 	`, id, input.Type, input.Software, input.Period, input.Name, input.Email, input.Message)
+		if err == nil {
+			err = tx.Commit()
+		}
+	}
 	if err != nil {
 		log.Printf("save SalemSys inquiry: %v", err)
 		writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "The request could not be saved. Please try again later."})
@@ -436,9 +583,7 @@ func validateInquiry(input inquiryInput) (inquiryInput, error) {
 	default:
 		return input, errors.New("Choose a valid request type.")
 	}
-	switch input.Software {
-	case "FlexyCore (Télécoms & Grossistes)", "Expert Automobile Algérie", "Imo-Promotion (Immobilier)", "World-Bus (E-Commerce)":
-	default:
+	if !validSoftware(input.Software) {
 		return input, errors.New("Choose a valid software.")
 	}
 	if input.Type == "subscription" {
@@ -467,15 +612,32 @@ func validateInquiry(input inquiryInput) (inquiryInput, error) {
 func (a *application) requireAdmin(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		email, password, ok := r.BasicAuth()
-		emailMatch := subtle.ConstantTimeCompare([]byte(email), []byte(a.adminEmail))
-		passwordMatch := subtle.ConstantTimeCompare([]byte(password), []byte(a.adminPassword))
-		if !ok || emailMatch != 1 || passwordMatch != 1 {
+		identity, authenticated := a.authenticateAdmin(email, password)
+		if !ok || !authenticated {
 			w.Header().Set("WWW-Authenticate", `Basic realm="SalemSys Inbox", charset="UTF-8"`)
 			writeJSON(w, http.StatusUnauthorized, map[string]string{"error": "Sign in to access the private inbox."})
 			return
 		}
-		next.ServeHTTP(w, r)
+		next.ServeHTTP(w, r.WithContext(context.WithValue(r.Context(), adminContextKey{}, identity)))
 	})
+}
+
+// authenticateAdmin checks every configured account without stopping at the first match.
+func (a *application) authenticateAdmin(email, password string) (adminIdentity, bool) {
+	var identity adminIdentity
+	authenticated := false
+	globalMatch := subtle.ConstantTimeCompare([]byte(email), []byte(a.adminEmail)) & subtle.ConstantTimeCompare([]byte(password), []byte(a.adminPassword))
+	if globalMatch == 1 {
+		authenticated = true
+	}
+	for _, admin := range a.softwareAdmins {
+		match := subtle.ConstantTimeCompare([]byte(email), []byte(admin.Email)) & subtle.ConstantTimeCompare([]byte(password), []byte(admin.Password))
+		if match == 1 && !authenticated {
+			identity = adminIdentity{Software: admin.Software}
+			authenticated = true
+		}
+	}
+	return identity, authenticated
 }
 
 func (a *application) handleAdminRequests(w http.ResponseWriter, r *http.Request) {
@@ -502,7 +664,15 @@ func (a *application) handleAdminRequests(w http.ResponseWriter, r *http.Request
 func (a *application) listInquiries(w http.ResponseWriter, r *http.Request) {
 	ctx, cancel := context.WithTimeout(r.Context(), 5*time.Second)
 	defer cancel()
-	rows, err := a.db.QueryContext(ctx, `
+	identity := adminFrom(r)
+	tx, err := a.scopedTx(ctx, identity, true)
+	if err != nil {
+		log.Printf("open SalemSys inbox scope: %v", err)
+		writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "The private inbox is temporarily unavailable."})
+		return
+	}
+	defer tx.Rollback()
+	rows, err := tx.QueryContext(ctx, `
 		SELECT id, request_type, software, period, name, email, message, status, created_at
 		FROM salemsys_inquiries
 		ORDER BY created_at DESC
@@ -530,7 +700,11 @@ func (a *application) listInquiries(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "The private inbox could not be read."})
 		return
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"requests": requests})
+	writeJSON(w, http.StatusOK, map[string]any{
+		"requests":                   requests,
+		"scope":                      identity.Software,
+		"can_activate_subscriptions": identity.canActivateSubscriptions(),
+	})
 }
 
 func (a *application) updateInquiryStatus(w http.ResponseWriter, r *http.Request, id string) {
@@ -554,7 +728,14 @@ func (a *application) updateInquiryStatus(w http.ResponseWriter, r *http.Request
 	}
 	ctx, cancel := context.WithTimeout(r.Context(), 5*time.Second)
 	defer cancel()
-	result, err := a.db.ExecContext(ctx, `UPDATE salemsys_inquiries SET status=$1 WHERE id=$2`, input.Status, id)
+	tx, err := a.scopedTx(ctx, adminFrom(r), true)
+	if err != nil {
+		log.Printf("open SalemSys inbox scope: %v", err)
+		writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "The request could not be updated."})
+		return
+	}
+	defer tx.Rollback()
+	result, err := tx.ExecContext(ctx, `UPDATE salemsys_inquiries SET status=$1 WHERE id=$2`, input.Status, id)
 	if err != nil {
 		log.Printf("update SalemSys inquiry status: %v", err)
 		writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "The request could not be updated."})
@@ -568,6 +749,11 @@ func (a *application) updateInquiryStatus(w http.ResponseWriter, r *http.Request
 	}
 	if updated == 0 {
 		writeJSON(w, http.StatusNotFound, map[string]string{"error": "Request not found."})
+		return
+	}
+	if err := tx.Commit(); err != nil {
+		log.Printf("commit SalemSys inquiry update: %v", err)
+		writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "The request could not be updated."})
 		return
 	}
 	writeJSON(w, http.StatusOK, map[string]string{"message": "Request updated."})

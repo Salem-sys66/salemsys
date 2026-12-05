@@ -117,7 +117,8 @@
         </div>
       </div>
       <p class="status" id="inboxStatus" role="status" aria-live="polite"></p>
-      <section class="panel admin-panel" aria-labelledby="subscriptionTitle">
+      <p id="scopeNote"></p>
+      <section class="panel admin-panel" id="subscriptionPanel" aria-labelledby="subscriptionTitle">
         <h2 id="subscriptionTitle">Activer ou renouveler un abonnement Expert Auto</h2>
         <p>Après confirmation manuelle du paiement, saisis le code affiché sur le PC du client. L’abonnement est lié à cet ordinateur; un renouvellement prolonge la date d’échéance actuelle.</p>
         <form id="subscriptionForm">
@@ -262,6 +263,10 @@
       setStatus(document.getElementById("inboxStatus"), "Chargement…", false);
       const result = await api("/api/admin/requests", { method: "GET" }, auth);
       renderRequests(result.requests);
+      document.getElementById("scopeNote").textContent = result.scope
+        ? "Accès limité aux demandes du logiciel : " + result.scope + "."
+        : "Accès global : demandes de tous les logiciels.";
+      document.getElementById("subscriptionPanel").hidden = !result.can_activate_subscriptions;
       setStatus(document.getElementById("inboxStatus"), "", false);
     }
 

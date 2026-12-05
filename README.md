@@ -26,6 +26,35 @@ To issue Expert Auto subscriptions from `/admin`, also configure
 sent to the browser. If these variables are missing, the inbox still works but
 subscription activation reports that the service is not configured.
 
+## Separating software with PostgreSQL row-level security
+
+Every request is stored with its `software`, and PostgreSQL row-level security (RLS) on
+`salemsys_inquiries` enforces who can see it, even if the application code had a bug:
+
+- Anyone can submit a request through the public form; nobody can read it without an authenticated scope.
+- The global administrator (`ADMIN_EMAIL` / `ADMIN_PASSWORD`) sees and updates every software.
+- Optional per-software administrators only see and update the requests of their own software.
+  Configure them with the secret `SOFTWARE_ADMINS`, a JSON array (passwords of at least 16 characters,
+  software names exactly as listed in the portal form):
+
+  ```json
+  [{"email":"auto@example.com","password":"a-unique-password-123","software":"Expert Automobile Algérie"}]
+  ```
+
+  Only the Expert Auto scope (and the global administrator) can activate Expert Auto subscriptions.
+
+The service refuses to start if `DATABASE_URL` uses a role with `SUPERUSER` or `BYPASSRLS`, because RLS would
+then not apply. On Neon, roles created in the console have `BYPASSRLS`: create a dedicated role with SQL instead and
+use it in `DATABASE_URL`:
+
+```sql
+CREATE ROLE salemsys_app LOGIN PASSWORD 'use-a-long-unique-password' NOSUPERUSER NOBYPASSRLS;
+GRANT ALL ON SCHEMA public TO salemsys_app;
+```
+
+The role creates and owns the `salemsys_inquiries` table at first start. To run the RLS integration test, set
+`TEST_DATABASE_URL` to a PostgreSQL URL for such a role; the test is skipped otherwise.
+
 ## Deploying on Render
 
 Deploy this repository as a **Go Web Service**, not as a static site:

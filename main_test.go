@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -226,5 +227,83 @@ func TestHandleAdminSubscriptionForwardsPrivateGrant(t *testing.T) {
 	}
 	if !strings.Contains(response.Body.String(), `"expires_at":"2027-01-03T02:00:00Z"`) {
 		t.Fatalf("response does not contain the expiration: %s", response.Body.String())
+	}
+}
+
+func TestParseSoftwareAdmins(t *testing.T) {
+	valid := `[{"email":"flexy@example.com","password":"a-unique-password-123","software":"FlexyCore (Télécoms & Grossistes)"}]`
+	admins, err := parseSoftwareAdmins(valid, "admin@example.com")
+	if err != nil || len(admins) != 1 || admins[0].Software != "FlexyCore (Télécoms & Grossistes)" {
+		t.Fatalf("parseSoftwareAdmins() = %#v, %v", admins, err)
+	}
+	if admins, err := parseSoftwareAdmins("", "admin@example.com"); err != nil || admins != nil {
+		t.Fatalf("empty SOFTWARE_ADMINS = %#v, %v", admins, err)
+	}
+	invalid := map[string]string{
+		"short password":   `[{"email":"a@example.com","password":"short","software":"Expert Automobile Algérie"}]`,
+		"unknown software": `[{"email":"a@example.com","password":"a-unique-password-123","software":"Autre"}]`,
+		"global email":     `[{"email":"ADMIN@example.com","password":"a-unique-password-123","software":"Expert Automobile Algérie"}]`,
+		"duplicate email":  `[{"email":"a@example.com","password":"a-unique-password-123","software":"Expert Automobile Algérie"},{"email":"a@example.com","password":"another-unique-password","software":"World-Bus (E-Commerce)"}]`,
+		"unknown field":    `[{"email":"a@example.com","password":"a-unique-password-123","software":"Expert Automobile Algérie","role":"root"}]`,
+	}
+	for name, raw := range invalid {
+		if _, err := parseSoftwareAdmins(raw, "admin@example.com"); err == nil {
+			t.Errorf("%s: invalid SOFTWARE_ADMINS accepted", name)
+		}
+	}
+}
+
+func TestRequireAdminSetsSoftwareScope(t *testing.T) {
+	app := &application{
+		adminEmail:    "admin@example.com",
+		adminPassword: "a-unique-password-123",
+		softwareAdmins: []softwareAdmin{
+			{Email: "flexy@example.com", Password: "flexy-unique-password-1", Software: "FlexyCore (Télécoms & Grossistes)"},
+		},
+	}
+	var got adminIdentity
+	handler := app.requireAdmin(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		got = adminFrom(r)
+		w.WriteHeader(http.StatusNoContent)
+	}))
+	tests := []struct {
+		name, email, password string
+		wantCode              int
+		wantSoftware          string
+	}{
+		{name: "global administrator", email: "admin@example.com", password: "a-unique-password-123", wantCode: http.StatusNoContent},
+		{name: "software administrator", email: "flexy@example.com", password: "flexy-unique-password-1", wantCode: http.StatusNoContent, wantSoftware: "FlexyCore (Télécoms & Grossistes)"},
+		{name: "software administrator wrong password", email: "flexy@example.com", password: "a-unique-password-123", wantCode: http.StatusUnauthorized},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			got = adminIdentity{Software: "unset"}
+			request := httptest.NewRequest(http.MethodGet, "/api/admin/requests", nil)
+			request.SetBasicAuth(test.email, test.password)
+			response := httptest.NewRecorder()
+			handler.ServeHTTP(response, request)
+			if response.Code != test.wantCode {
+				t.Fatalf("status = %d, want %d", response.Code, test.wantCode)
+			}
+			if test.wantCode == http.StatusNoContent && got.Software != test.wantSoftware {
+				t.Fatalf("identity software = %q, want %q", got.Software, test.wantSoftware)
+			}
+		})
+	}
+}
+
+func TestSubscriptionActivationIsLimitedToExpertAuto(t *testing.T) {
+	app := &application{licenseServerURL: "https://licenses.example.com", licenseServerAdminToken: "server-side-secret"}
+	for _, software := range []string{"FlexyCore (Télécoms & Grossistes)", "World-Bus (E-Commerce)"} {
+		request := httptest.NewRequest(http.MethodPost, "/api/admin/subscriptions", strings.NewReader(`{}`))
+		request = request.WithContext(context.WithValue(request.Context(), adminContextKey{}, adminIdentity{Software: software}))
+		response := httptest.NewRecorder()
+		app.handleAdminSubscription(response, request)
+		if response.Code != http.StatusForbidden {
+			t.Errorf("%s: status = %d, want %d", software, response.Code, http.StatusForbidden)
+		}
+	}
+	if !(adminIdentity{Software: expertAutoSoftware}).canActivateSubscriptions() || !(adminIdentity{}).canActivateSubscriptions() {
+		t.Fatal("Expert Auto and global administrators must be able to activate subscriptions")
 	}
 }
