@@ -161,7 +161,7 @@
     .spec-row span { color: var(--text-muted); }
 
     /* Cards Grid */
-    .cards-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+    .cards-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 18px; }
     .mini-card {
       background: linear-gradient(145deg, rgba(18, 16, 43, 0.76), rgba(8, 10, 27, 0.82)); border: 1px solid var(--border);
       border-radius: 18px; padding: 22px; box-shadow: var(--shadow); backdrop-filter: blur(14px);
@@ -267,12 +267,7 @@
         <h2 data-i18n="sol_title">Découvrez chaque logiciel SalemSys en détail</h2>
         <p data-i18n="sol_sub">Choisissez un logiciel pour consulter ses fonctionnalités, demander une démonstration ou préparer un abonnement mensuel ou annuel.</p>
       </div>
-      <div class="suite-tabs">
-        <button class="tab-btn active" onclick="showProduct('flexy', this)">📡 FlexyCore (Télécoms)</button>
-        <button class="tab-btn" onclick="showProduct('auto', this)">🚗 Expert Automobile Algérie</button>
-        <button class="tab-btn" onclick="showProduct('imo', this)">🏢 Imo-Promotion</button>
-        <button class="tab-btn" onclick="showProduct('worldbus', this)">🛒 World-Bus (E-Commerce)</button>
-      </div>
+      <div class="suite-tabs" id="suiteTabs" role="tablist"></div>
 
       <div class="showcase-box" id="showcaseBox"></div>
     </div>
@@ -284,55 +279,7 @@
         <h2 data-i18n="all_title">L'écosystème logiciel SalemSys</h2>
         <p data-i18n="all_sub">Chaque logiciel fonctionne sur une infrastructure indépendante pour garantir rapidité et disponibilité continue.</p>
       </div>
-      <div class="cards-grid">
-        <div class="mini-card">
-          <div>
-            <div class="mini-icon">📡</div>
-            <h3 style="margin:12px 0 8px">FlexyCore</h3>
-            <p style="color:var(--text-muted); font-size:0.9rem">Gestion des ventes, clients, caisse, stocks et rapports pour boutiques et grossistes télécom.</p>
-          </div>
-          <div class="mini-actions">
-            <a href="https://flexycore.onrender.com/app" target="_blank" rel="noopener noreferrer" class="btn-primary" data-i18n="open_demo">Ouvrir la démo</a>
-            <button type="button" class="btn-ghost" data-i18n="subscribe" onclick="requestSoftware('FlexyCore (Télécoms & Grossistes)','subscription')">Abonnement</button>
-          </div>
-        </div>
-
-        <div class="mini-card">
-          <div>
-            <div class="mini-icon">🚗</div>
-            <h3 style="margin:12px 0 8px">Expert Auto Algérie</h3>
-            <p style="color:var(--text-muted); font-size:0.9rem">Cabinets d'expertise automobile : dossiers sinistres, photos sans doublons et rapports Word/PDF.</p>
-            <p data-i18n="auto_web_note" style="color:var(--text-muted); font-size:0.85rem; margin-top:8px">La version web est en préparation. L’accès sera proposé par abonnement mensuel ou annuel, sans téléchargement du logiciel.</p>
-          </div>
-          <div class="mini-actions">
-            <button type="button" class="btn-ghost" data-i18n="subscribe" onclick="requestSoftware('Expert Automobile Algérie','subscription')">Abonnement</button>
-          </div>
-        </div>
-
-        <div class="mini-card">
-          <div>
-            <div class="mini-icon">🏢</div>
-            <h3 style="margin:12px 0 8px">Imo-Promotion</h3>
-            <p style="color:var(--text-muted); font-size:0.9rem">Promoteurs immobiliers : suivi des projets, réservation des lots/appartements, échéanciers clients et encaissements.</p>
-          </div>
-          <div class="mini-actions">
-            <button type="button" class="btn-primary" data-i18n="request_demo" onclick="requestSoftware('Imo-Promotion (Immobilier)','demo')">Demander une démo</button>
-            <button type="button" class="btn-ghost" data-i18n="subscribe" onclick="requestSoftware('Imo-Promotion (Immobilier)','subscription')">Abonnement</button>
-          </div>
-        </div>
-
-        <div class="mini-card">
-          <div>
-            <div class="mini-icon">🛒</div>
-            <h3 style="margin:12px 0 8px">World-Bus</h3>
-            <p style="color:var(--text-muted); font-size:0.9rem">Logiciel E-Commerce & vente en ligne : boutique rapide, gestion des commandes, suivi des livraisons 58 wilayas et caisse.</p>
-          </div>
-          <div class="mini-actions">
-            <button type="button" class="btn-primary" data-i18n="request_demo" onclick="requestSoftware('World-Bus (E-Commerce)','demo')">Demander une démo</button>
-            <button type="button" class="btn-ghost" data-i18n="subscribe" onclick="requestSoftware('World-Bus (E-Commerce)','subscription')">Abonnement</button>
-          </div>
-        </div>
-      </div>
+      <div class="cards-grid" id="cardsGrid"></div>
     </div>
   </section>
 
@@ -360,12 +307,7 @@
           <div class="form-grid">
             <div class="form-group">
               <label for="softSelect" data-i18n="field_software">Logiciel souhaité *</label>
-              <select id="softSelect" name="software" required>
-                <option value="FlexyCore (Télécoms & Grossistes)" data-i18n="product_flexy">FlexyCore (Télécoms & Grossistes)</option>
-                <option value="Expert Automobile Algérie" data-i18n="product_auto">Expert Automobile Algérie</option>
-                <option value="Imo-Promotion (Immobilier)" data-i18n="product_imo">Imo-Promotion (Promotion Immobilière)</option>
-                <option value="World-Bus (E-Commerce)" data-i18n="product_worldbus">World-Bus (Logiciel E-Commerce)</option>
-              </select>
+              <select id="softSelect" name="software" required></select>
             </div>
             <div class="form-group">
               <label for="typeSelect" data-i18n="field_type">Type de demande *</label>
@@ -421,130 +363,107 @@
   </footer>
 
   <script>
-    const products = {
-      flexy: {
-        badge: 'EN LIGNE • SAAS',
-        live: true,
-        title: 'FlexyCore — Distribution Télécom & Grossistes',
-        desc: 'La solution complète pour super-grossistes, grossistes et boutiques Flexy (Mobilis, Djezzy, Ooredoo) en Algérie.',
-        features: [
-          'Ventes rapides, caisse en temps réel et calcul automatique des marges',
-          'Suivi des dettes kiosques & validation des reçus BaridiMob / CCP',
-          'Gestion des produits et services télécom avec saisie manuelle des opérations',
-          'Exports opérationnels en PDF et Excel (.xlsx)'
-        ],
-        specs: [
-          ['Plateformes', 'Application Web Cloud (PC et mobile)'],
-          ['Abonnement mensuel', '7 000 DA • 10 000 DA • 15 000 DA'],
-          ['Abonnement annuel', 'Tarif à confirmer'],
-          ['Base de données', 'Multi-organisations strictement isolées'],
-          ['Activation', 'Après vérification manuelle de la demande']
-        ],
-        demoText: '🚀 Ouvrir la démo FlexyCore',
-        demoUrl: 'https://flexycore.onrender.com/app',
-        subscriptionText: 'Choisir un abonnement FlexyCore',
-        selectVal: 'FlexyCore (Télécoms & Grossistes)'
-      },
-      auto: {
-        badge: "VERSION WEB EN PRÉPARATION • ABONNEMENT",
-        live: false,
-        title: 'Expert Automobile Algérie — Gestion de Cabinets',
-        desc: 'Logiciel métier conçu avec des experts automobiles en Algérie pour accélérer la rédaction des rapports de sinistres.',
-        features: [
-          'Identification rapide véhicule (Châssis/VIN, Immatriculation, Genre, Énergie, Carrosserie)',
-          "Importation intelligente des photos d'expertise sans doublons (PC & carte mémoire)",
-          'Génération automatique des rapports Word (.docx) et PDF conformes aux assurances DZ',
-          'Sauvegarde locale fiable des dossiers et des photos'
-        ],
-        specs: [
-          ['Plateformes', 'Application web en préparation'],
-          ['Formats générés', 'Rapports Word et PDF'],
-          ['Abonnement', 'Mensuel ou annuel, tarif sur demande'],
-          ['Accès', 'Aucun téléchargement; ouverture dans le navigateur après disponibilité']
-        ],
-        demoUrl: '',
-        demoPending: true,
-        subscriptionText: 'Choisir un abonnement Expert Auto',
-        selectVal: 'Expert Automobile Algérie'
-      },
-      imo: {
-        badge: 'PROMOTION IMMOBILIÈRE DZ',
-        live: false,
-        title: 'Imo-Promotion — Gestion des Projets & Acquéreurs',
-        desc: 'Pilotez vos résidences, la commercialisation des lots et les tranches de paiement de vos clients.',
-        features: [
-          'Suivi par projet, bloc, étage et statut des appartements/locaux',
-          'Gestion des contrats de réservation et échéanciers de versements',
-          "Historique des encaissements et alertes d'échéances",
-          'Tableaux de bord financiers par projet immobilier'
-        ],
-        specs: [
-          ['Cible', 'Promoteurs immobiliers & agences'],
-          ['Abonnement', 'Mensuel ou annuel, tarif sur demande'],
-          ['Déploiement', 'À confirmer selon le projet'],
-          ['Accès', 'Sur demande']
-        ],
-        demoText: 'Demander une démonstration Imo-Promotion',
-        demoUrl: '',
-        subscriptionText: 'Choisir un abonnement Imo-Promotion',
-        selectVal: 'Imo-Promotion (Immobilier)'
-      },
-      worldbus: {
-        badge: 'COMMERCE & LIVRAISON 58 WILAYAS',
-        live: false,
-        title: 'World-Bus — Logiciel E-Commerce & Vente en Ligne',
-        desc: 'La plateforme E-Commerce pensée pour les boutiques, marques et distributeurs en Algérie (COD & 58 wilayas).',
-        features: [
-          'Catalogue produits moderne ultra-rapide sur smartphone et PC',
-          "Tunnel de commande simplifié adapté aux 58 wilayas d'Algérie",
-          'Moyens de paiement des boutiques selon les options activées par chaque commerçant',
-          'Confirmation des commandes, gestion du stock et suivi des retours',
-          'Tableau de bord des ventes, livraisons et bénéfices nets'
-        ],
-        specs: [
-          ['Logiciel', 'World-Bus E-Commerce Suite'],
-          ['Abonnement', 'Mensuel ou annuel, tarif sur demande'],
-          ['Compatibilité', 'Web, téléphone et ordinateur'],
-          ['Accès', 'Sur demande']
-        ],
-        demoText: 'Demander une démonstration World-Bus',
-        demoUrl: '',
-        subscriptionText: 'Choisir un abonnement World-Bus',
-        selectVal: 'World-Bus (E-Commerce)'
-      }
-    };
+    let catalogEntries = [];
+    let currentProduct = '';
+    const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
 
-    function showProduct(key, btnEl) {
-      if (btnEl) {
-        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-        btnEl.classList.add('active');
+    function renderTabs() {
+      document.getElementById('suiteTabs').innerHTML = catalogEntries.map(entry =>
+        `<button type="button" class="tab-btn${entry.id === currentProduct ? ' active' : ''}" role="tab" aria-selected="${entry.id === currentProduct}" data-product="${esc(entry.id)}">${esc(entry.tab_label)}</button>`
+      ).join('');
+    }
+
+    function renderCards() {
+      const text = i18n[currentLang];
+      document.getElementById('cardsGrid').innerHTML = catalogEntries.map(entry => {
+        let demoButton = '';
+        if (entry.demo.type === 'link') {
+          demoButton = `<a href="${esc(entry.demo.url)}" target="_blank" rel="noopener noreferrer" class="btn-primary" data-i18n="open_demo">${esc(text.open_demo)}</a>`;
+        } else if (entry.demo.type === 'request') {
+          demoButton = `<button type="button" class="btn-primary" data-i18n="request_demo" data-request-software="${esc(entry.name)}" data-request-type="demo">${esc(text.request_demo)}</button>`;
+        }
+        return `<div class="mini-card">
+          <div>
+            <div class="mini-icon">${esc(entry.icon)}</div>
+            <h3 style="margin:12px 0 8px">${esc(entry.card_title)}</h3>
+            <p style="color:var(--text-muted); font-size:0.9rem">${esc(entry.card_summary)}</p>
+            ${entry.card_note ? `<p style="color:var(--text-muted); font-size:0.85rem; margin-top:8px">${esc(entry.card_note)}</p>` : ''}
+          </div>
+          <div class="mini-actions">
+            ${demoButton}
+            <button type="button" class="btn-ghost" data-i18n="subscribe" data-request-software="${esc(entry.name)}" data-request-type="subscription">${esc(text.subscribe)}</button>
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    function renderSoftwareOptions() {
+      const select = document.getElementById('softSelect');
+      const previous = select.value;
+      select.innerHTML = catalogEntries.map(entry =>
+        `<option value="${esc(entry.name)}">${esc(currentLang === 'ar' && entry.option_label_ar ? entry.option_label_ar : entry.option_label)}</option>`
+      ).join('');
+      if (previous) select.value = previous;
+    }
+
+    function showProduct(key) {
+      const entry = catalogEntries.find(item => item.id === key);
+      if (!entry) return;
+      currentProduct = key;
+      renderTabs();
+      const text = i18n[currentLang];
+      let demoAction = '';
+      if (entry.demo.type === 'pending') {
+        demoAction = `<button type="button" class="btn-ghost" disabled>${esc(entry.demo.text)}</button>`;
+      } else if (entry.demo.type === 'link') {
+        demoAction = `<a href="${esc(entry.demo.url)}" target="_blank" rel="noopener noreferrer" class="btn-primary">${esc(entry.demo.text)}</a>`;
+      } else {
+        demoAction = `<button type="button" class="btn-primary" data-request-software="${esc(entry.name)}" data-request-type="demo">${esc(entry.demo.text)}</button>`;
       }
-      const p = products[key];
-      const box = document.getElementById('showcaseBox');
-      const demoAction = p.demoPending
-        ? `<button type="button" class="btn-ghost" disabled data-i18n="auto_web_pending">${i18n[currentLang].auto_web_pending}</button>`
-        : p.demoUrl
-        ? `<a href="${p.demoUrl}" ${p.demoDownload ? `download="${p.demoDownload}"` : 'target="_blank" rel="noopener noreferrer"'} class="btn-primary">${p.demoText}</a>`
-        : `<button type="button" class="btn-primary" onclick="requestSoftware('${p.selectVal}','demo')">${p.demoText}</button>`;
-      box.innerHTML = `
+      const trialNote = entry.trial_days > 0
+        ? `<p style="color:var(--emerald); font-weight:700; margin-bottom:14px">${esc(text.trial_note.replace('{days}', entry.trial_days))}</p>`
+        : '';
+      document.getElementById('showcaseBox').innerHTML = `
         <div>
-          <span class="badge-status ${p.live ? 'live' : ''}">${p.badge}</span>
-          <h3>${p.title}</h3>
-          <p>${p.desc}</p>
+          <span class="badge-status ${entry.live ? 'live' : ''}">${esc(entry.badge)}</span>
+          <h3>${esc(entry.title)}</h3>
+          <p>${esc(entry.description)}</p>
+          ${trialNote}
           <ul class="check-list">
-            ${p.features.map(f => `<li>${f}</li>`).join('')}
+            ${entry.features.map(feature => `<li>${esc(feature)}</li>`).join('')}
           </ul>
           <div class="product-actions">
             ${demoAction}
-            <button type="button" class="btn-ghost" onclick="requestSoftware('${p.selectVal}','subscription')">${p.subscriptionText}</button>
+            <button type="button" class="btn-ghost" data-request-software="${esc(entry.name)}" data-request-type="subscription">${esc(entry.subscription_text)}</button>
           </div>
         </div>
         <div class="spec-panel">
           <strong style="color:var(--gold);font-size:0.95rem">Fiche Technique</strong>
-          ${p.specs.map(s => `<div class="spec-row"><span>${s[0]}</span><strong>${s[1]}</strong></div>`).join('')}
+          ${entry.specs.map(spec => `<div class="spec-row"><span>${esc(spec[0])}</span><strong>${esc(spec[1])}</strong></div>`).join('')}
         </div>
       `;
     }
+
+    async function loadCatalog() {
+      try {
+        const response = await fetch('/api/public/catalog');
+        if (!response.ok) throw new Error('catalog unavailable');
+        catalogEntries = (await response.json()).software || [];
+      } catch (error) {
+        document.getElementById('showcaseBox').textContent = i18n[currentLang].catalog_failed;
+        return;
+      }
+      renderCards();
+      renderSoftwareOptions();
+      showProduct(catalogEntries.length ? catalogEntries[0].id : '');
+    }
+
+    document.addEventListener('click', event => {
+      const button = event.target.closest('[data-product]');
+      if (button) { showProduct(button.dataset.product); return; }
+      const request = event.target.closest('[data-request-software]');
+      if (request) requestSoftware(request.dataset.requestSoftware, request.dataset.requestType);
+    });
 
     function requestSoftware(name, type) {
       const sel = document.getElementById('softSelect');
@@ -617,6 +536,8 @@
         all_sub: "Chaque logiciel est proposé par abonnement mensuel ou annuel. Les accès web sont activés selon la disponibilité du logiciel.",
         open_demo: "Ouvrir la démo",request_demo: "Demander une démo",subscribe: "Abonnement",
         product_flexy: "FlexyCore (Télécoms & Grossistes)",product_auto: "Expert Automobile Algérie",
+        trial_note: "Essai gratuit de {days} jours, puis abonnement mensuel ou annuel pour continuer.",
+        catalog_failed: "Le catalogue des logiciels est momentanément indisponible. Réessayez plus tard.",
         auto_web_note: "La version web est en préparation. L’accès sera proposé par abonnement mensuel ou annuel, sans téléchargement du logiciel.",
         auto_web_pending: "Version web en préparation",
         product_imo: "Imo-Promotion (Promotion Immobilière)",product_worldbus: "World-Bus (Logiciel E-Commerce)",
@@ -649,6 +570,8 @@
         all_sub: "تُقدَّم جميع البرامج باشتراك شهري أو سنوي. ويتم تفعيل الوصول عبر الويب حسب توفر كل برنامج.",
         open_demo: "افتح النسخة التجريبية",request_demo: "اطلب تجربة",subscribe: "اشتراك",
         product_flexy: "FlexyCore (الاتصالات وتجار الجملة)",product_auto: "Expert Auto Algérie",
+        trial_note: "تجربة مجانية لمدة {days} يوماً، ثم اشتراك شهري أو سنوي للمتابعة.",
+        catalog_failed: "كتالوج البرامج غير متاح مؤقتاً. حاول مرة أخرى لاحقاً.",
         auto_web_note: "نسخة الويب قيد التحضير. سيكون الوصول عبر اشتراك شهري أو سنوي، دون تنزيل البرنامج.",
         auto_web_pending: "نسخة الويب قيد التحضير",
         product_imo: "Imo-Promotion (الترقية العقارية)",product_worldbus: "World-Bus (التجارة الإلكترونية)",
@@ -685,12 +608,14 @@
         const key = el.getAttribute('data-i18n-placeholder');
         if (i18n[currentLang][key]) el.placeholder = i18n[currentLang][key];
       });
+      renderSoftwareOptions();
+      showProduct(currentProduct);
     }
 
     document.getElementById('typeSelect').addEventListener('change', updateRequestFields);
     document.getElementById('requestForm').addEventListener('submit', sendRequest);
     updateRequestFields();
-    showProduct('flexy');
+    loadCatalog();
   </script>
 </body>
 </html>

@@ -1,0 +1,135 @@
+[
+  {
+    "id": "flexycore",
+    "name": "FlexyCore (Télécoms & Grossistes)",
+    "option_label": "FlexyCore (Télécoms & Grossistes)",
+    "option_label_ar": "FlexyCore (الاتصالات وتجار الجملة)",
+    "tab_label": "📡 FlexyCore (Télécoms)",
+    "icon": "📡",
+    "card_title": "FlexyCore",
+    "card_summary": "Gestion des ventes, clients, caisse, stocks et rapports pour boutiques et grossistes télécom.",
+    "live": true,
+    "badge": "EN LIGNE • SAAS",
+    "title": "FlexyCore — Distribution Télécom & Grossistes",
+    "description": "La solution complète pour super-grossistes, grossistes et boutiques Flexy (Mobilis, Djezzy, Ooredoo) en Algérie.",
+    "features": [
+      "Ventes rapides, caisse en temps réel et calcul automatique des marges",
+      "Suivi des dettes kiosques & validation des reçus BaridiMob / CCP",
+      "Gestion des produits et services télécom avec saisie manuelle des opérations",
+      "Exports opérationnels en PDF et Excel (.xlsx)"
+    ],
+    "specs": [
+      ["Plateformes", "Application Web Cloud (PC et mobile)"],
+      ["Essai", "15 jours, puis abonnement"],
+      ["Abonnement mensuel", "7 000 DA • 10 000 DA • 15 000 DA"],
+      ["Abonnement annuel", "Tarif à confirmer"],
+      ["Base de données", "Multi-organisations strictement isolées"],
+      ["Activation", "Après vérification manuelle de la demande"]
+    ],
+    "trial_days": 15,
+    "demo": {
+      "type": "link",
+      "text": "🚀 Ouvrir la démo FlexyCore",
+      "url": "https://flexycore.onrender.com/app"
+    },
+    "subscription_text": "Choisir un abonnement FlexyCore"
+  },
+  {
+    "id": "expert-auto",
+    "name": "Expert Automobile Algérie",
+    "option_label": "Expert Automobile Algérie",
+    "option_label_ar": "Expert Auto Algérie",
+    "tab_label": "🚗 Expert Automobile Algérie",
+    "icon": "🚗",
+    "card_title": "Expert Auto Algérie",
+    "card_summary": "Cabinets d'expertise automobile : dossiers sinistres, photos sans doublons et rapports Word/PDF.",
+    "card_note": "La version web est en préparation. L’accès sera proposé par abonnement mensuel ou annuel, sans téléchargement du logiciel.",
+    "live": false,
+    "badge": "VERSION WEB EN PRÉPARATION • ABONNEMENT",
+    "title": "Expert Automobile Algérie — Gestion de Cabinets",
+    "description": "Logiciel métier conçu avec des experts automobiles en Algérie pour accélérer la rédaction des rapports de sinistres.",
+    "features": [
+      "Identification rapide véhicule (Châssis/VIN, Immatriculation, Genre, Énergie, Carrosserie)",
+      "Importation intelligente des photos d'expertise sans doublons (PC & carte mémoire)",
+      "Génération automatique des rapports Word (.docx) et PDF conformes aux assurances DZ",
+      "Sauvegarde locale fiable des dossiers et des photos"
+    ],
+    "specs": [
+      ["Plateformes", "Application web en préparation"],
+      ["Formats générés", "Rapports Word et PDF"],
+      ["Abonnement", "Mensuel ou annuel, tarif sur demande"],
+      ["Accès", "Aucun téléchargement; ouverture dans le navigateur après disponibilité"]
+    ],
+    "trial_days": 0,
+    "demo": {
+      "type": "pending",
+      "text": "Version web en préparation"
+    },
+    "subscription_text": "Choisir un abonnement Expert Auto"
+  },
+  {
+    "id": "imo-promotion",
+    "name": "Imo-Promotion (Immobilier)",
+    "option_label": "Imo-Promotion (Promotion Immobilière)",
+    "option_label_ar": "Imo-Promotion (الترقية العقارية)",
+    "tab_label": "🏢 Imo-Promotion",
+    "icon": "🏢",
+    "card_title": "Imo-Promotion",
+    "card_summary": "Promoteurs immobiliers : suivi des projets, réservation des lots/appartements, échéanciers clients et encaissements.",
+    "live": false,
+    "badge": "PROMOTION IMMOBILIÈRE DZ",
+    "title": "Imo-Promotion — Gestion des Projets & Acquéreurs",
+    "description": "Pilotez vos résidences, la commercialisation des lots et les tranches de paiement de vos clients.",
+    "features": [
+      "Suivi par projet, bloc, étage et statut des appartements/locaux",
+      "Gestion des contrats de réservation et échéanciers de versements",
+      "Historique des encaissements et alertes d'échéances",
+      "Tableaux de bord financiers par projet immobilier"
+    ],
+    "specs": [
+      ["Cible", "Promoteurs immobiliers & agences"],
+      ["Abonnement", "Mensuel ou annuel, tarif sur demande"],
+      ["Déploiement", "À confirmer selon le projet"],
+      ["Accès", "Sur demande"]
+    ],
+    "trial_days": 0,
+    "demo": {
+      "type": "request",
+      "text": "Demander une démonstration Imo-Promotion"
+    },
+    "subscription_text": "Choisir un abonnement Imo-Promotion"
+  },
+  {
+    "id": "world-bus",
+    "name": "World-Bus (E-Commerce)",
+    "option_label": "World-Bus (Logiciel E-Commerce)",
+    "option_label_ar": "World-Bus (التجارة الإلكترونية)",
+    "tab_label": "🛒 World-Bus (E-Commerce)",
+    "icon": "🛒",
+    "card_title": "World-Bus",
+    "card_summary": "Logiciel E-Commerce & vente en ligne : boutique rapide, gestion des commandes, suivi des livraisons 58 wilayas et caisse.",
+    "live": false,
+    "badge": "COMMERCE & LIVRAISON 58 WILAYAS",
+    "title": "World-Bus — Logiciel E-Commerce & Vente en Ligne",
+    "description": "La plateforme E-Commerce pensée pour les boutiques, marques et distributeurs en Algérie (COD & 58 wilayas).",
+    "features": [
+      "Catalogue produits moderne ultra-rapide sur smartphone et PC",
+      "Tunnel de commande simplifié adapté aux 58 wilayas d'Algérie",
+      "Moyens de paiement des boutiques selon les options activées par chaque commerçant",
+      "Confirmation des commandes, gestion du stock et suivi des retours",
+      "Tableau de bord des ventes, livraisons et bénéfices nets"
+    ],
+    "specs": [
+      ["Logiciel", "World-Bus E-Commerce Suite"],
+      ["Abonnement", "Mensuel ou annuel, tarif sur demande"],
+      ["Compatibilité", "Web, téléphone et ordinateur"],
+      ["Accès", "Sur demande"]
+    ],
+    "trial_days": 0,
+    "demo": {
+      "type": "request",
+      "text": "Demander une démonstration World-Bus"
+    },
+    "subscription_text": "Choisir un abonnement World-Bus"
+  }
+]

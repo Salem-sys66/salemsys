@@ -30,14 +30,6 @@ const maxRequestBody = 16 * 1024
 const maxSubscriptionRequestBody = 1024
 const expertAutoSoftware = "Expert Automobile Algérie"
 
-// softwareCatalog lists the software names accepted by the portal; each one has its own inbox scope.
-var softwareCatalog = []string{
-	"FlexyCore (Télécoms & Grossistes)",
-	expertAutoSoftware,
-	"Imo-Promotion (Immobilier)",
-	"World-Bus (E-Commerce)",
-}
-
 type application struct {
 	db                      *sql.DB
 	adminEmail              string
@@ -73,9 +65,10 @@ func adminFrom(r *http.Request) adminIdentity {
 	return identity
 }
 
+// validSoftware accepts the software declared in catalog.json; each one has its own inbox scope.
 func validSoftware(name string) bool {
-	for _, candidate := range softwareCatalog {
-		if candidate == name {
+	for _, candidate := range catalog {
+		if candidate.Name == name {
 			return true
 		}
 	}
@@ -201,6 +194,7 @@ func main() {
 	mux.HandleFunc("/admin", app.servePage("admin.html"))
 	mux.HandleFunc("/salemsys-logo.svg", app.serveLogo)
 	mux.HandleFunc("/api/public/requests", app.handlePublicRequest)
+	mux.HandleFunc("/api/public/catalog", app.handleCatalog)
 	mux.Handle("/api/admin/requests", app.requireAdmin(http.HandlerFunc(app.handleAdminRequests)))
 	mux.Handle("/api/admin/requests/", app.requireAdmin(http.HandlerFunc(app.handleAdminRequests)))
 	mux.Handle("/api/admin/subscriptions", app.requireAdmin(http.HandlerFunc(app.handleAdminSubscription)))

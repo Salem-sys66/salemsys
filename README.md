@@ -71,6 +71,43 @@ For now, keep using the Render URL and Neon database. A custom domain is optiona
 
 The HTML pages and SalemSys brand logo are embedded in the Go executable during build, so rebuild and redeploy after changing `index.html`, `admin.html`, or `salemsys-logo.svg`. Keep the existing site available until the new service and database have been tested.
 
+## Adding a new software to the portal
+
+All software shown by the portal is declared in [catalog.json](catalog.json). To add one, append an entry and
+redeploy; no Go or HTML change is needed. The portal tabs, product cards, request form list, inbox validation and
+`SOFTWARE_ADMINS` all read this file, and the row-level security policies use the same `name`.
+
+```json
+{
+  "id": "my-app",
+  "name": "My App (Métier)",
+  "option_label": "My App",
+  "option_label_ar": "My App",
+  "tab_label": "🧩 My App",
+  "icon": "🧩",
+  "card_title": "My App",
+  "card_summary": "One sentence shown on the card.",
+  "live": false,
+  "badge": "SHORT BADGE",
+  "title": "My App — Headline",
+  "description": "Paragraph shown under the headline.",
+  "features": ["First feature", "Second feature"],
+  "specs": [["Plateformes", "Application web"], ["Abonnement", "Mensuel ou annuel, tarif sur demande"]],
+  "trial_days": 0,
+  "demo": { "type": "request", "text": "Demander une démonstration My App" },
+  "subscription_text": "Choisir un abonnement My App"
+}
+```
+
+- `demo.type` is `link` (open a live demo; requires an `https` `url`), `request` (the visitor asks for a demo), or
+  `pending` (disabled button, software not available yet).
+- `trial_days` above 0 shows "free trial of N days, then monthly or annual subscription" for that software.
+- `id` must be unique lowercase letters, digits and hyphens. `name` is stored with each request and must stay stable
+  once customers use it, because it identifies the software in the inbox and in the RLS policies.
+- A mistake in the file (duplicate name, unknown field, insecure demo link) stops the service at start-up and is caught
+  by `go test`.
+- Add a matching entry to `SOFTWARE_ADMINS` if that software needs its own inbox administrator.
+
 ## Product access and deployment boundaries
 
 All SalemSys products are subscription-only (monthly or annual); do not offer a
