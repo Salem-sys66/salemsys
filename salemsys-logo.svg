@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="title">
+  <title id="title">SalemSys shield ZS</title>
+  <defs>
+    <linearGradient id="shield-edge" x1="11" y1="8" x2="55" y2="56" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#f0e9ff"/>
+      <stop offset=".24" stop-color="#ad8cff"/>
+      <stop offset=".68" stop-color="#7657f6"/>
+      <stop offset="1" stop-color="#76d4ff"/>
+    </linearGradient>
+    <linearGradient id="shield-face" x1="14" y1="7" x2="50" y2="57" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#51458f"/>
+      <stop offset=".38" stop-color="#28265d"/>
+      <stop offset="1" stop-color="#111832"/>
+    </linearGradient>
+    <linearGradient id="shield-inset" x1="15" y1="13" x2="48" y2="50" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#342456"/>
+      <stop offset=".58" stop-color="#1b2050"/>
+      <stop offset="1" stop-color="#10162e"/>
+    </linearGradient>
+    <linearGradient id="letter" x1="24" y1="23" x2="41" y2="41" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#d2c4ff"/>
+      <stop offset=".56" stop-color="#aa9ce8"/>
+      <stop offset="1" stop-color="#75c5ef"/>
+    </linearGradient>
+    <radialGradient id="sheen" cx="0" cy="0" r="1" gradientTransform="matrix(29 0 0 24 20 8)" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#fff" stop-opacity=".24"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="shield-clip">
+      <path d="M32 3.5 55 11.4v16.3c0 14.5-8.8 25.7-23 32.8C15.8 53.4 7 42.2 7 27.7V11.4L32 3.5Z"/>
+    </clipPath>
+    <path id="saas-border-arc" d="M17 24.2 Q32 14.2 47 24.2"/>
+  </defs>
+  <path d="M32 3.5 55 11.4v16.3c0 14.5-8.8 25.7-23 32.8C15.8 53.4 7 42.2 7 27.7V11.4L32 3.5Z" transform="translate(0 2)" fill="#080719" stroke="#352669" stroke-width="2.5"/>
+  <path d="M32 3.5 55 11.4v16.3c0 14.5-8.8 25.7-23 32.8C15.8 53.4 7 42.2 7 27.7V11.4L32 3.5Z" fill="url(#shield-face)" stroke="url(#shield-edge)" stroke-width="2.2"/>
+  <path d="M32 8.5 50.5 14.8v12.9c0 11.4-7 20.7-18.5 27-11.5-6.3-18.5-15.6-18.5-27V14.8L32 8.5Z" fill="url(#shield-inset)" stroke="#e0d4ff" stroke-opacity=".38" stroke-width=".9"/>
+  <ellipse cx="22" cy="9" rx="28" ry="17" fill="url(#sheen)" clip-path="url(#shield-clip)"/>
+  <path d="m32 4.8 21.3 7.3M9 12.2l22.4-7.5" fill="none" stroke="#fff" stroke-linecap="round" stroke-opacity=".48" stroke-width=".8"/>
+  <path d="M18 45.5c3.4 4.1 8 7.5 14 10.8 6.1-3.3 10.7-6.7 14.1-10.9" fill="none" stroke="#060714" stroke-linecap="round" stroke-opacity=".72" stroke-width="1.5"/>
+  <text transform="translate(0 1.3)" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="8.5" font-weight="800" letter-spacing=".2" fill="#080719">
+    <textPath href="#saas-border-arc" startOffset="50%">SaaS</textPath>
+  </text>
+  <text transform="translate(0 -.45)" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="8.5" font-weight="800" letter-spacing=".2" fill="#e1d7ff" fill-opacity=".42">
+    <textPath href="#saas-border-arc" startOffset="50%">SaaS</textPath>
+  </text>
+  <text text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="8.5" font-weight="800" letter-spacing=".2" fill="url(#letter)" stroke="#40326d" stroke-opacity=".45" stroke-width=".18">
+    <textPath href="#saas-border-arc" startOffset="50%">SaaS</textPath>
+  </text>
+  <path d="M22 31 Q32 28 42 31" fill="none" stroke="#b19aff" stroke-opacity=".5" stroke-linecap="round"/>
+  <text x="32" y="44.5" transform="translate(0 1.4)" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="20" font-weight="800" letter-spacing="-1.1" fill="#080719">ZS</text>
+  <text x="32" y="44.5" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="20" font-weight="800" letter-spacing="-1.1">
+    <tspan fill="url(#letter)">Z</tspan><tspan fill="#7ed4ff">S</tspan>
+  </text>
+</svg>

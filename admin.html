@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="fr" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Boîte privée — SalemSys</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #070612;
+      --panel: rgba(15, 13, 39, .92);
+      --line: rgba(174, 160, 255, .18);
+      --text: #f8f7ff;
+      --muted: #a5a3c2;
+      --accent: #9370ff;
+      --blue: #6a9dff;
+      --error: #ff9a8b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(ellipse at 12% 4%, rgba(105, 61, 216, .26), transparent 34rem), radial-gradient(ellipse at 92% 20%, rgba(39, 100, 204, .16), transparent 30rem), var(--bg);
+      color: var(--text);
+      font: 16px/1.55 "Segoe UI", system-ui, sans-serif;
+    }
+    button, input, select { font: inherit; }
+    .wrap { width: min(940px, calc(100% - 32px)); margin: 0 auto; padding: 48px 0; }
+    .panel, .request {
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: var(--panel);
+      box-shadow: 0 24px 70px rgba(0, 0, 0, .35);
+      backdrop-filter: blur(16px);
+    }
+    .panel { width: min(440px, 100%); margin: 8vh auto; padding: 28px; }
+    .admin-panel { width: 100%; margin: 16px 0; padding: 22px; }
+    h1 { margin: 0 0 8px; font-size: clamp(1.7rem, 4vw, 2.2rem); }
+    h2 { margin: 0; font-size: 1.05rem; }
+    p { color: var(--muted); }
+    form { display: grid; gap: 14px; }
+    label { display: grid; gap: 6px; color: var(--muted); font-size: .88rem; font-weight: 650; }
+    input, select {
+      width: 100%;
+      min-height: 44px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 9px 12px;
+      background: #0b0a20;
+      color: var(--text);
+    }
+    button {
+      min-height: 42px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 8px 14px;
+      background: transparent;
+      color: var(--text);
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button.primary { border-color: #8870ff; background: linear-gradient(120deg, #5c53f5, #813df0); }
+    button:disabled { cursor: wait; opacity: .65; }
+    :focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+    .status { min-height: 1.5em; margin: 0; font-size: .9rem; }
+    .status.error { color: var(--error); }
+    .toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin: 24px 0; }
+    .toolbar-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .request-list { display: grid; gap: 14px; }
+    .request { padding: 20px; }
+    .request-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px; }
+    .request-title { display: grid; gap: 4px; }
+    .request-meta { color: var(--muted); font-size: .85rem; overflow-wrap: anywhere; }
+    .request-type { color: #c9bcff; font-weight: 750; }
+    .request-body { margin: 16px 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .request-controls { display: flex; flex-wrap: wrap; align-items: end; gap: 10px; }
+    .request-controls label { min-width: 190px; }
+    a { color: #b7a3ff; }
+    [hidden] { display: none !important; }
+    @media (max-width: 600px) {
+      .wrap { padding: 26px 0; }
+      .panel { padding: 21px; }
+      .admin-panel { padding: 18px; }
+      .request { padding: 16px; }
+      .request-controls { align-items: stretch; }
+      .request-controls label, .request-controls button { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <section class="panel" id="loginPanel">
+      <h1>Boîte privée SalemSys</h1>
+      <p>Connectez-vous pour consulter les demandes de démonstration, d’abonnement et les retours clients.</p>
+      <form id="loginForm">
+        <label for="adminEmail">Adresse e-mail administrateur
+          <input id="adminEmail" type="email" autocomplete="username" required>
+        </label>
+        <label for="adminPassword">Mot de passe
+          <input id="adminPassword" type="password" autocomplete="current-password" required>
+        </label>
+        <button class="primary" type="submit" id="loginButton">Ouvrir la boîte</button>
+        <p class="status" id="loginStatus" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+
+    <section id="inbox" hidden>
+      <div class="toolbar">
+        <div>
+          <h1>Demandes SalemSys</h1>
+          <p>Les 200 demandes les plus récentes. Les réponses se font à l’adresse fournie par le client.</p>
+        </div>
+        <div class="toolbar-actions">
+          <button type="button" id="refreshButton">Actualiser</button>
+          <button type="button" id="logoutButton">Déconnexion</button>
+        </div>
+      </div>
+      <p class="status" id="inboxStatus" role="status" aria-live="polite"></p>
+      <section class="panel admin-panel" aria-labelledby="subscriptionTitle">
+        <h2 id="subscriptionTitle">Activer ou renouveler un abonnement Expert Auto</h2>
+        <p>Après confirmation manuelle du paiement, saisis le code affiché sur le PC du client. L’abonnement est lié à cet ordinateur; un renouvellement prolonge la date d’échéance actuelle.</p>
+        <form id="subscriptionForm">
+          <label for="deviceCode">Code appareil (64 caractères hexadécimaux)
+            <input id="deviceCode" name="device_code" type="text" inputmode="text" autocomplete="off" minlength="64" maxlength="64" pattern="[0-9A-Fa-f]{64}" required>
+          </label>
+          <label for="subscriptionPeriod">Période payée
+            <select id="subscriptionPeriod" name="period" required>
+              <option value="monthly">Mensuel — 1 mois civil</option>
+              <option value="annual">Annuel — 1 année civile</option>
+            </select>
+          </label>
+          <button class="primary" type="submit" id="activateSubscriptionButton">Activer / prolonger</button>
+          <p class="status" id="subscriptionStatus" role="status" aria-live="polite"></p>
+        </form>
+      </section>
+      <div class="request-list" id="requestList"></div>
+    </section>
+  </main>
+  <script>
+    const typeLabels = {
+      demo: "Demande de démonstration",
+      subscription: "Demande d’abonnement",
+      feedback: "Signalement / retour client"
+    };
+    const statusLabels = {
+      new: "Nouvelle",
+      in_progress: "En cours",
+      resolved: "Traitée"
+    };
+    const periodLabels = {
+      monthly: "Mensuel",
+      annual: "Annuel"
+    };
+    let authorization = "";
+    let pendingGrant = null;
+
+    function encodeBasic(value) {
+      const bytes = new TextEncoder().encode(value);
+      let binary = "";
+      bytes.forEach(byte => { binary += String.fromCharCode(byte); });
+      return "Basic " + btoa(binary);
+    }
+
+    async function api(path, options, auth) {
+      const response = await fetch(path, {
+        ...options,
+        headers: {
+          ...(options && options.headers ? options.headers : {}),
+          Authorization: auth || authorization,
+          "Content-Type": "application/json"
+        }
+      });
+      let result;
+      try {
+        result = await response.json();
+      } catch (error) {
+        throw new Error("Le serveur a renvoyé une réponse illisible.");
+      }
+      if (!response.ok) throw new Error(result.error || "La requête a échoué.");
+      return result;
+    }
+
+    function setStatus(element, message, isError) {
+      element.textContent = message;
+      element.classList.toggle("error", Boolean(isError));
+    }
+
+    function addText(parent, tag, className, value) {
+      const element = document.createElement(tag);
+      if (className) element.className = className;
+      element.textContent = value;
+      parent.appendChild(element);
+      return element;
+    }
+
+    function renderRequests(requests) {
+      const list = document.getElementById("requestList");
+      list.replaceChildren();
+      if (requests.length === 0) {
+        addText(list, "p", "", "Aucune demande pour le moment.");
+        return;
+      }
+      requests.forEach(item => {
+        const card = document.createElement("article");
+        card.className = "request";
+        const header = document.createElement("div");
+        header.className = "request-head";
+        const title = document.createElement("div");
+        title.className = "request-title";
+        addText(title, "strong", "request-type", typeLabels[item.request_type] || item.request_type);
+        addText(title, "span", "request-meta", item.software + (item.period ? " — " + (periodLabels[item.period] || item.period) : ""));
+        const date = new Date(item.created_at);
+        addText(title, "span", "request-meta", Number.isNaN(date.getTime()) ? item.created_at : date.toLocaleString());
+        header.appendChild(title);
+        const email = document.createElement("a");
+        email.href = "mailto:" + item.email;
+        email.textContent = item.email;
+        header.appendChild(email);
+        card.appendChild(header);
+        addText(card, "h2", "", item.name);
+        addText(card, "p", "request-body", item.message);
+
+        const controls = document.createElement("div");
+        controls.className = "request-controls";
+        const label = document.createElement("label");
+        label.textContent = "État de la demande";
+        const select = document.createElement("select");
+        Object.entries(statusLabels).forEach(([value, text]) => {
+          const option = document.createElement("option");
+          option.value = value;
+          option.textContent = text;
+          select.appendChild(option);
+        });
+        select.value = item.status;
+        label.appendChild(select);
+        controls.appendChild(label);
+        const save = document.createElement("button");
+        save.type = "button";
+        save.textContent = "Enregistrer l’état";
+        save.addEventListener("click", async () => {
+          save.disabled = true;
+          try {
+            await api("/api/admin/requests/" + encodeURIComponent(item.id), {
+              method: "PUT",
+              body: JSON.stringify({ status: select.value })
+            });
+            await loadRequests();
+            setStatus(document.getElementById("inboxStatus"), "État mis à jour.", false);
+          } catch (error) {
+            setStatus(document.getElementById("inboxStatus"), error.message, true);
+            save.disabled = false;
+          }
+        });
+        controls.appendChild(save);
+        card.appendChild(controls);
+        list.appendChild(card);
+      });
+    }
+
+    async function loadRequests(auth) {
+      setStatus(document.getElementById("inboxStatus"), "Chargement…", false);
+      const result = await api("/api/admin/requests", { method: "GET" }, auth);
+      renderRequests(result.requests);
+      setStatus(document.getElementById("inboxStatus"), "", false);
+    }
+
+    document.getElementById("loginForm").addEventListener("submit", async event => {
+      event.preventDefault();
+      const button = document.getElementById("loginButton");
+      const status = document.getElementById("loginStatus");
+      button.disabled = true;
+      setStatus(status, "Vérification…", false);
+      const candidate = encodeBasic(document.getElementById("adminEmail").value + ":" + document.getElementById("adminPassword").value);
+      try {
+        await loadRequests(candidate);
+        authorization = candidate;
+        document.getElementById("loginPanel").hidden = true;
+        document.getElementById("inbox").hidden = false;
+      } catch (error) {
+        setStatus(status, error.message, true);
+      } finally {
+        button.disabled = false;
+      }
+    });
+
+    document.getElementById("refreshButton").addEventListener("click", async () => {
+      try { await loadRequests(); } catch (error) { setStatus(document.getElementById("inboxStatus"), error.message, true); }
+    });
+    document.getElementById("logoutButton").addEventListener("click", () => {
+      authorization = "";
+      window.location.reload();
+    });
+
+    document.getElementById("subscriptionForm").addEventListener("submit", async event => {
+      event.preventDefault();
+      const form = event.currentTarget;
+      const button = document.getElementById("activateSubscriptionButton");
+      const status = document.getElementById("subscriptionStatus");
+      const deviceCode = document.getElementById("deviceCode").value.trim();
+      const period = document.getElementById("subscriptionPeriod").value;
+      if (!pendingGrant || pendingGrant.device_code !== deviceCode || pendingGrant.period !== period) {
+        pendingGrant = { device_code: deviceCode, period, operation_id: crypto.randomUUID() };
+      }
+
+      button.disabled = true;
+      setStatus(status, "Vérification et activation…", false);
+      try {
+        const result = await api("/api/admin/subscriptions", {
+          method: "POST",
+          body: JSON.stringify(pendingGrant)
+        });
+        const expiry = new Date(result.expires_at);
+        if (Number.isNaN(expiry.getTime())) throw new Error("Le serveur a renvoyé une date d’échéance invalide.");
+        setStatus(status, "Abonnement " + periodLabels[result.period] + " actif jusqu’au " + expiry.toLocaleDateString() + ". Envoie le lien du logiciel séparément au client.", false);
+        pendingGrant = null;
+        form.reset();
+      } catch (error) {
+        setStatus(status, error.message, true);
+      } finally {
+        button.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

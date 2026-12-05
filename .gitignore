@@ -1,0 +1,8 @@
+.env
+.env.*
+*.db
+*.sqlite
+*.exe
+/bin/
+/dist/
+/build/
