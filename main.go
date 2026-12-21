@@ -387,7 +387,7 @@ func createSchema(ctx context.Context, db *sql.DB) error {
 		return err
 	}
 	_, err = db.ExecContext(ctx, `
-		CREATE INDEX IF NOT EXISTS salemsys_inquiries_created_at_idx
+		ALTER TABLE salemsys_inquiries ADD COLUMN IF NOT EXISTS proof_data TEXT NOT NULL DEFAULT ''; CREATE INDEX IF NOT EXISTS salemsys_inquiries_created_at_idx
 		ON salemsys_inquiries (created_at DESC)
 	`)
 	if err != nil {
