@@ -319,7 +319,7 @@
             <div class="form-group">
               <label for="clientEmail" data-i18n="field_email">E-mail ou Nom d'utilisateur *</label>
               <input type="search" inputmode="email" id="clientEmail" name="email" autocomplete="one-time-code" readonly onfocus="this.removeAttribute('readonly')" required maxlength="254" placeholder="nom@exemple.com ou identifiant" data-i18n-placeholder="placeholder_email" />
-            </div><div class="form-group"><label for="clientPhone">Numéro de téléphone *</label><input type="tel" id="clientPhone" name="phone" autocomplete="one-time-code" required maxlength="30" placeholder="Ex. 0550 12 34 56" /></div><div class="form-group"><label for="clientPass">Mot de passe (8 caractères min.) *</label><input type="password" id="clientPass" name="password" autocomplete="new-password" required minlength="8" maxlength="100" placeholder="Minimum 8 caractères" /></div>
+            </div><div class="form-group"><label for="clientPhone">Numéro de téléphone *</label><input type="tel" id="clientPhone" name="phone" autocomplete="one-time-code" required maxlength="30" placeholder="Ex. 0550 12 34 56" /></div><div class="form-group"><label for="clientPass">Mot de passe (8 caractères min.) *</label><input type="password" id="clientPass" name="password" autocomplete="new-password" required minlength="8" maxlength="100" placeholder="Minimum 8 caractères" /></div><div class="form-group"><label for="clientPayRef">Référence de paiement (CCP / BaridiMob / Virement)</label><input type="text" id="clientPayRef" name="payment_ref" autocomplete="one-time-code" maxlength="120" placeholder="Ex. Réf BaridiMob / CCP 123456" /></div><div class="form-group"><label for="clientProofFile">Capture d'écran du virement (JPG / PNG)</label><input type="file" id="clientProofFile" accept="image/*" style="padding:8px" /></div>
             <div class="form-group full">
               <label for="clientMsg" data-i18n="field_message">Votre demande ou le problème rencontré *</label>
               <textarea id="clientMsg" name="message" rows="4" required maxlength="4000" placeholder="Décrivez votre besoin ou le problème rencontré." data-i18n-placeholder="placeholder_message"></textarea>
@@ -477,7 +477,7 @@
       const button = document.getElementById('submitRequest');
       const feedback = document.getElementById('formFeedback');
       const formData = new FormData(form);
-      const request = Object.fromEntries(formData.entries());
+      const request = Object.fromEntries(formData.entries()); delete request.proof_file; const pf=document.getElementById("clientProofFile");if(pf&&pf.files&&pf.files[0]){request.proof_data=await new Promise((res)=>{const rd=new FileReader();rd.onload=()=>{const img=new Image();img.onload=()=>{const c=document.createElement("canvas");const sc=Math.min(1,1100/Math.max(img.width,img.height));c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);c.getContext("2d").drawImage(img,0,0,c.width,c.height);res(c.toDataURL("image/jpeg",0.8));};img.onerror=()=>res("");img.src=rd.result;};rd.onerror=()=>res("");rd.readAsDataURL(pf.files[0]);});}else{request.proof_data="";}
       if (request.request_type !== 'subscription') request.period = '';
 
       button.disabled = true;

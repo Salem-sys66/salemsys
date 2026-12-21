@@ -220,7 +220,7 @@
         header.appendChild(email);
         card.appendChild(header);
         addText(card, "h2", "", item.name);
-        addText(card, "p", "request-body", item.message);
+        addText(card, "p", "request-body", item.message); if (item.proof_data && item.proof_data.startsWith("data:image/")) { const pBox = document.createElement("div"); pBox.style.margin = "10px 0"; const img = document.createElement("img"); img.src = item.proof_data; img.alt = "Capture du virement"; img.style.cssText = "max-width:260px;max-height:180px;border-radius:10px;border:1px solid rgba(255,255,255,.25);cursor:pointer;display:block"; img.onclick = () => { const w = window.open(""); if (w) w.document.write("<img src=\"" + item.proof_data + "\" style=\"max-width:100%\">"); }; pBox.appendChild(img); card.appendChild(pBox); }
 
         const controls = document.createElement("div");
         controls.className = "request-controls";
@@ -253,7 +253,7 @@
             save.disabled = false;
           }
         });
-        controls.appendChild(save); controls.appendChild(goFx); controls.appendChild(save); controls.appendChild(goFx);
+        controls.appendChild(save); controls.appendChild(goFx); const actFx = document.createElement("button"); actFx.type = "button"; actFx.textContent = "✅ Valider & Activer dans FlexyCore"; actFx.style.cssText = "padding:8px 12px;border-radius:8px;background:#16a34a;color:#ffffff;font-weight:700;border:none;cursor:pointer;font-size:13px;margin-left:8px"; actFx.addEventListener("click", async () => { actFx.disabled = true; actFx.textContent = "Activation en cours..."; try { const r = await api("/api/admin/activate-software", { method: "POST", body: JSON.stringify({ id: item.id }) }); select.value = "resolved"; actFx.textContent = "✅ Activé dans FlexyCore"; setStatus(document.getElementById("inboxStatus"), r.message || "Activé !", false); } catch (e) { actFx.disabled = false; actFx.textContent = "✅ Valider & Activer dans FlexyCore"; setStatus(document.getElementById("inboxStatus"), e.message, true); } }); controls.appendChild(actFx); controls.appendChild(save); controls.appendChild(goFx); const actFx = document.createElement("button"); actFx.type = "button"; actFx.textContent = "✅ Valider & Activer dans FlexyCore"; actFx.style.cssText = "padding:8px 12px;border-radius:8px;background:#16a34a;color:#ffffff;font-weight:700;border:none;cursor:pointer;font-size:13px;margin-left:8px"; actFx.addEventListener("click", async () => { actFx.disabled = true; actFx.textContent = "Activation en cours..."; try { const r = await api("/api/admin/activate-software", { method: "POST", body: JSON.stringify({ id: item.id }) }); select.value = "resolved"; actFx.textContent = "✅ Activé dans FlexyCore"; setStatus(document.getElementById("inboxStatus"), r.message || "Activé !", false); } catch (e) { actFx.disabled = false; actFx.textContent = "✅ Valider & Activer dans FlexyCore"; setStatus(document.getElementById("inboxStatus"), e.message, true); } }); controls.appendChild(actFx);
         card.appendChild(controls);
         list.appendChild(card);
       });
