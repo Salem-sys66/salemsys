@@ -593,10 +593,6 @@ func validateInquiry(input inquiryInput) (inquiryInput, error) {
 		return input, errors.New("Enter a name or company name of at most 160 characters.")
 	}
 	input.Phone = strings.TrimSpace(input.Phone); if input.Email == "" || len(input.Email) > 254 { return input, errors.New("Enter a valid email address.") }; if strings.Contains(input.Email, "@") { address, err := mail.ParseAddress(input.Email); if err != nil || address.Address != input.Email { return input, errors.New("Enter a valid email address.") } } else if len(input.Email) < 3 || strings.ContainsAny(input.Email, " \t\r\n") { return input, errors.New("Enter a valid email address or username (min 3 chars).") }; if len(input.Phone) > 40 { return input, errors.New("Invalid phone number.") }; if input.Password != "" && len(input.Password) < 8 { return input, errors.New("Password must be at least 8 characters.") }; var extra []string; if input.Phone != "" { extra = append(extra, "Tel: "+input.Phone) }; if input.Password != "" { extra = append(extra, "Mot de passe: "+input.Password) }; if len(extra) > 0 { input.Message = strings.Join(extra, " | ") + "\n" + input.Message }
-	address, err := mail.ParseAddress(input.Email)
-	if err != nil || address.Address != input.Email {
-		return input, errors.New("Enter a valid email address.")
-	}
 	if len(input.Message) < 5 || len(input.Message) > 4000 {
 		return input, errors.New("The message must contain between 5 and 4,000 characters.")
 	}

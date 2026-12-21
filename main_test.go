@@ -57,7 +57,7 @@ func TestValidateInquiry(t *testing.T) {
 			name: "invalid email",
 			input: inquiryInput{
 				Type: "feedback", Software: "FlexyCore (Télécoms & Grossistes)",
-				Name: "Salem", Email: "not-an-email", Message: "Un problème à signaler.",
+				Name: "Salem", Email: "bad email with spaces", Message: "Un problème à signaler.",
 			},
 			wantErr: true,
 		},
