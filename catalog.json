@@ -30,7 +30,7 @@
     "demo": {
       "type": "link",
       "text": "🚀 Ouvrir la démo FlexyCore",
-      "url": "https://flexycore.onrender.com/app"
+      "url": "https://onrender.com"
     },
     "subscription_text": "Choisir un abonnement FlexyCore"
   },
@@ -133,3 +133,7 @@
     "subscription_text": "Choisir un abonnement World-Bus"
   }
 ]
+
+
+
+
