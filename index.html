@@ -228,7 +228,6 @@
       </a>
 
       <nav class="nav-links">
-        <a href="#solutions" data-i18n="nav_sol">Nos Logiciels</a>
         <a href="#apercu" data-i18n="nav_suite">Suite Complète</a>
         <a href="#contact" data-i18n="nav_contact">Commander / Démo</a>
       </nav>
@@ -243,14 +242,14 @@
 
   <section class="hero">
     <div class="container">
-      <div class="pill" data-i18n="hero_pill">⚡ Éditeur de Logiciels Métiers & Plateformes SaaS en Algérie</div>
+      <div class="pill" data-i18n="hero_pill">⚡ Éditeur de logiciels métiers & plateformes SaaS</div>
       <h1 data-i18n="hero_title">Des logiciels puissants pour <span>digitaliser et accélérer</span> votre entreprise.</h1>
       <p class="lead" data-i18n="hero_lead">
-        Distribution télécom, expertise automobile, promotion immobilière et e-commerce : SalemSys conçoit des solutions professionnelles rapides, sécurisées et adaptées au marché algérien.
+        Distribution télécom, expertise automobile, promotion immobilière et e-commerce : SalemSys conçoit des solutions professionnelles rapides, sécurisées et accessibles sur PC et mobile avec 15 jours d'essai gratuit dès l'ouverture.
       </p>
       <div class="hero-cta">
         <a href="#solutions" class="btn-primary" data-i18n="hero_btn1">Découvrir nos logiciels</a>
-        <a href="#contact" class="btn-gold" data-i18n="hero_btn2">Demander une démonstration</a>
+        <a href="#solutions" class="btn-gold" data-i18n="hero_btn2">Essai gratuit 15 jours</a>
       </div>
       <div class="trust-strip">
         <span>☁️ Cloud SaaS & Desktop Windows/Mac</span>
@@ -529,7 +528,7 @@
         hero_pill: "⚡ Éditeur de logiciels métiers & plateformes SaaS",
         hero_title: "Des logiciels pour <span>simplifier et accélérer</span> votre activité.",
         hero_lead: "SalemSys réunit des logiciels professionnels pour la gestion commerciale, l’expertise automobile et d’autres activités. Chaque solution possède ses propres accès et demandes d’abonnement.",
-        hero_btn1: "Découvrir nos logiciels",hero_btn2: "Demander une démonstration",
+        hero_btn1: "Découvrir nos logiciels",hero_btn2: "Essai gratuit 15 jours",
         sol_title: "Découvrez les logiciels SalemSys",
         sol_sub: "Choisissez un logiciel pour consulter ses fonctionnalités, demander une démonstration ou préparer un abonnement mensuel ou annuel.",
         all_title: "Un portail pour vos logiciels",
@@ -617,7 +616,7 @@
     updateRequestFields();
     loadCatalog();
   </script>
-<script>const softSel=document.getElementById("softSelect"),signInBtn=document.getElementById("softSignInBtn"),signUpBtn=document.getElementById("softSignUpBtn"),typeSel=document.getElementById("typeSelect"),periodGrp=document.getElementById("periodGroup");const loginMap={flexycore:"https://flexy-core.onrender.com"};function syncSoftAuth(){const ni=document.getElementById("navSignInBtn");if(!softSel||!ni)return;const u=loginMap[softSel.value]||"#softSelect";ni.href=u;ni.target=u.startsWith("http")?"_blank":"_self";}if(softSel){softSel.addEventListener("change",syncSoftAuth);setTimeout(syncSoftAuth,200);}if(signUpBtn&&typeSel){signUpBtn.addEventListener("click",()=>{typeSel.value="subscription";if(periodGrp)periodGrp.hidden=false;const cn=document.getElementById("clientName");if(cn){cn.scrollIntoView({behavior:"smooth",block:"center"});cn.focus();}});}</script><script>const softSel=document.getElementById("softSelect"),signInBtn=document.getElementById("softSignInBtn"),signUpBtn=document.getElementById("softSignUpBtn"),typeSel=document.getElementById("typeSelect"),periodGrp=document.getElementById("periodGroup");const loginMap={flexycore:"https://flexy-core.onrender.com"};function syncSoftAuth(){const ni=document.getElementById("navSignInBtn");if(!softSel||!ni)return;const u=loginMap[softSel.value]||"#softSelect";ni.href=u;ni.target=u.startsWith("http")?"_blank":"_self";}if(softSel){softSel.addEventListener("change",syncSoftAuth);setTimeout(syncSoftAuth,250);}if(signUpBtn&&typeSel){signUpBtn.addEventListener("click",()=>{typeSel.value="subscription";if(periodGrp)periodGrp.hidden=false;const cn=document.getElementById("clientName");if(cn){cn.scrollIntoView({behavior:"smooth",block:"center"});cn.focus();}});}</script><script>const navUp=document.getElementById("navSignUpBtn"),navIn=document.getElementById("navSignInBtn");if(navUp){navUp.addEventListener("click",()=>{const ts=document.getElementById("typeSelect"),pg=document.getElementById("periodGroup");if(ts){ts.value="subscription";if(pg)pg.hidden=false;}});}if(navIn){navIn.addEventListener("click",()=>{const ss=document.getElementById("softSelect");if(ss)setTimeout(()=>ss.focus(),300);});}</script></body>
+<script>const softSel=document.getElementById("softSelect"),signInBtn=document.getElementById("softSignInBtn"),signUpBtn=document.getElementById("softSignUpBtn"),typeSel=document.getElementById("typeSelect"),periodGrp=document.getElementById("periodGroup");const loginMap={flexycore:"https://flexy-core.onrender.com"};function syncSoftAuth(){const ts=document.getElementById("typeSelect");if(ts&&softSel){const optDemo=ts.querySelector('option[value="demo"]');if(optDemo)optDemo.hidden=(softSel.value==="world-bus");if(softSel.value==="world-bus"&&ts.value==="demo")ts.value="subscription";}const ni=document.getElementById("navSignInBtn");if(!softSel||!ni)return;const u=loginMap[softSel.value]||"#softSelect";ni.href=u;ni.target=u.startsWith("http")?"_blank":"_self";}if(softSel){softSel.addEventListener("change",syncSoftAuth);setTimeout(syncSoftAuth,200);}if(signUpBtn&&typeSel){signUpBtn.addEventListener("click",()=>{typeSel.value="subscription";if(periodGrp)periodGrp.hidden=false;const cn=document.getElementById("clientName");if(cn){cn.scrollIntoView({behavior:"smooth",block:"center"});cn.focus();}});}</script><script>const softSel=document.getElementById("softSelect"),signInBtn=document.getElementById("softSignInBtn"),signUpBtn=document.getElementById("softSignUpBtn"),typeSel=document.getElementById("typeSelect"),periodGrp=document.getElementById("periodGroup");const loginMap={flexycore:"https://flexy-core.onrender.com"};function syncSoftAuth(){const ts=document.getElementById("typeSelect");if(ts&&softSel){const optDemo=ts.querySelector('option[value="demo"]');if(optDemo)optDemo.hidden=(softSel.value==="world-bus");if(softSel.value==="world-bus"&&ts.value==="demo")ts.value="subscription";}const ni=document.getElementById("navSignInBtn");if(!softSel||!ni)return;const u=loginMap[softSel.value]||"#softSelect";ni.href=u;ni.target=u.startsWith("http")?"_blank":"_self";}if(softSel){softSel.addEventListener("change",syncSoftAuth);setTimeout(syncSoftAuth,250);}if(signUpBtn&&typeSel){signUpBtn.addEventListener("click",()=>{typeSel.value="subscription";if(periodGrp)periodGrp.hidden=false;const cn=document.getElementById("clientName");if(cn){cn.scrollIntoView({behavior:"smooth",block:"center"});cn.focus();}});}</script><script>const navUp=document.getElementById("navSignUpBtn"),navIn=document.getElementById("navSignInBtn");if(navUp){navUp.addEventListener("click",()=>{const ts=document.getElementById("typeSelect"),pg=document.getElementById("periodGroup");if(ts){ts.value="subscription";if(pg)pg.hidden=false;}});}if(navIn){navIn.addEventListener("click",()=>{const ss=document.getElementById("softSelect");if(ss)setTimeout(()=>ss.focus(),300);});}</script></body>
 </html>
 
 

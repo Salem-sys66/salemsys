@@ -127,8 +127,7 @@
     ],
     "trial_days": 0,
     "demo": {
-      "type": "request",
-      "text": "Demander une démonstration World-Bus"
+      "type": "pending", "text": "Plateforme E-Commerce directe"
     },
     "subscription_text": "Choisir un abonnement World-Bus"
   }
