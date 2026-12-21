@@ -112,7 +112,7 @@
           <p>Les 200 demandes les plus récentes. Les réponses se font à l’adresse fournie par le client.</p>
         </div>
         <div class="toolbar-actions">
-          <button type="button" id="refreshButton">Actualiser</button>
+          <a href="https://flexy-core.onrender.com" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:6px;padding:9px 14px;border-radius:10px;background:linear-gradient(135deg,#6848d6,#2563eb);color:#ffffff;font-weight:700;text-decoration:none;font-size:13.5px">🚀 Ouvrir Admin FlexyCore →</a><button type="button" id="refreshButton">Actualiser</button>
           <button type="button" id="logoutButton">Déconnexion</button>
         </div>
       </div>
@@ -238,7 +238,7 @@
         controls.appendChild(label);
         const save = document.createElement("button");
         save.type = "button";
-        save.textContent = "Enregistrer l’état";
+        save.textContent = "Enregistrer l’état"; const goFx = document.createElement("a"); goFx.href = "https://flexy-core.onrender.com"; goFx.target = "_blank"; goFx.rel = "noopener"; goFx.textContent = "🚀 Activer sur FlexyCore →"; goFx.style.cssText = "display:inline-flex;align-items:center;padding:8px 12px;border-radius:8px;background:#2563eb;color:#ffffff;font-weight:700;text-decoration:none;font-size:13px;margin-left:8px";
         save.addEventListener("click", async () => {
           save.disabled = true;
           try {
@@ -253,7 +253,7 @@
             save.disabled = false;
           }
         });
-        controls.appendChild(save);
+        controls.appendChild(save); controls.appendChild(goFx); controls.appendChild(save); controls.appendChild(goFx);
         card.appendChild(controls);
         list.appendChild(card);
       });
