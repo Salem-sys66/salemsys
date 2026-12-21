@@ -314,11 +314,11 @@
             </div>
             <div class="form-group">
               <label for="clientName" data-i18n="field_name">Nom / entreprise *</label>
-              <input type="text" id="clientName" name="name" autocomplete="name" required maxlength="160" placeholder="Ex. Cabinet Auto / Magasin" data-i18n-placeholder="placeholder_name" />
+              <input type="text" id="clientName" name="ss_client_org" type="search" autocomplete="one-time-code" readonly onfocus="this.removeAttribute('readonly')" required maxlength="160" placeholder="Ex. Cabinet Auto / Magasin" data-i18n-placeholder="placeholder_name" />
             </div>
             <div class="form-group">
               <label for="clientEmail" data-i18n="field_email">E-mail *</label>
-              <input type="email" id="clientEmail" name="email" autocomplete="email" required maxlength="254" placeholder="nom@exemple.com" data-i18n-placeholder="placeholder_email" />
+              <input type="search" inputmode="email" id="clientEmail" name="ss_client_addr" autocomplete="one-time-code" readonly onfocus="this.removeAttribute('readonly')" required maxlength="254" placeholder="nom@exemple.com" data-i18n-placeholder="placeholder_email" />
             </div>
             <div class="form-group full">
               <label for="clientMsg" data-i18n="field_message">Votre demande ou le problème rencontré *</label>
