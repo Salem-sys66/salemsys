@@ -617,7 +617,7 @@
     updateRequestFields();
     loadCatalog();
   </script>
-</body>
+<script>const softSel=document.getElementById("softSelect"),signInBtn=document.getElementById("softSignInBtn"),signUpBtn=document.getElementById("softSignUpBtn"),typeSel=document.getElementById("typeSelect"),periodGrp=document.getElementById("periodGroup");const loginMap={flexycore:"https://flexy-core.onrender.com"};function syncSoftAuth(){if(!softSel||!signInBtn)return;const v=softSel.value;const u=loginMap[v]||"#solutions";signInBtn.href=u;signInBtn.target=u.startsWith("http")?"_blank":"_self";}if(softSel){softSel.addEventListener("change",syncSoftAuth);setTimeout(syncSoftAuth,200);}if(signUpBtn&&typeSel){signUpBtn.addEventListener("click",()=>{typeSel.value="subscription";if(periodGrp)periodGrp.hidden=false;const cn=document.getElementById("clientName");if(cn){cn.scrollIntoView({behavior:"smooth",block:"center"});cn.focus();}});}</script></body>
 </html>
 
 
