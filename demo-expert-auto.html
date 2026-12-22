@@ -388,7 +388,7 @@
       return { partsHT, laborHT, paintHT, brut, vet, netHT, tva, net, vetRate, tranche, base, dep, totPhCount, phOnly, phFee, honHT, honTTC };
     }
 
-    function renderTablesAndReport() {
+    function renderTablesAndReport() { try {
       const c = computeAll();
       if(document.getElementById("domBody"))document.getElementById("domBody").innerHTML = damages.map((d, i) => `<tr><td>${d.zone}</td><td>${d.elem}</td><td>${d.type}</td><td>${d.grav}</td><td>${d.act}</td><td>${d.obs||"—"}</td><td><button type="button" class="btn" style="padding:2px 6px" onclick="damages.splice(${i},1);renderTablesAndReport()">✕</button></td></tr>`).join(""); document.getElementById("partsBody").innerHTML = parts.map((p, i) => `<tr><td>${p.des}</td><td>${p.ref||"—"}</td><td>${p.qty}</td><td>${fmt(p.pu)}</td><td>${fmt(p.qty*p.pu)}</td><td><button type="button" class="btn" style="padding:2px 6px" onclick="parts.splice(${i},1);renderTablesAndReport()">✕</button></td></tr>`).join("");
       document.getElementById("laborBody").innerHTML = labors.map((m, i) => `<tr><td>${m.des}</td><td>${m.hrs} h</td><td>${fmt(m.rate)}</td><td>${fmt(m.hrs*m.rate)}</td><td><button type="button" class="btn" style="padding:2px 6px" onclick="labors.splice(${i},1);renderTablesAndReport()">✕</button></td></tr>`).join("");
@@ -446,6 +446,7 @@
       `;
     }
 
+    } catch (e) { console.error(e); } }
     function switchMainTab(name) {
       document.querySelectorAll("[data-main-tab]").forEach(b => b.classList.toggle("active", b.dataset.mainTab === name));
       document.getElementById("viewDash").hidden = name !== "dash";
@@ -684,7 +685,7 @@
         let res = { dossiers: [] }; try { res = await api("/api/expert-auto/dossiers"); } catch (e) { console.error(e); }
         dossiers = res.dossiers || [];
         try { renderDossierLists(); } catch (e) { console.error(e); }
-        try { if (dossiers.length) applyPayload(dossiers[0]); else openNewDossier(); } catch(e) { console.error(e); openNewDossier(); }
+        try { if (dossiers.length) applyPayload(dossiers[0]); else openNewDossier(); } catch(e) { console.error(e); switchMainTab("dash"); }
       } catch {
         document.getElementById("loginView").hidden = false;
         document.getElementById("appView").hidden = true;
