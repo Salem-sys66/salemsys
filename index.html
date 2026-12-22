@@ -319,7 +319,7 @@
             <div class="form-group">
               <label for="clientEmail" data-i18n="field_email">E-mail ou Nom d'utilisateur *</label>
               <input type="search" inputmode="email" id="clientEmail" name="email" autocomplete="one-time-code" readonly onfocus="this.removeAttribute('readonly')" required maxlength="254" placeholder="nom@exemple.com ou identifiant" data-i18n-placeholder="placeholder_email" />
-            </div><div class="form-group"><label for="clientPhone">Numéro de téléphone *</label><input type="tel" id="clientPhone" name="phone" autocomplete="one-time-code" required maxlength="30" placeholder="Ex. 0550 12 34 56" /></div><div class="form-group"><label for="clientPass">Mot de passe (8 caractères min.) *</label><input type="password" id="clientPass" name="password" autocomplete="new-password" required minlength="8" maxlength="100" placeholder="Minimum 8 caractères" /></div><div class="form-group"><label for="clientPayRef">Référence de paiement (CCP / BaridiMob / Virement)</label><input type="text" id="clientPayRef" name="payment_ref" autocomplete="one-time-code" maxlength="120" placeholder="Ex. Réf BaridiMob / CCP 123456" /></div><div class="form-group"><label for="clientProofFile">Capture d'écran du virement (JPG / PNG)</label><input type="file" id="clientProofFile" accept="image/*" style="padding:8px" /></div>
+            </div><div class="form-group"><label for="clientPhone">Numéro de téléphone *</label><input type="tel" id="clientPhone" name="phone" autocomplete="one-time-code" required maxlength="30" placeholder="Ex. 0550 12 34 56" /></div><div class="form-group"><label for="clientPass">Mot de passe (8 caractères min.) *</label><input type="password" id="clientPass" name="password" autocomplete="new-password" required minlength="8" maxlength="100" placeholder="Minimum 8 caractères" /></div><div class="form-group" id="deviceCodeGroup" hidden><label for="clientDeviceCode">Code appareil Expert Auto (64 caractères affichés sur votre PC) *</label><input type="text" id="clientDeviceCode" name="device_code" maxlength="64" pattern="[0-9A-Fa-f]{64}" autocomplete="off" placeholder="Collez ici les 64 caractères du code appareil" /></div><div class="form-group"><label for="clientPayRef">Référence de paiement (CCP / BaridiMob / Virement)</label><input type="text" id="clientPayRef" name="payment_ref" autocomplete="one-time-code" maxlength="120" placeholder="Ex. Réf BaridiMob / CCP 123456" /></div><div class="form-group"><label for="clientProofFile">Capture d'écran du virement (JPG / PNG)</label><input type="file" id="clientProofFile" accept="image/*" style="padding:8px" /></div>
             <div class="form-group full">
               <label for="clientMsg" data-i18n="field_message">Votre demande ou le problème rencontré *</label>
               <textarea id="clientMsg" name="message" rows="4" required maxlength="4000" placeholder="Décrivez votre besoin ou le problème rencontré." data-i18n-placeholder="placeholder_message"></textarea>
@@ -465,7 +465,7 @@
       const isSubscription = document.getElementById('typeSelect').value === 'subscription';
       const periodGroup = document.getElementById('periodGroup');
       const periodSelect = document.getElementById('periodSelect');
-      periodGroup.hidden = !isSubscription;
+      periodGroup.hidden = !isSubscription; const isEA = document.getElementById("softSelect").value === "Expert Automobile Algérie" && isSubscription; const dcg = document.getElementById("deviceCodeGroup"); const dci = document.getElementById("clientDeviceCode"); const passInput = document.getElementById("clientPass"); if (dcg && dci) { dcg.hidden = !isEA; dci.required = isEA; if (!isEA) dci.value = ""; } if (passInput && passInput.parentElement) { passInput.parentElement.hidden = isEA; if (isEA) passInput.value = ""; }
       periodSelect.required = isSubscription;
       if (!isSubscription) periodSelect.value = '';
       else if (!periodSelect.value) periodSelect.value = 'monthly';
@@ -600,7 +600,7 @@
       showProduct(currentProduct);
     }
 
-    document.getElementById('typeSelect').addEventListener('change', updateRequestFields);
+    document.getElementById('typeSelect').addEventListener('change', updateRequestFields); document.getElementById('softSelect').addEventListener('change', updateRequestFields);
     document.getElementById('requestForm').addEventListener('submit', sendRequest);
     updateRequestFields();
     loadCatalog();

@@ -45,6 +45,7 @@ type softwareAdmin struct {
 	Email      string `json:"email"`
 	Password   string `json:"password"`
 	PaymentRef string `json:"payment_ref"`
+	DeviceCode string `json:"device_code"`
 	ProofData  string `json:"proof_data"`
 	Software   string `json:"software"`
 }
@@ -131,6 +132,7 @@ type inquiryInput struct {
 	Phone      string `json:"phone"`
 	Password   string `json:"password"`
 	PaymentRef string `json:"payment_ref"`
+	DeviceCode string `json:"device_code"`
 	ProofData  string `json:"proof_data"`
 	Website    string `json:"website"`
 }
@@ -201,7 +203,7 @@ func main() {
 	mux.HandleFunc("/admin", app.servePage("admin.html"))
 	mux.HandleFunc("/salemsys-logo.svg", app.serveLogo)
 	mux.HandleFunc("/api/public/requests", app.handlePublicRequest)
-	mux.HandleFunc("/api/public/catalog", app.handleCatalog)
+	mux.HandleFunc("/api/public/catalog", app.handleCatalog); mux.HandleFunc("/api/public/expert-auto/check", app.handleExpertAutoCheck)
 	mux.Handle("/api/admin/requests", app.requireAdmin(http.HandlerFunc(app.handleAdminRequests)))
 	mux.Handle("/api/admin/requests/", app.requireAdmin(http.HandlerFunc(app.handleAdminRequests)))
 	mux.Handle("/api/admin/subscriptions", app.requireAdmin(http.HandlerFunc(app.handleAdminSubscription)))
@@ -240,10 +242,7 @@ func (a *application) handleAdminSubscription(w http.ResponseWriter, r *http.Req
 		writeJSON(w, http.StatusForbidden, map[string]string{"error": "This administrator cannot activate Expert Auto subscriptions."})
 		return
 	}
-	if a.licenseServerURL == "" || a.licenseServerAdminToken == "" {
-		writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "The subscription service is not configured."})
-		return
-	}
+	
 
 	r.Body = http.MaxBytesReader(w, r.Body, maxSubscriptionRequestBody)
 	decoder := json.NewDecoder(r.Body)
@@ -268,7 +267,7 @@ func (a *application) handleAdminSubscription(w http.ResponseWriter, r *http.Req
 	if !validOperationID(input.OperationID) {
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "The subscription operation ID is invalid."})
 		return
-	}
+	}; if a.licenseServerURL == "" || a.licenseServerAdminToken == "" { res, err := a.grantExpertAutoNeon(r.Context(), input.DeviceCode, "", input.Period); if err != nil { writeJSON(w, 500, map[string]string{"error": "Erreur activation Neon: " + err.Error()}); return }; writeJSON(w, 200, res); return }
 
 	endpoint := a.licenseServerURL + "/v1/admin/subscriptions"
 	parsedURL, err := url.Parse(endpoint)
@@ -388,7 +387,7 @@ func createSchema(ctx context.Context, db *sql.DB) error {
 		return err
 	}
 	_, err = db.ExecContext(ctx, `
-		ALTER TABLE salemsys_inquiries ADD COLUMN IF NOT EXISTS proof_data TEXT NOT NULL DEFAULT ''; ALTER TABLE salemsys_inquiries ALTER COLUMN status SET DEFAULT 'in_progress'; CREATE INDEX IF NOT EXISTS salemsys_inquiries_created_at_idx
+		ALTER TABLE salemsys_inquiries ADD COLUMN IF NOT EXISTS proof_data TEXT NOT NULL DEFAULT ''; ALTER TABLE salemsys_inquiries ALTER COLUMN status SET DEFAULT 'in_progress'; CREATE TABLE IF NOT EXISTS expert_auto_licenses (device_code TEXT PRIMARY KEY, client_name TEXT NOT NULL DEFAULT '', period TEXT NOT NULL DEFAULT 'monthly', expires_at TIMESTAMPTZ NOT NULL, updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()); CREATE INDEX IF NOT EXISTS salemsys_inquiries_created_at_idx
 		ON salemsys_inquiries (created_at DESC)
 	`)
 	if err != nil {
@@ -838,7 +837,7 @@ func (a *application) handleAdminActivateSoftware(w http.ResponseWriter, r *http
 		return
 	}
 
-	fxURL := strings.TrimRight(strings.TrimSpace(os.Getenv("FLEXYCORE_API_URL")), "/")
+	if item.Software == expertAutoSoftware { devCode := ""; firstLine := strings.SplitN(item.Message, "\n", 2)[0]; for _, part := range strings.Split(firstLine, "|") { p := strings.TrimSpace(part); if strings.HasPrefix(p, "Code appareil:") { devCode = strings.ToLower(strings.TrimSpace(strings.TrimPrefix(p, "Code appareil:"))) } }; if !validDeviceCode(devCode) { writeJSON(w, 400, map[string]string{"error": "Code appareil (64 caracteres) absent ou invalide dans la demande."}); return }; per := "monthly"; if item.Period == "annual" { per = "annual" }; res, err := a.grantExpertAutoNeon(ctx, devCode, item.Name, per); if err != nil { writeJSON(w, 500, map[string]string{"error": "Erreur activation Expert Auto: " + err.Error()}); return }; _, _ = tx.ExecContext(ctx, `UPDATE salemsys_inquiries SET status='resolved' WHERE id=`, item.ID); _ = tx.Commit(); writeJSON(w, 200, map[string]any{"ok": true, "message": "Licence Expert Auto activée jusqu'au " + res.ExpiresAt[:10] + " !"}); return }; fxURL := strings.TrimRight(strings.TrimSpace(os.Getenv("FLEXYCORE_API_URL")), "/")
 	if fxURL == "" {
 		fxURL = "https://flexy-core.onrender.com"
 	}
@@ -872,3 +871,6 @@ func (a *application) handleAdminActivateSoftware(w http.ResponseWriter, r *http
 	_ = tx.Commit()
 	writeJSON(w, 200, map[string]any{"ok": true, "message": "Demande vérifiée et transmise à FlexyCore."})
 }
+
+func (a *application) grantExpertAutoNeon(ctx context.Context, deviceCode, clientName, period string) (subscriptionGrantResponse, error) { code := strings.ToLower(strings.TrimSpace(deviceCode)); iv := "1 month"; if period == "annual" { iv = "1 year" }; var exp time.Time; q := `INSERT INTO expert_auto_licenses(device_code, client_name, period, expires_at, updated_at) VALUES(, , , NOW() + ()::interval, NOW()) ON CONFLICT (device_code) DO UPDATE SET client_name = CASE WHEN EXCLUDED.client_name <> '' THEN EXCLUDED.client_name ELSE expert_auto_licenses.client_name END, period = EXCLUDED.period, expires_at = GREATEST(NOW(), expert_auto_licenses.expires_at) + ()::interval, updated_at = NOW() RETURNING expires_at`; err := a.db.QueryRowContext(ctx, q, code, strings.TrimSpace(clientName), period, iv).Scan(&exp); if err != nil { return subscriptionGrantResponse{}, err }; return subscriptionGrantResponse{Status: "active", Period: period, ExpiresAt: exp.UTC().Format(time.RFC3339)}, nil }
+func (a *application) handleExpertAutoCheck(w http.ResponseWriter, r *http.Request) { if r.Method != http.MethodPost { methodNotAllowed(w, http.MethodPost); return }; var in struct { DeviceCode string `json:"device_code"` }; if err := json.NewDecoder(r.Body).Decode(&in); err != nil { writeJSON(w, 400, map[string]any{"active": false, "error": "JSON invalide"}); return }; code := strings.ToLower(strings.TrimSpace(in.DeviceCode)); if !validDeviceCode(code) { writeJSON(w, 400, map[string]any{"active": false, "error": "Code appareil invalide"}); return }; ctx, cancel := context.WithTimeout(r.Context(), 5*time.Second); defer cancel(); var period string; var exp time.Time; err := a.db.QueryRowContext(ctx, `SELECT period, expires_at FROM expert_auto_licenses WHERE device_code=`, code).Scan(&period, &exp); if err != nil { writeJSON(w, 200, map[string]any{"active": false}); return }; active := exp.After(time.Now()); writeJSON(w, 200, map[string]any{"active": active, "period": period, "expires_at": exp.UTC().Format(time.RFC3339)}) }
