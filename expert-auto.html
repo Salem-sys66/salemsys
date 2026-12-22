@@ -635,7 +635,7 @@
         return;
       }
       const saved = await api("/api/expert-auto/dossiers", { method: "POST", body: JSON.stringify(body) });
-      const res = await api("/api/expert-auto/dossiers");
+      let res = { dossiers: [] }; try { res = await api("/api/expert-auto/dossiers"); } catch (e) { console.error(e); }
       dossiers = res.dossiers || [];
       currentId = saved.id;
       
@@ -681,7 +681,7 @@
         document.getElementById("logoutBtn").hidden = false;
         document.getElementById("loginView").hidden = true;
         document.getElementById("appView").hidden = false;
-        const res = await api("/api/expert-auto/dossiers");
+        let res = { dossiers: [] }; try { res = await api("/api/expert-auto/dossiers"); } catch (e) { console.error(e); }
         dossiers = res.dossiers || [];
         renderDossierLists();
         try { if (dossiers.length) applyPayload(dossiers[0]); else openNewDossier(); } catch(e) { console.error(e); openNewDossier(); }
