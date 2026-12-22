@@ -42,11 +42,11 @@ type application struct {
 
 // softwareAdmin can only read and update the inquiries of one software; PostgreSQL row-level security enforces it.
 type softwareAdmin struct {
-	Email    string `json:"email"`
+	Email      string `json:"email"`
 	Password   string `json:"password"`
 	PaymentRef string `json:"payment_ref"`
 	ProofData  string `json:"proof_data"`
-	Software string `json:"software"`
+	Software   string `json:"software"`
 }
 
 // adminIdentity is the authenticated inbox scope. An empty Software means the global administrator.
@@ -122,17 +122,17 @@ type inquiry struct {
 }
 
 type inquiryInput struct {
-	Type     string `json:"request_type"`
-	Software string `json:"software"`
-	Period   string `json:"period"`
-	Name     string `json:"name"`
-	Email    string `json:"email"`
-	Message  string `json:"message"`
-	Phone    string `json:"phone"`
+	Type       string `json:"request_type"`
+	Software   string `json:"software"`
+	Period     string `json:"period"`
+	Name       string `json:"name"`
+	Email      string `json:"email"`
+	Message    string `json:"message"`
+	Phone      string `json:"phone"`
 	Password   string `json:"password"`
 	PaymentRef string `json:"payment_ref"`
 	ProofData  string `json:"proof_data"`
-	Website  string `json:"website"`
+	Website    string `json:"website"`
 }
 
 type subscriptionGrantInput struct {
@@ -204,7 +204,8 @@ func main() {
 	mux.HandleFunc("/api/public/catalog", app.handleCatalog)
 	mux.Handle("/api/admin/requests", app.requireAdmin(http.HandlerFunc(app.handleAdminRequests)))
 	mux.Handle("/api/admin/requests/", app.requireAdmin(http.HandlerFunc(app.handleAdminRequests)))
-	mux.Handle("/api/admin/subscriptions", app.requireAdmin(http.HandlerFunc(app.handleAdminSubscription))); mux.Handle("/api/admin/activate-software", app.requireAdmin(http.HandlerFunc(app.handleAdminActivateSoftware)))
+	mux.Handle("/api/admin/subscriptions", app.requireAdmin(http.HandlerFunc(app.handleAdminSubscription)))
+	mux.Handle("/api/admin/activate-software", app.requireAdmin(http.HandlerFunc(app.handleAdminActivateSoftware)))
 	mux.HandleFunc("/healthz", func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != http.MethodGet {
 			methodNotAllowed(w, http.MethodGet)
@@ -597,7 +598,41 @@ func validateInquiry(input inquiryInput) (inquiryInput, error) {
 	if input.Name == "" || len(input.Name) > 160 {
 		return input, errors.New("Enter a name or company name of at most 160 characters.")
 	}
-	input.Phone = strings.TrimSpace(input.Phone); input.PaymentRef = strings.TrimSpace(input.PaymentRef); if len(input.ProofData) > 4*1024*1024 { return input, errors.New("Screenshot too large (max 3 MB).") }; if input.Email == "" || len(input.Email) > 254 { return input, errors.New("Enter a valid email address.") }; if strings.Contains(input.Email, "@") { address, err := mail.ParseAddress(input.Email); if err != nil || address.Address != input.Email { return input, errors.New("Enter a valid email address.") } } else if len(input.Email) < 3 || strings.ContainsAny(input.Email, " \t\r\n") { return input, errors.New("Enter a valid email address or username (min 3 chars).") }; if len(input.Phone) > 40 { return input, errors.New("Invalid phone number.") }; if input.Password != "" && len(input.Password) < 8 { return input, errors.New("Password must be at least 8 characters.") }; var extra []string; if input.Phone != "" { extra = append(extra, "Tel: "+input.Phone) }; if input.Password != "" { extra = append(extra, "Mot de passe: "+input.Password) }; if input.PaymentRef != "" { extra = append(extra, "Ref paiement: "+input.PaymentRef) }; if len(extra) > 0 { input.Message = strings.Join(extra, " | ") + "\n" + input.Message }
+	input.Phone = strings.TrimSpace(input.Phone)
+	input.PaymentRef = strings.TrimSpace(input.PaymentRef)
+	if len(input.ProofData) > 4*1024*1024 {
+		return input, errors.New("Screenshot too large (max 3 MB).")
+	}
+	if input.Email == "" || len(input.Email) > 254 {
+		return input, errors.New("Enter a valid email address.")
+	}
+	if strings.Contains(input.Email, "@") {
+		address, err := mail.ParseAddress(input.Email)
+		if err != nil || address.Address != input.Email {
+			return input, errors.New("Enter a valid email address.")
+		}
+	} else if len(input.Email) < 3 || strings.ContainsAny(input.Email, " \t\r\n") {
+		return input, errors.New("Enter a valid email address or username (min 3 chars).")
+	}
+	if len(input.Phone) > 40 {
+		return input, errors.New("Invalid phone number.")
+	}
+	if input.Password != "" && len(input.Password) < 8 {
+		return input, errors.New("Password must be at least 8 characters.")
+	}
+	var extra []string
+	if input.Phone != "" {
+		extra = append(extra, "Tel: "+input.Phone)
+	}
+	if input.Password != "" {
+		extra = append(extra, "Mot de passe: "+input.Password)
+	}
+	if input.PaymentRef != "" {
+		extra = append(extra, "Ref paiement: "+input.PaymentRef)
+	}
+	if len(extra) > 0 {
+		input.Message = strings.Join(extra, " | ") + "\n" + input.Message
+	}
 	if len(input.Message) < 5 || len(input.Message) > 4000 {
 		return input, errors.New("The message must contain between 5 and 4,000 characters.")
 	}
@@ -774,5 +809,66 @@ func writeJSON(w http.ResponseWriter, status int, value any) {
 		log.Printf("write JSON response: %v", err)
 	}
 }
+func (a *application) handleAdminActivateSoftware(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		methodNotAllowed(w, http.MethodPost)
+		return
+	}
+	var req struct {
+		ID string `json:"id"`
+	}
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil || strings.TrimSpace(req.ID) == "" {
+		writeJSON(w, 400, map[string]string{"error": "Identifiant de demande manquant."})
+		return
+	}
+	ctx, cancel := context.WithTimeout(r.Context(), 15*time.Second)
+	defer cancel()
+	tx, err := a.scopedTx(ctx, adminIdentity{}, true)
+	if err != nil {
+		writeJSON(w, 503, map[string]string{"error": "Base de données indisponible."})
+		return
+	}
+	defer tx.Rollback()
 
-func (a *application) handleAdminActivateSoftware(w http.ResponseWriter, r *http.Request) { if r.Method != http.MethodPost { methodNotAllowed(w, http.MethodPost); return }; var req struct { ID string `json:"id"` }; if err := json.NewDecoder(r.Body).Decode(&req); err != nil || strings.TrimSpace(req.ID) == "" { writeJSON(w, 400, map[string]string{"error": "Missing inquiry id."}); return }; ctx, cancel := context.WithTimeout(r.Context(), 15*time.Second); defer cancel(); tx, err := a.scopedTx(ctx, adminIdentity{}, true); if err != nil { writeJSON(w, 503, map[string]string{"error": "Database unavailable."}); return }; defer tx.Rollback(); var item inquiry; err = tx.QueryRowContext(ctx, `SELECT id, software, period, name, email, message, COALESCE(proof_data,'') FROM salemsys_inquiries WHERE id=$1`, req.ID).Scan(&item.ID, &item.Software, &item.Period, &item.Name, &item.Email, &item.Message, &item.ProofData); if err != nil { writeJSON(w, 404, map[string]string{"error": "Inquiry not found."}); return }; fxURL := strings.TrimRight(strings.TrimSpace(os.Getenv("FLEXYCORE_API_URL")), "/"); if fxURL == "" { fxURL = "https://flexy-core.onrender.com" }; secret := strings.TrimSpace(os.Getenv("FLEXYCORE_SYNC_SECRET")); payload, _ := json.Marshal(map[string]string{"source_id": item.ID, "name": item.Name, "email": item.Email, "period": item.Period, "message": item.Message, "proof_data": item.ProofData}); httpReq, _ := http.NewRequestWithContext(ctx, http.MethodPost, fxURL+"/api/admin/salemsys-verified", strings.NewReader(string(payload))); httpReq.Header.Set("Content-Type", "application/json"); if secret != "" { httpReq.Header.Set("X-SalemSys-Secret", secret) }; resp, err := (&http.Client{Timeout: 12 * time.Second}).Do(httpReq); if err != nil { writeJSON(w, 502, map[string]string{"error": "FlexyCore unreachable: " + err.Error()}); return }; defer resp.Body.Close(); bodyBytes, _ := io.ReadAll(io.LimitReader(resp.Body, 4096)); if resp.StatusCode >= 300 { writeJSON(w, resp.StatusCode, map[string]string{"error": strings.TrimSpace(string(bodyBytes))}); return }; _, _ = tx.ExecContext(ctx, `UPDATE salemsys_inquiries SET status='resolved' WHERE id=$1`, item.ID); _ = tx.Commit(); writeJSON(w, 200, map[string]any{"ok": true, "message": "Demande verifiee et transmise a FlexyCore."}) }
+	var item inquiry
+	err = tx.QueryRowContext(ctx, `SELECT id, software, period, name, email, message, COALESCE(proof_data,'') FROM salemsys_inquiries WHERE id=$1`, req.ID).
+		Scan(&item.ID, &item.Software, &item.Period, &item.Name, &item.Email, &item.Message, &item.ProofData)
+	if err != nil {
+		writeJSON(w, 404, map[string]string{"error": "Demande introuvable."})
+		return
+	}
+
+	fxURL := strings.TrimRight(strings.TrimSpace(os.Getenv("FLEXYCORE_API_URL")), "/")
+	if fxURL == "" {
+		fxURL = "https://onrender.com"
+	}
+	secret := strings.TrimSpace(os.Getenv("FLEXYCORE_SYNC_SECRET"))
+	payload, _ := json.Marshal(map[string]string{
+		"source_id":  item.ID,
+		"name":       item.Name,
+		"email":      item.Email,
+		"period":     item.Period,
+		"message":    item.Message,
+		"proof_data": item.ProofData,
+	})
+	httpReq, _ := http.NewRequestWithContext(ctx, http.MethodPost, fxURL+"/api/admin/salemsys-verified", strings.NewReader(string(payload)))
+	httpReq.Header.Set("Content-Type", "application/json")
+	if secret != "" {
+		httpReq.Header.Set("X-SalemSys-Secret", secret)
+	}
+	resp, err := (&http.Client{Timeout: 12 * time.Second}).Do(httpReq)
+	if err != nil {
+		writeJSON(w, 502, map[string]string{"error": "FlexyCore inaccessible : " + err.Error()})
+		return
+	}
+	defer resp.Body.Close()
+	bodyBytes, _ := io.ReadAll(io.LimitReader(resp.Body, 4096))
+	if resp.StatusCode >= 300 {
+		writeJSON(w, resp.StatusCode, map[string]string{"error": strings.TrimSpace(string(bodyBytes))})
+		return
+	}
+
+	_, _ = tx.ExecContext(ctx, `UPDATE salemsys_inquiries SET status='resolved' WHERE id=$1`, item.ID)
+	_ = tx.Commit()
+	writeJSON(w, 200, map[string]any{"ok": true, "message": "Demande vérifiée et transmise à FlexyCore."})
+}
