@@ -487,7 +487,7 @@
       labors = Array.isArray(p.labors) ? p.labors : [];
       paints = Array.isArray(p.paints) ? p.paints : [];
       photos = Array.isArray(p.photos) ? p.photos : [];
-      document.getElementById("delBtn").hidden = !currentId || IS_DEMO;
+      if(document.getElementById("delBtn"))document.getElementById("delBtn").hidden = !currentId || IS_DEMO;
       document.getElementById("saveStatus").textContent = "";
       renderTablesAndReport();
     }
@@ -623,21 +623,12 @@
       const res = await api("/api/expert-auto/dossiers");
       dossiers = res.dossiers || [];
       currentId = saved.id;
-      document.getElementById("delBtn").hidden = false;
+      
       renderDossierLists();
       document.getElementById("saveStatus").textContent = "✅ Dossier complet sauvegardé dans le cloud Neon !"; } finally { sb.disabled = false; }
     };
 
-    document.getElementById("delBtn").onclick = async () => {
-      if (!currentId || !confirm("Supprimer définitivement ce dossier ?")) return;
-      await api("/api/expert-auto/dossiers?id=" + encodeURIComponent(currentId), { method: "DELETE" });
-      const res = await api("/api/expert-auto/dossiers");
-      dossiers = res.dossiers || [];
-      renderDossierLists();
-      switchMainTab("list");
-    };
-
-    document.querySelectorAll("[data-main-tab]").forEach(b => b.onclick = () => switchMainTab(b.dataset.mainTab));
+        document.querySelectorAll("[data-main-tab]").forEach(b => b.onclick = () => switchMainTab(b.dataset.mainTab));
     document.querySelectorAll("[data-sub-tab]").forEach(b => b.onclick = () => switchSubTab(b.dataset.subTab));
     document.getElementById("btnNewMain").onclick = openNewDossier;
     document.getElementById("searchCases").oninput = renderDossierLists;
