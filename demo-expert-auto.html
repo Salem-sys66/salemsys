@@ -405,7 +405,7 @@
       document.getElementById("s_tva").textContent = fmt(c.tva);
       document.getElementById("s_net").textContent = fmt(c.net); if(document.getElementById("s_words"))document.getElementById("s_words").textContent = nombreEnLettresFR(c.net);
 
-      document.getElementById("f_tranche").value = c.tranche;
+      if(document.getElementById("f_tranche"))document.getElementById("f_tranche").value = c.tranche;
       document.getElementById("h_base").textContent = fmt(c.base);
       document.getElementById("h_dep").textContent = fmt(c.dep);
       document.getElementById("h_nbPh").textContent = c.totPhCount; if(document.getElementById("h_phOnly"))document.getElementById("h_phOnly").textContent = fmt(c.phOnly); if(document.getElementById("f_trancheLabel"))document.getElementById("f_trancheLabel").textContent = c.tranche;
