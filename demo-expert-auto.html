@@ -630,7 +630,7 @@
         const idx = dossiers.findIndex(x => x.id === body.id);
         if (idx >= 0) dossiers[idx] = body; else dossiers.unshift(body);
         currentId = body.id;
-        renderDossierLists();
+        try { renderDossierLists(); } catch (e) { console.error(e); }
         document.getElementById("saveStatus").textContent = "✅ Enregistré dans cette session de démonstration !";
         return;
       }
@@ -639,7 +639,7 @@
       dossiers = res.dossiers || [];
       currentId = saved.id;
       
-      renderDossierLists();
+      try { renderDossierLists(); } catch (e) { console.error(e); }
       document.getElementById("saveStatus").textContent = "✅ Dossier complet sauvegardé dans le cloud Neon !"; } finally { sb.disabled = false; }
     };
 
@@ -655,7 +655,7 @@
 
     async function boot() {
       if (IS_DEMO) {
-        document.getElementById("loginView").hidden = true;
+        document.getElementById("loginView").style.display = "none";
         document.getElementById("appView").hidden = false;
         const sb = document.getElementById("subBadge"); sb.hidden = false; sb.textContent = "DÉMO INTERACTIVE COMPLÈTE";
         dossiers = [{
@@ -668,7 +668,7 @@
             photos: []
           })
         }];
-        renderDossierLists();
+        try { renderDossierLists(); } catch (e) { console.error(e); }
         applyPayload(dossiers[0]);
         switchMainTab("detail");
         return;
@@ -679,11 +679,11 @@
         document.getElementById("brandTitle").textContent = "Expert Auto — " + cabinetName;
         const sb = document.getElementById("subBadge"); sb.hidden = false; sb.textContent = "Actif jusqu'au " + me.expires_at.slice(0, 10);
         document.getElementById("logoutBtn").hidden = false;
-        document.getElementById("loginView").hidden = true;
+        document.getElementById("loginView").style.display = "none";
         document.getElementById("appView").hidden = false;
         let res = { dossiers: [] }; try { res = await api("/api/expert-auto/dossiers"); } catch (e) { console.error(e); }
         dossiers = res.dossiers || [];
-        renderDossierLists();
+        try { renderDossierLists(); } catch (e) { console.error(e); }
         try { if (dossiers.length) applyPayload(dossiers[0]); else openNewDossier(); } catch(e) { console.error(e); openNewDossier(); }
       } catch {
         document.getElementById("loginView").hidden = false;
