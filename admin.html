@@ -112,12 +112,12 @@
           <p>Les 200 demandes les plus récentes. Les réponses se font à l’adresse fournie par le client.</p>
         </div>
         <div class="toolbar-actions">
-          <a href="https://flexy-core.onrender.com" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:6px;padding:9px 14px;border-radius:10px;background:linear-gradient(135deg,#6848d6,#2563eb);color:#ffffff;font-weight:700;text-decoration:none;font-size:13.5px">🚀 Ouvrir Admin FlexyCore →</a><button type="button" id="refreshButton">Actualiser</button>
+          <a href="https://flexy-core.onrender.com" id="dynamicAdminLink" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:6px;padding:9px 14px;border-radius:10px;background:linear-gradient(135deg,#6848d6,#2563eb);color:#ffffff;font-weight:700;text-decoration:none;font-size:13.5px">🚀 Ouvrir Admin FlexyCore →</a><button type="button" id="refreshButton">Actualiser</button>
           <button type="button" id="logoutButton">Déconnexion</button>
         </div>
       </div>
       <p class="status" id="inboxStatus" role="status" aria-live="polite"></p>
-      <p id="scopeNote"></p>
+      <p id="scopeNote"></p><div id="softwareTabsBar" style="display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 14px"></div>
       <section class="panel admin-panel" id="subscriptionPanel" aria-labelledby="subscriptionTitle">
         <h2 id="subscriptionTitle">Activer ou renouveler un abonnement Expert Auto</h2>
         <p>Après confirmation manuelle du paiement, saisis le code affiché sur le PC du client. L’abonnement est lié à cet ordinateur; un renouvellement prolonge la date d’échéance actuelle.</p>
@@ -195,7 +195,7 @@
       return element;
     }
 
-    function renderRequests(requests) {
+    let allRequests = []; let activeSoftwareTab = ""; function selectSoftwareTab(sw, canSub) { activeSoftwareTab = sw; const bar = document.getElementById("softwareTabsBar"); if (bar) { bar.querySelectorAll("button").forEach(b => { const on = b.dataset.sw === sw; b.style.background = on ? "linear-gradient(135deg,#6848d6,#2563eb)" : "rgba(255,255,255,.08)"; b.style.borderColor = on ? "#60a5fa" : "rgba(255,255,255,.18)"; b.style.fontWeight = on ? "700" : "500"; }); } const isEA = sw === "Expert Automobile Algérie"; const subPanel = document.getElementById("subscriptionPanel"); if (subPanel) subPanel.hidden = !(isEA && canSub); const dyn = document.getElementById("dynamicAdminLink"); if (dyn) { if (isEA) { dyn.textContent = "🚗 Ouvrir Admin Expert Auto ↓"; dyn.href = "#subscriptionPanel"; dyn.removeAttribute("target"); } else if (sw.includes("FlexyCore")) { dyn.textContent = "🚀 Ouvrir Admin FlexyCore →"; dyn.href = "https://flexy-core.onrender.com"; dyn.target = "_blank"; } else { dyn.textContent = "📦 Espace " + sw; dyn.href = "#requestList"; dyn.removeAttribute("target"); } } renderRequests(allRequests.filter(r => r.software === sw)); } function buildSoftwareTabs(requests, canSub) { allRequests = requests || []; const base = ["Expert Automobile Algérie", "FlexyCore (Télécoms & Grossistes)"]; const names = [...new Set([...base, ...allRequests.map(r => r.software).filter(Boolean)])]; const pendingSw = names.find(n => allRequests.some(r => r.software === n && r.status !== "resolved")); if (!activeSoftwareTab || !names.includes(activeSoftwareTab)) { activeSoftwareTab = pendingSw || names[0] || ""; } const bar = document.getElementById("softwareTabsBar"); if (bar) { bar.replaceChildren(); names.forEach(sw => { const cnt = allRequests.filter(r => r.software === sw && r.status !== "resolved").length; const btn = document.createElement("button"); btn.type = "button"; btn.dataset.sw = sw; btn.style.cssText = "padding:8px 14px;border-radius:10px;border:1px solid rgba(255,255,255,.18);color:#fff;cursor:pointer;font-size:13.5px"; btn.textContent = (sw === "Expert Automobile Algérie" ? "🚗 " : sw.includes("FlexyCore") ? "📱 " : "📦 ") + sw + (cnt > 0 ? " (" + cnt + ")" : ""); btn.onclick = () => selectSoftwareTab(sw, canSub); bar.appendChild(btn); }); } selectSoftwareTab(activeSoftwareTab, canSub); } function renderRequests(requests) {
       const list = document.getElementById("requestList");
       list.replaceChildren();
       if (requests.length === 0) {
@@ -261,11 +261,11 @@
     async function loadRequests(auth) {
       setStatus(document.getElementById("inboxStatus"), "Chargement…", false);
       const result = await api("/api/admin/requests", { method: "GET" }, auth);
-      renderRequests(result.requests);
+      buildSoftwareTabs(result.requests, result.can_activate_subscriptions);
       document.getElementById("scopeNote").textContent = result.scope
         ? "Accès limité aux demandes du logiciel : " + result.scope + "."
         : "Accès global : demandes de tous les logiciels.";
-      document.getElementById("subscriptionPanel").hidden = !result.can_activate_subscriptions;
+      
       setStatus(document.getElementById("inboxStatus"), "", false);
     }
 
