@@ -60,7 +60,7 @@
       ["Accès", "Aucun téléchargement; ouverture dans le navigateur après disponibilité"]
     ],
     "trial_days": 0,
-    "demo": { "type": "link", "text": "🚗 Ouvrir la démo Expert Auto", "url": "https://salem-sys.onrender.com" },
+    "demo": { "type": "link", "text": "🚗 Ouvrir la démo Expert Auto", "url": "https://salem-sys.onrender.com/demo-expert-auto" },
     "subscription_text": "Choisir un abonnement Expert Auto"
   },
   {
