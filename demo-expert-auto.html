@@ -98,7 +98,7 @@
       <button type="button" class="nav-tab active" data-main-tab="dash">🏠 Tableau de bord</button>
       <button type="button" class="nav-tab" id="btnNewMain">➕ Nouveau dossier</button>
       <button type="button" class="nav-tab" data-main-tab="list">📁 Dossiers (<span id="countCases">0</span>)</button>
-      <button type="button" class="nav-tab" data-main-tab="detail">📂 Fiche dossier</button>
+      <button type="button" class="nav-tab" data-main-tab="detail">📂 Fiche dossier</button><button type="button" class="nav-tab" data-main-tab="cab">🏢 Coordonnées du cabinet</button><button type="button" class="nav-tab" data-main-tab="guide">📘 Guide d'utilisation</button>
     </nav>
 
     <section id="viewDash" class="no-print">
@@ -124,7 +124,29 @@
       <div id="allCasesList"></div>
     </section>
 
-    <section id="viewDetail" hidden>
+        <section id="viewCab" class="panel no-print" hidden>
+      <h3 style="margin-top:0">🏢 Coordonnées du cabinet d'expertise</h3>
+      <div class="g2">
+        <div><label>Nom du cabinet</label><input id="cab_name" placeholder="Cabinet d'Expertise Automobile"></div>
+        <div><label>Nom de l'expert</label><input id="cab_expert" placeholder="Expert agréé"></div>
+        <div><label>N° Agrément</label><input id="cab_agr" placeholder="AGR-..."></div>
+        <div><label>Téléphone</label><input id="cab_tel" placeholder="0550 ..."></div>
+        <div><label>Adresse</label><input id="cab_addr" placeholder="Adresse complète, Wilaya"></div>
+        <div><label>E-mail</label><input id="cab_mail" placeholder="contact@cabinet.dz"></div>
+      </div>
+      <button type="button" class="btn green" style="margin-top:12px" onclick="localStorage.setItem('ea_cab',JSON.stringify({name:cab_name.value,expert:cab_expert.value,agr:cab_agr.value,tel:cab_tel.value,addr:cab_addr.value,mail:cab_mail.value}));renderTablesAndReport();alert('✅ Coordonnées enregistrées !')">💾 Enregistrer les coordonnées</button>
+    </section>
+    <section id="viewGuide" class="panel no-print" hidden>
+      <h3 style="margin-top:0">📘 Guide d'utilisation — Expert Automobile Algérie</h3>
+      <ol style="line-height:1.8;color:#cbd5e1">
+        <li><strong>Coordonnées du cabinet :</strong> Renseignez vos informations d'en-tête une seule fois.</li>
+        <li><strong>Nouveau dossier :</strong> Saisissez l'assuré, le véhicule (immatriculation au format <code>12345-126-16</code>) et la compagnie d'assurance.</li>
+        <li><strong>Expertise (7 modules) :</strong> Ajoutez dommages, pièces (avec taux de vétusté), main-d'œuvre, peinture et photos (détection automatique anti-doublons SHA-256).</li>
+        <li><strong>Calcul & Honoraires :</strong> Le montant net en lettres et la note d'honoraires selon le barème officiel DZ se calculent automatiquement.</li>
+        <li><strong>Sauvegarde & Export :</strong> Cliquez sur <em>Enregistrer dans le cloud</em>, puis téléchargez le rapport Word (<code>.doc</code>) ou imprimez en PDF.</li>
+      </ol>
+    </section>
+<section id="viewDetail" hidden>
       <div class="work-grid">
         <div class="no-print">
           <div class="nav-tabs" style="margin-bottom:10px">
@@ -132,47 +154,48 @@
             <button type="button" class="nav-tab" data-sub-tab="exp">🔧 Expertise (7 modules)</button>
           </div>
 
-          <div id="subInfo">
+                    <div id="subInfo">
             <div class="group-box">
-              <div class="group-title">Dossier / Sinistre & Assurance</div>
+              <div class="group-title">Dossier</div>
               <div class="g2">
-                <div><label>Compagnie d'assurance</label><select id="f_insurer"><option>SAA</option><option>CAAT</option><option>CAAR</option><option>Alliance Assurances</option><option>Trust Algeria</option><option>GAM Assurances</option><option>CIAR</option><option>Cash Assurances</option><option>Salama Assurances</option></select></div>
-                <div><label>Agence / Centre</label><input id="f_agency" placeholder="Ex. Agence Alger Centre"></div>
-                <div><label>N° Dossier Cabinet</label><input id="f_caseNo" placeholder="EXP-2026-001"></div>
-                <div><label>N° Sinistre Compagnie</label><input id="f_claimNo" placeholder="SIN-2026-842"></div>
-                <div><label>N° Police d'assurance</label><input id="f_policy" placeholder="POL-..."></div>
-                <div><label>Date du sinistre</label><input id="f_accDate" type="date"></div>
-                <div><label>Date d'expertise</label><input id="f_expDate" type="date"></div>
-                <div><label>Lieu d'expertise</label><input id="f_place" placeholder="Ex. Garage / Cabinet"></div>
+                <div><label>Rapport N°</label><input id="f_caseNo" placeholder="EXP-2026-1"></div>
+                <div><label>Statut</label><select id="f_status"><option>Nouveau</option><option>Rendez-vous</option><option>Expertise réalisée</option><option>Rapport en préparation</option><option>Rapport terminé</option><option>Envoyé à l'assurance</option><option>Complément demandé</option><option>Contre-expertise</option><option>Clôturé</option></select></div>
               </div>
             </div>
-
             <div class="group-box">
-              <div class="group-title">Assuré & Tiers</div>
+              <div class="group-title">Assuré / Tiers</div>
               <div class="g2">
-                <div><label>Nom & Prénom de l'assuré</label><input id="f_insured" placeholder="Ex. Benali Mohamed"></div>
-                <div><label>Tiers impliqué (facultatif)</label><input id="f_third" placeholder="Nom du tiers"></div>
-                <div><label>Téléphone assuré</label><input id="f_phone" placeholder="0550 ..."></div>
-                <div><label>Adresse</label><input id="f_address" placeholder="Wilaya / Commune"></div>
+                <div><label>Nom de l'Assuré *</label><input id="f_insured" required placeholder="Nom de l'assuré"></div>
+                <div><label>Nom du Tiers</label><input id="f_third" placeholder="Nom du tiers"></div>
               </div>
             </div>
-
             <div class="group-box">
               <div class="group-title">Véhicule</div>
-              <div class="g3">
+              <div class="g2">
+                <div><label>Immatriculation * (12345-126-16)</label><input id="f_plate" maxlength="12" placeholder="12345-126-16" oninput="let d=this.value.replace(/\D/g,'').slice(0,10);this.value=d.length>8?d.slice(0,5)+'-'+d.slice(5,8)+'-'+d.slice(8):d.length>5?d.slice(0,5)+'-'+d.slice(5):d;"></div>
+                <div><label>N° de Série</label><input id="f_vin" placeholder="N° de Série (VIN)"></div>
+                <div><label>Genre</label><input id="f_genre" placeholder="Ex. VP / VU"></div>
                 <div><label>Marque</label><input id="f_brand" placeholder="Ex. Renault"></div>
-                <div><label>Modèle</label><input id="f_model" placeholder="Ex. Symbol 1.6"></div>
-                <div><label>Immatriculation (DZ)</label><input id="f_plate" placeholder="14829 118 16"></div>
-                <div><label>N° Châssis (VIN)</label><input id="f_vin" placeholder="VF1..."></div>
-                <div><label>Genre</label><select id="f_genre"><option>VP (Voiture Particulière)</option><option>VU (Utilitaire)</option><option>Camion / Poids Lourd</option><option>Moto</option></select></div>
-                <div><label>Énergie</label><select id="f_energy"><option>Essence</option><option>Diesel</option><option>GPL</option><option>Hybride</option><option>Électrique</option></select></div>
-                <div><label>Puissance (CV)</label><input id="f_cv" type="number" value="6"></div>
-                <div><label>Kilométrage</label><input id="f_km" type="number" placeholder="85000"></div>
-                <div><label>Valeur vénale estimée (DA)</label><input id="f_venale" type="number" placeholder="1800000"></div>
+                <div><label>Type</label><input id="f_model" placeholder="Ex. Symbol"></div>
+                <div><label>Année</label><input id="f_year" type="number" min="1950" max="2035" placeholder="2022"></div>
+                <div><label>Couleur *</label><input id="f_color" placeholder="Ex. Blanc"></div>
+                <div><label>Énergie</label><select id="f_energy"><option>Essence</option><option>Diesel</option><option>GPL</option><option>Électrique</option><option>Hybride</option></select></div>
+                <div><label>Carrosserie</label><input id="f_body" placeholder="Ex. Berline"></div>
+                <div><label>État</label><input id="f_state" placeholder="Ex. Bon état"></div>
+              </div>
+            </div>
+            <div class="group-box">
+              <div class="group-title">Sinistre</div>
+              <div class="g2">
+                <div><label>Compagnie d'assurance</label><select id="f_insurer"><option value="">— Choisir une compagnie —</option><option>SAA (Société Algérienne des Assurances)</option><option>CAAR (Compagnie Algérienne d'Assurance et de Réassurance)</option><option>CAAT (Compagnie Algérienne des Assurances de Transport)</option><option>CASH Assurances</option><option>CIAR (Compagnie Internationale d'Assurance et de Réassurance)</option><option>Alliance Assurances</option><option>TRUST Algérie Assurances</option><option>GAM Assurances</option><option>AXA Assurances Algérie</option><option>Macir Vie</option><option>Cardif El Djazair</option><option>Salama Assurances Algérie</option><option>2A (Algérienne des Assurances)</option></select></div>
+                <div><label>Code Agence</label><input id="f_agency" placeholder="Code Agence"></div>
+                <div><label>Date Sinistre</label><input id="f_accDate" type="date"></div>
+                <div><label>Lieu</label><input id="f_place" placeholder="Lieu du sinistre"></div>
+                <div><label>N° Police</label><input id="f_policy" placeholder="N° Police"></div>
+                <div><label>N° Dossier</label><input id="f_claimNo" placeholder="N° Dossier"></div>
               </div>
             </div>
           </div>
-
           <div id="subExp" hidden>
             <div class="group-box">
               <div class="group-title">1. Dommages constatés</div>
@@ -412,7 +435,7 @@
       document.querySelectorAll("[data-main-tab]").forEach(b => b.classList.toggle("active", b.dataset.mainTab === name));
       document.getElementById("viewDash").hidden = name !== "dash";
       document.getElementById("viewList").hidden = name !== "list";
-      document.getElementById("viewDetail").hidden = name !== "detail";
+      document.getElementById("viewDetail").hidden = name !== "detail"; document.getElementById("viewCab").hidden = name !== "cab"; document.getElementById("viewGuide").hidden = name !== "guide";
     }
     function switchSubTab(name) {
       document.querySelectorAll("[data-sub-tab]").forEach(b => b.classList.toggle("active", b.dataset.subTab === name));
@@ -422,7 +445,7 @@
 
     function collectPayload() {
       const fields = {};
-      ["f_insurer","f_agency","f_caseNo","f_claimNo","f_policy","f_accDate","f_expDate","f_place","f_insured","f_third","f_phone","f_address","f_brand","f_model","f_plate","f_vin","f_genre","f_energy","f_cv","f_km","f_venale","f_shock","f_vetuste","f_damages","f_kmDep","f_obs"].forEach(id => fields[id] = document.getElementById(id).value);
+      ["f_insurer","f_agency","f_caseNo","f_status","f_claimNo","f_policy","f_accDate","f_place","f_insured","f_third","f_brand","f_model","f_plate","f_vin","f_genre","f_year","f_color","f_energy","f_body","f_state","f_shock","f_vetuste","f_damages","f_kmDep","f_obs"].forEach(id => fields[id] = document.getElementById(id).value);
       fields.f_applyTva = document.getElementById("f_applyTva").checked;
       return { fields, parts, labors, paints, photos };
     }
