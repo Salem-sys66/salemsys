@@ -44,8 +44,7 @@
     "card_title": "Expert Auto Algérie",
     "card_summary": "Cabinets d'expertise automobile : dossiers sinistres, photos sans doublons et rapports Word/PDF.",
     "card_note": "La version web est en préparation. L’accès sera proposé par abonnement mensuel ou annuel, sans téléchargement du logiciel.",
-    "live": false,
-    "badge": "VERSION WEB EN PRÉPARATION • ABONNEMENT",
+    "live": true, "badge": "EN LIGNE • DÉMO INTERACTIVE",
     "title": "Expert Automobile Algérie — Gestion de Cabinets",
     "description": "Logiciel métier conçu avec des experts automobiles en Algérie pour accélérer la rédaction des rapports de sinistres.",
     "features": [
@@ -61,10 +60,7 @@
       ["Accès", "Aucun téléchargement; ouverture dans le navigateur après disponibilité"]
     ],
     "trial_days": 0,
-    "demo": {
-      "type": "pending",
-      "text": "Version web en préparation"
-    },
+    "demo": { "type": "link", "text": "🚗 Ouvrir la démo Expert Auto", "url": "https://salem-sys.onrender.com" },
     "subscription_text": "Choisir un abonnement Expert Auto"
   },
   {

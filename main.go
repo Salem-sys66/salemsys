@@ -30,6 +30,9 @@ const maxRequestBody = 5 * 1024 * 1024
 const maxSubscriptionRequestBody = 1024
 const expertAutoSoftware = "Expert Automobile Algérie"
 
+//go:embed demo-expert-auto.html
+var demoExpertAutoHTML []byte
+
 type application struct {
 	db                      *sql.DB
 	adminEmail              string
@@ -203,7 +206,7 @@ func main() {
 	mux.HandleFunc("/admin", app.servePage("admin.html"))
 	mux.HandleFunc("/salemsys-logo.svg", app.serveLogo)
 	mux.HandleFunc("/api/public/requests", app.handlePublicRequest)
-	mux.HandleFunc("/api/public/catalog", app.handleCatalog); mux.HandleFunc("/api/public/expert-auto/check", app.handleExpertAutoCheck)
+	mux.HandleFunc("/demo-expert-auto", func(w http.ResponseWriter, r *http.Request) { w.Header().Set("Content-Type", "text/html; charset=utf-8"); _, _ = w.Write(demoExpertAutoHTML) }); mux.HandleFunc("/api/public/catalog", app.handleCatalog); mux.HandleFunc("/api/public/expert-auto/check", app.handleExpertAutoCheck)
 	mux.Handle("/api/admin/requests", app.requireAdmin(http.HandlerFunc(app.handleAdminRequests)))
 	mux.Handle("/api/admin/requests/", app.requireAdmin(http.HandlerFunc(app.handleAdminRequests)))
 	mux.Handle("/api/admin/subscriptions", app.requireAdmin(http.HandlerFunc(app.handleAdminSubscription)))

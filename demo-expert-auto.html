@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Démo Interactive — Expert Automobile Algérie | SalemSys</title>
+  <link rel="icon" href="/salemsys-logo.svg" type="image/svg+xml">
+  <style>
+    :root { --bg:#070612; --card:#100e2a; --line:rgba(255,255,255,.14); --text:#f8fafc; --muted:#94a3b8; --accent:#2563eb; --gold:#f59e0b; --green:#10b981; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:radial-gradient(circle at top,#171342,#070612 65%); color:var(--text); }
+    .topbar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; padding:14px 24px; border-bottom:1px solid var(--line); background:rgba(7,6,18,.9); position:sticky; top:0; z-index:20; }
+    .brand { display:flex; align-items:center; gap:10px; font-weight:800; font-size:17px; }
+    .badge { background:rgba(16,185,129,.16); color:#6ee7b7; border:1px solid rgba(16,185,129,.4); padding:4px 10px; border-radius:999px; font-size:12px; font-weight:700; }
+    .actions { display:flex; gap:10px; flex-wrap:wrap; }
+    .btn { padding:9px 15px; border-radius:10px; border:1px solid var(--line); background:rgba(255,255,255,.07); color:#fff; font-weight:700; text-decoration:none; cursor:pointer; font-size:13.5px; }
+    .btn.primary { background:linear-gradient(135deg,#6848d6,#2563eb); border:none; }
+    .btn.green { background:linear-gradient(135deg,#059669,#10b981); border:none; }
+    .wrap { max-width:1180px; margin:24px auto; padding:0 18px 48px; display:grid; grid-template-columns:1.15fr .85fr; gap:20px; }
+    @media(max-width:920px){ .wrap{ grid-template-columns:1fr; } }
+    .panel { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:20px; }
+    h1,h2,h3 { margin-top:0; }
+    .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+    @media(max-width:600px){ .grid2{ grid-template-columns:1fr; } }
+    label { display:block; font-size:12.5px; color:var(--muted); margin-bottom:4px; font-weight:600; }
+    input,select { width:100%; padding:9px 11px; border-radius:9px; border:1px solid var(--line); background:#09081c; color:#fff; font-size:14px; }
+    table { width:100%; border-collapse:collapse; margin-top:12px; font-size:13.5px; }
+    th,td { padding:9px 8px; border-bottom:1px solid var(--line); text-align:left; }
+    th { color:var(--muted); font-size:12px; text-transform:uppercase; }
+    .totals { margin-top:16px; padding:14px; border-radius:12px; background:rgba(255,255,255,.04); display:grid; gap:8px; }
+    .tot-row { display:flex; justify-content:space-between; font-size:14.5px; }
+    .tot-row.final { font-size:18px; font-weight:800; color:#6ee7b7; border-top:1px solid var(--line); padding-top:8px; }
+    .report { background:#ffffff; color:#0f172a; border-radius:12px; padding:20px; font-size:13px; line-height:1.5; }
+    .report h3 { color:#1e3a8a; border-bottom:2px solid #1e3a8a; padding-bottom:6px; margin-bottom:10px; }
+    .report table th { color:#334155; border-bottom:1px solid #cbd5e1; }
+    .report table td { border-bottom:1px solid #e2e8f0; }
+    @media print { .topbar,.no-print{ display:none !important; } body{ background:#fff; } .wrap{ display:block; margin:0; padding:0; } .panel{ border:none; padding:0; } }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <img src="/salemsys-logo.svg" alt="SalemSys" style="height:30px">
+      <span>Expert Automobile Algérie</span>
+      <span class="badge">DÉMO INTERACTIVE EN LIGNE</span>
+    </div>
+    <div class="actions">
+      <a href="/" class="btn">← Retour au portail SalemSys</a>
+      <a href="/#contact" class="btn green">✅ Commander la licence complète</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="panel no-print">
+      <h2>1. Dossier d'expertise sinistre (Simulation)</h2>
+      <p style="color:var(--muted);font-size:13.5px;margin-top:-6px">Modifiez les informations du véhicule ou les réparations ci-dessous : le calcul de vétusté et le rapport officiel se mettent à jour en temps réel.</p>
+      <div class="grid2">
+        <div><label>Compagnie d'assurance</label><select id="insurer"><option>SAA — Société Nationale d'Assurance</option><option>CAAT — Compagnie Algérienne des Assurances</option><option>CAAR — Compagnie Algérienne d'Assurance et de Réassurance</option><option>Alliance Assurances</option><option>Trust Algeria</option></select></div>
+        <div><label>N° Dossier Sinistre</label><input id="claimNo" value="SIN-2026-16-0842"></div>
+        <div><label>Immatriculation (DZ)</label><input id="plate" value="14829 118 16"></div>
+        <div><label>Véhicule (Marque & Modèle)</label><input id="vehicle" value="Renault Symbol 1.6 MPI"></div>
+        <div><label>N° Châssis (VIN)</label><input id="vin" value="VF1LSRB0H54982130"></div>
+        <div><label>Taux de vétusté appliqué (%)</label><input id="vetuste" type="number" min="0" max="80" value="25"></div>
+      </div>
+
+      <h3 style="margin-top:20px;margin-bottom:6px">2. Chiffrage pièces & main-d'œuvre (DA)</h3>
+      <table>
+        <thead><tr><th>Désignation</th><th>Type</th><th>Montant (DA)</th><th></th></tr></thead>
+        <tbody id="itemsBody"></tbody>
+      </table>
+      <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
+        <input id="newLabel" placeholder="Ex. Aile avant gauche" style="flex:2;min-width:160px">
+        <select id="newType" style="flex:1;min-width:130px"><option value="piece">Pièce (avec vétusté)</option><option value="mo">Main-d'œuvre / Peinture</option></select>
+        <input id="newPrice" type="number" placeholder="Montant DA" style="width:130px">
+        <button type="button" class="btn primary" id="addBtn">+ Ajouter</button>
+      </div>
+
+      <div class="totals">
+        <div class="tot-row"><span>Total Brut (Pièces + Main-d'œuvre) :</span><strong id="totBrut">0 DA</strong></div>
+        <div class="tot-row"><span>Vétusté déduite sur pièces neuves :</span><strong id="totVet" style="color:#fbbf24">- 0 DA</strong></div>
+        <div class="tot-row final"><span>Montant Net d'Indemnisation :</span><span id="totNet">0 DA</span></div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px" class="no-print">
+        <h2 style="margin:0">3. Aperçu du Rapport Officiel</h2>
+        <button type="button" class="btn" onclick="window.print()">🖨️ Imprimer / PDF</button>
+      </div>
+      <div class="report" id="reportPreview"></div>
+    </section>
+  </main>
+
+  <script>
+    const items = [
+      { label: "Pare-chocs avant complet (origine)", type: "piece", price: 38000 },
+      { label: "Optique phare avant gauche", type: "piece", price: 24000 },
+      { label: "Traverse avant supérieure", type: "piece", price: 14000 },
+      { label: "Main-d'œuvre tôlerie + peinture métallisée", type: "mo", price: 18500 }
+    ];
+    const fmt = n => Math.round(n).toLocaleString("fr-DZ") + " DA";
+    function render() {
+      const vetRate = Math.max(0, Math.min(80, Number(document.getElementById("vetuste").value) || 0)) / 100;
+      const body = document.getElementById("itemsBody");
+      body.innerHTML = items.map((it, idx) => `<tr><td>${it.label}</td><td>${it.type === "piece" ? "Pièce" : "Main-d'œuvre"}</td><td>${fmt(it.price)}</td><td><button type="button" class="btn" style="padding:3px 8px" onclick="items.splice(${idx},1);render()">✕</button></td></tr>`).join("");
+      let brut = 0, vet = 0;
+      items.forEach(it => { brut += it.price; if (it.type === "piece") vet += it.price * vetRate; });
+      const net = brut - vet;
+      document.getElementById("totBrut").textContent = fmt(brut);
+      document.getElementById("totVet").textContent = "- " + fmt(vet);
+      document.getElementById("totNet").textContent = fmt(net);
+      document.getElementById("reportPreview").innerHTML = `
+        <h3>RAPPORT D'EXPERTISE AUTOMOBILE — N° ${document.getElementById("claimNo").value}</h3>
+        <p><strong>Compagnie :</strong> ${document.getElementById("insurer").value}<br>
+        <strong>Véhicule :</strong> ${document.getElementById("vehicle").value} &nbsp;|&nbsp; <strong>Immat. :</strong> ${document.getElementById("plate").value}<br>
+        <strong>N° Châssis (VIN) :</strong> ${document.getElementById("vin").value} &nbsp;|&nbsp; <strong>Vétusté :</strong> ${Math.round(vetRate*100)}%</p>
+        <table><thead><tr><th>Désignation</th><th>Nature</th><th>Montant</th></tr></thead>
+        <tbody>${items.map(it => `<tr><td>${it.label}</td><td>${it.type === "piece" ? "Pièce neuve" : "Main-d'œuvre"}</td><td>${fmt(it.price)}</td></tr>`).join("")}</tbody></table>
+        <p style="margin-top:12px"><strong>Total Brut :</strong> ${fmt(brut)}<br>
+        <strong>Vétusté déduite :</strong> - ${fmt(vet)}<br>
+        <strong style="font-size:15px;color:#065f46">NET À INDEMNISER : ${fmt(net)}</strong></p>
+        <p style="margin-top:18px;font-size:11.5px;color:#64748b;border-top:1px dashed #cbd5e1;padding-top:8px">Document généré par <strong>Expert Automobile Algérie (SalemSys)</strong> — Version complète disponible sur Windows avec gestion des photos sans doublons et export Word (.docx) / PDF.</p>
+      `;
+    }
+    document.getElementById("addBtn").onclick = () => {
+      const l = document.getElementById("newLabel").value.trim();
+      const p = Number(document.getElementById("newPrice").value);
+      if (!l || p <= 0) return;
+      items.push({ label: l, type: document.getElementById("newType").value, price: p });
+      document.getElementById("newLabel").value = "";
+      document.getElementById("newPrice").value = "";
+      render();
+    };
+    ["insurer","claimNo","plate","vehicle","vin","vetuste"].forEach(id => document.getElementById(id).addEventListener("input", render));
+    render();
+  </script>
+</body>
+</html>
