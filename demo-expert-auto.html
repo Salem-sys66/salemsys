@@ -82,7 +82,7 @@
     <h2 style="margin-top:0;text-align:center">Connexion Cabinet d'Expertise</h2>
     <p style="color:var(--muted);font-size:13px;text-align:center">Accédez à vos dossiers sinistres, photos sans doublons, honoraires barème DZ et rapports Word/PDF.</p>
     <form id="loginForm">
-      <div class="field"><label for="loginEmail">Identifiant ou adresse e-mail</label><input id="loginEmail" required autocomplete="username" autocomplete="off"></div>
+      <div class="field"><label for="loginEmail">Identifiant ou adresse e-mail</label><input id="loginEmail" required autocomplete="username"></div>
       <div class="field"><label for="loginPass">Mot de passe</label><input id="loginPass" type="password" required autocomplete="current-password"></div>
       <button type="submit" class="btn primary" style="width:100%;justify-content:center;padding:11px">Se connecter</button>
       <div id="loginErr" style="color:#fca5a5;font-size:13px;margin-top:8px"></div>
@@ -119,7 +119,7 @@
     <section id="viewList" class="panel no-print" hidden>
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px">
         <h3 style="margin:0">📁 Tous les dossiers sinistres</h3>
-        <input id="searchCases" placeholder="Rechercher par N° sinistre, immatriculation, assuré, compagnie..." style="max-width:360px" autocomplete="off">
+        <input id="searchCases" name="nofill_searchCases" autocomplete="new-password" placeholder="Rechercher par N° sinistre, immatriculation, assuré, compagnie..." style="max-width:360px">
       </div>
       <div id="allCasesList"></div>
     </section>
@@ -127,12 +127,12 @@
         <section id="viewCab" class="panel no-print" hidden>
       <h3 style="margin-top:0">🏢 Coordonnées du cabinet d'expertise</h3>
       <div class="g2">
-        <div><label>Nom du cabinet</label><input id="cab_name" placeholder="Cabinet d'Expertise Automobile" autocomplete="off"></div>
-        <div><label>Nom de l'expert</label><input id="cab_expert" placeholder="Expert agréé" autocomplete="off"></div>
-        <div><label>N° Agrément</label><input id="cab_agr" placeholder="AGR-..." autocomplete="off"></div>
-        <div><label>Téléphone</label><input id="cab_tel" placeholder="0550 ..." autocomplete="off"></div>
-        <div><label>Adresse</label><input id="cab_addr" placeholder="Adresse complète, Wilaya" autocomplete="off"></div>
-        <div><label>E-mail</label><input id="cab_mail" placeholder="contact@cabinet.dz" autocomplete="off"></div>
+        <div><label>Nom du cabinet</label><input id="cab_name" name="nofill_cab_name" autocomplete="new-password" placeholder="Cabinet d'Expertise Automobile"></div>
+        <div><label>Nom de l'expert</label><input id="cab_expert" name="nofill_cab_expert" autocomplete="new-password" placeholder="Expert agréé"></div>
+        <div><label>N° Agrément</label><input id="cab_agr" name="nofill_cab_agr" autocomplete="new-password" placeholder="AGR-..."></div>
+        <div><label>Téléphone</label><input id="cab_tel" name="nofill_cab_tel" autocomplete="new-password" placeholder="0550 ..."></div>
+        <div><label>Adresse</label><input id="cab_addr" name="nofill_cab_addr" autocomplete="new-password" placeholder="Adresse complète, Wilaya"></div>
+        <div><label>E-mail</label><input id="cab_mail" name="nofill_cab_mail" autocomplete="new-password" placeholder="contact@cabinet.dz"></div>
       </div>
       <button type="button" class="btn green" style="margin-top:12px" onclick="localStorage.setItem('ea_cab',JSON.stringify({name:cab_name.value,expert:cab_expert.value,agr:cab_agr.value,tel:cab_tel.value,addr:cab_addr.value,mail:cab_mail.value}));renderTablesAndReport();alert('✅ Coordonnées enregistrées !')">💾 Enregistrer les coordonnées</button>
     </section>
@@ -158,127 +158,143 @@
             <div class="group-box">
               <div class="group-title">Dossier</div>
               <div class="g2">
-                <div><label>Rapport N°</label><input id="f_caseNo" placeholder="EXP-2026-1" autocomplete="off"></div>
+                <div><label>Rapport N°</label><input id="f_caseNo" name="nofill_f_caseNo" autocomplete="new-password" placeholder="EXP-2026-1"></div>
                 <div><label>Statut</label><select id="f_status"><option>Nouveau</option><option>Rendez-vous</option><option>Expertise réalisée</option><option>Rapport en préparation</option><option>Rapport terminé</option><option>Envoyé à l'assurance</option><option>Complément demandé</option><option>Contre-expertise</option><option>Clôturé</option></select></div>
               </div>
             </div>
             <div class="group-box">
               <div class="group-title">Assuré / Tiers</div>
               <div class="g2">
-                <div><label>Nom de l'Assuré *</label><input id="f_insured" required placeholder="Nom de l'assuré" autocomplete="off"></div>
-                <div><label>Nom du Tiers</label><input id="f_third" placeholder="Nom du tiers" autocomplete="off"></div>
+                <div><label>Nom de l'Assuré *</label><input id="f_insured" name="nofill_f_insured" autocomplete="new-password" required placeholder="Nom de l'assuré"></div>
+                <div><label>Nom du Tiers</label><input id="f_third" name="nofill_f_third" autocomplete="new-password" placeholder="Nom du tiers"></div>
               </div>
             </div>
             <div class="group-box">
               <div class="group-title">Véhicule</div>
               <div class="g2">
-                <div><label>Immatriculation * (12345-126-16)</label><input id="f_plate" maxlength="12" placeholder="12345-126-16" autocomplete="off"></div>
-                <div><label>N° de Série</label><input id="f_vin" placeholder="N° de Série (VIN)" autocomplete="off"></div>
-                <div><label>Genre</label><input id="f_genre" placeholder="Ex. VP / VU" autocomplete="off"></div>
-                <div><label>Marque</label><input id="f_brand" placeholder="Ex. Renault" autocomplete="off"></div>
-                <div><label>Type</label><input id="f_model" placeholder="Ex. Symbol" autocomplete="off"></div>
-                <div><label>Année</label><input id="f_year" type="number" min="1950" max="2035" placeholder="2022" autocomplete="off"></div>
-                <div><label>Couleur *</label><input id="f_color" placeholder="Ex. Blanc" autocomplete="off"></div>
+                <div><label>Immatriculation * (12345-126-16)</label><input id="f_plate" name="nofill_f_plate" autocomplete="new-password" maxlength="12" placeholder="12345-126-16"></div>
+                <div><label>N° de Série</label><input id="f_vin" name="nofill_f_vin" autocomplete="new-password" placeholder="N° de Série (VIN)"></div>
+                <div><label>Genre</label><input id="f_genre" name="nofill_f_genre" autocomplete="new-password" placeholder="Ex. VP / VU"></div>
+                <div><label>Marque</label><input id="f_brand" name="nofill_f_brand" autocomplete="new-password" placeholder="Ex. Renault"></div>
+                <div><label>Type</label><input id="f_model" name="nofill_f_model" autocomplete="new-password" placeholder="Ex. Symbol"></div>
+                <div><label>Année</label><input id="f_year" name="nofill_f_year" autocomplete="new-password" type="number" min="1950" max="2035" placeholder="2022"></div>
+                <div><label>Couleur *</label><input id="f_color" name="nofill_f_color" autocomplete="new-password" placeholder="Ex. Blanc"></div>
                 <div><label>Énergie</label><select id="f_energy"><option>Essence</option><option>Diesel</option><option>GPL</option><option>Électrique</option><option>Hybride</option></select></div>
-                <div><label>Carrosserie</label><input id="f_body" placeholder="Ex. Berline" autocomplete="off"></div>
-                <div><label>État</label><input id="f_state" placeholder="Ex. Bon état" autocomplete="off"></div>
+                <div><label>Carrosserie</label><input id="f_body" name="nofill_f_body" autocomplete="new-password" placeholder="Ex. Berline"></div>
+                <div><label>État</label><input id="f_state" name="nofill_f_state" autocomplete="new-password" placeholder="Ex. Bon état"></div>
               </div>
             </div>
             <div class="group-box">
               <div class="group-title">Sinistre</div>
               <div class="g2">
                 <div><label>Compagnie d'assurance</label><select id="f_insurer"><option value="">— Choisir une compagnie —</option><option>SAA (Société Algérienne des Assurances)</option><option>CAAR (Compagnie Algérienne d'Assurance et de Réassurance)</option><option>CAAT (Compagnie Algérienne des Assurances de Transport)</option><option>CASH Assurances</option><option>CIAR (Compagnie Internationale d'Assurance et de Réassurance)</option><option>Alliance Assurances</option><option>TRUST Algérie Assurances</option><option>GAM Assurances</option><option>AXA Assurances Algérie</option><option>Macir Vie</option><option>Cardif El Djazair</option><option>Salama Assurances Algérie</option><option>2A (Algérienne des Assurances)</option></select></div>
-                <div><label>Code Agence</label><input id="f_agency" placeholder="Code Agence" autocomplete="off"></div>
-                <div><label>Date Sinistre</label><input id="f_accDate" maxlength="10" placeholder="jj/mm/aaaa" autocomplete="off"></div>
-                <div><label>Lieu</label><input id="f_place" placeholder="Lieu du sinistre" autocomplete="off"></div>
-                <div><label>N° Police</label><input id="f_policy" placeholder="N° Police" autocomplete="off"></div>
-                <div><label>N° Dossier</label><input id="f_claimNo" placeholder="N° Dossier" autocomplete="off"></div>
+                <div><label>Code Agence</label><input id="f_agency" name="nofill_f_agency" autocomplete="new-password" placeholder="Code Agence"></div>
+                <div><label>Date Sinistre</label><input id="f_accDate" name="nofill_f_accDate" autocomplete="new-password" maxlength="10" placeholder="jj/mm/aaaa"></div>
+                <div><label>Lieu</label><input id="f_place" name="nofill_f_place" autocomplete="new-password" placeholder="Lieu du sinistre"></div>
+                <div><label>N° Police</label><input id="f_policy" name="nofill_f_policy" autocomplete="new-password" placeholder="N° Police"></div>
+                <div><label>N° Dossier</label><input id="f_claimNo" name="nofill_f_claimNo" autocomplete="new-password" placeholder="N° Dossier"></div>
               </div>
             </div>
           </div>
-          <div id="subExp" hidden>
+                    <div id="subExp" hidden>
+            <div class="group-box">
+              <div class="g2">
+                <div><label>Date d'expertise (jj/mm/aaaa)</label><input id="f_expDate" name="nofill_f_expDate" autocomplete="new-password" maxlength="10" placeholder="jj/mm/aaaa"></div>
+              </div>
+            </div>
+
             <div class="group-box">
               <div class="group-title">1. Dommages constatés</div>
-              <div class="g2" style="margin-bottom:8px">
-                <div><label>Point de choc principal</label><select id="f_shock"><option>Choc Avant</option><option>Choc Arrière</option><option>Latéral Avant Gauche</option><option>Latéral Avant Droit</option><option>Latéral Arrière Gauche</option><option>Latéral Arrière Droit</option><option>Chocs Multiples</option></select></div>
-                <div><label>Taux de vétusté pièces (%)</label><input id="f_vetuste" type="number" min="0" max="80" value="20" autocomplete="off"></div>
+              <div class="g2">
+                <div><label>Zone</label><select id="d_zone"><option>Avant</option><option>Arrière</option><option>Latéral Avant Gauche</option><option>Latéral Avant Droit</option><option>Latéral Arrière Gauche</option><option>Latéral Arrière Droit</option><option>Toit / Pavillon</option><option>Dessous / Châssis</option></select></div>
+                <div><label>Élément *</label><input id="d_elem" name="nofill_d_elem" autocomplete="new-password" placeholder="Ex. Pare-chocs avant"></div>
+                <div><label>Type</label><select id="d_type"><option>Choc / déformation</option><option>Rayure / frottement</option><option>Cassure / fissure</option><option>Enfoncement</option><option>Arrachement</option></select></div>
+                <div><label>Gravité</label><select id="d_grav"><option>Légère</option><option>Moyenne</option><option>Importante</option></select></div>
+                <div><label>Action</label><select id="d_act"><option>Réparation</option><option>Remplacement</option><option>Redressage + Peinture</option><option>Contrôle</option></select></div>
+                <div><label>Observation</label><input id="d_obs" name="nofill_d_obs" autocomplete="new-password" placeholder="Observation"></div>
               </div>
-              <label>Description des dommages constatés</label>
-              <textarea id="f_damages" placeholder="Décrivez les éléments endommagés..."></textarea>
+              <button type="button" class="btn primary" id="addDomBtn" style="margin-top:8px">+ Ajouter dommage</button>
+              <table><thead><tr><th>Zone</th><th>Élément</th><th>Type</th><th>Gravité</th><th>Action</th><th>Observation</th><th></th></tr></thead><tbody id="domBody"></tbody></table>
             </div>
 
             <div class="group-box">
               <div class="group-title">2. Pièces / fournitures</div>
-              <table><thead><tr><th>Désignation</th><th>Réf.</th><th>Qté</th><th>P.U. (DA)</th><th>Total</th><th></th></tr></thead><tbody id="partsBody"></tbody></table>
-              <div class="inline-add">
-                <input id="p_des" placeholder="Désignation pièce" style="flex:2" autocomplete="off">
-                <input id="p_ref" placeholder="Réf." autocomplete="off">
-                <input id="p_qty" type="number" value="1" min="1" style="max-width:65px" autocomplete="off">
-                <input id="p_pu" type="number" placeholder="Prix unitaire DA" autocomplete="off">
-                <button type="button" class="btn primary" id="addPartBtn">+ Pièce</button>
+              <div class="g2">
+                <div><label>Désignation *</label><input id="p_des" name="nofill_p_des" autocomplete="new-password" placeholder="Désignation pièce"></div>
+                <div><label>Référence</label><input id="p_ref" name="nofill_p_ref" autocomplete="new-password" placeholder="Référence"></div>
+                <div><label>Quantité</label><input id="p_qty" name="nofill_p_qty" autocomplete="new-password" type="number" step="0.01" value="1"></div>
+                <div><label>PU HT (DA)</label><input id="p_pu" name="nofill_p_pu" autocomplete="new-password" type="number" step="0.01" placeholder="0.00"></div>
               </div>
+              <button type="button" class="btn primary" id="addPartBtn" style="margin-top:8px">+ Ajouter pièce</button>
+              <table><thead><tr><th>Désignation</th><th>Référence</th><th>Qté</th><th>PU HT</th><th>Total HT</th><th></th></tr></thead><tbody id="partsBody"></tbody></table>
             </div>
 
             <div class="group-box">
               <div class="group-title">3. Main-d'œuvre</div>
-              <table><thead><tr><th>Opération</th><th>Heures</th><th>Taux/h (DA)</th><th>Total</th><th></th></tr></thead><tbody id="laborBody"></tbody></table>
-              <div class="inline-add">
-                <input id="m_des" placeholder="Opération tôlerie / mécanique" style="flex:2" autocomplete="off">
-                <input id="m_hrs" type="number" step="0.5" value="2" style="max-width:75px" autocomplete="off">
-                <input id="m_rate" type="number" value="1500" placeholder="Taux DA/h" autocomplete="off">
-                <button type="button" class="btn primary" id="addLaborBtn">+ M.O.</button>
+              <div class="g3">
+                <div><label>Opération *</label><input id="m_des" name="nofill_m_des" autocomplete="new-password" placeholder="Opération"></div>
+                <div><label>Heures</label><input id="m_hrs" name="nofill_m_hrs" autocomplete="new-password" type="number" step="0.5" value="0"></div>
+                <div><label>Taux HT (DA)</label><input id="m_rate" name="nofill_m_rate" autocomplete="new-password" type="number" step="0.01" value="0"></div>
               </div>
+              <button type="button" class="btn primary" id="addLaborBtn" style="margin-top:8px">+ Ajouter MO</button>
+              <table><thead><tr><th>Opération</th><th>Heures</th><th>Taux HT</th><th>Total HT</th><th></th></tr></thead><tbody id="laborBody"></tbody></table>
             </div>
 
             <div class="group-box">
               <div class="group-title">4. Peinture / forfaits</div>
-              <table><thead><tr><th>Désignation peinture / forfait</th><th>Montant (DA)</th><th></th></tr></thead><tbody id="paintBody"></tbody></table>
-              <div class="inline-add">
-                <input id="c_des" placeholder="Ex. Peinture métallisée pare-chocs + aile" style="flex:2" autocomplete="off">
-                <input id="c_price" type="number" placeholder="Montant DA" autocomplete="off">
-                <button type="button" class="btn primary" id="addPaintBtn">+ Peinture</button>
+              <div class="g2">
+                <div><label>Désignation *</label><input id="c_des" name="nofill_c_des" autocomplete="new-password" placeholder="Désignation peinture"></div>
+                <div><label>Forfait HT (DA)</label><input id="c_price" name="nofill_c_price" autocomplete="new-password" type="number" step="0.01" placeholder="0.00"></div>
               </div>
+              <button type="button" class="btn primary" id="addPaintBtn" style="margin-top:8px">+ Ajouter Peinture</button>
+              <table><thead><tr><th>Désignation</th><th>Forfait HT</th><th></th></tr></thead><tbody id="paintBody"></tbody></table>
             </div>
 
             <div class="group-box">
-              <div class="group-title">5. Photos de l'expertise (Anti-doublons SHA-256 actif) <span id="photoCountTag" style="color:#6ee7b7;font-size:12px">0 photo</span></div>
+              <div class="group-title">5. Photos de l'expertise (Anti-doublons actif) <span id="photoCountTag" style="color:#6ee7b7;font-size:12px">0 photo</span></div>
               <input type="file" id="photoInput" accept="image/*" multiple style="padding:8px">
               <div id="photoNotice" style="font-size:12px;color:#fbbf24;margin-top:4px"></div>
               <div class="photo-grid" id="photoGallery"></div>
+              <div style="margin-top:10px"><label>Nombre total de photos dans le rapport (fichiers + papier)</label><input id="f_totalPhotos" name="nofill_f_totalPhotos" autocomplete="new-password" type="number" min="0" value="0"></div>
             </div>
 
             <div class="group-box">
               <div class="group-title">6. Calcul de l'expertise (Modèle Expert)</div>
-              <div style="margin-bottom:8px"><label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" id="f_applyTva" style="width:auto"> Appliquer la TVA (19 %) sur les réparations</label></div>
               <div class="summary-box">
-                <div class="sum-row"><span>Total Pièces HT :</span><strong id="s_parts">0 DA</strong></div>
-                <div class="sum-row"><span>Total Main-d'œuvre HT :</span><strong id="s_labor">0 DA</strong></div>
-                <div class="sum-row"><span>Total Peinture / Forfaits HT :</span><strong id="s_paint">0 DA</strong></div>
-                <div class="sum-row"><span>Total HT Brut :</span><strong id="s_brut">0 DA</strong></div>
-                <div class="sum-row"><span>Vétusté déduite sur pièces :</span><strong id="s_vet" style="color:#fbbf24">- 0 DA</strong></div>
-                <div class="sum-row"><span>TVA (19 %) :</span><strong id="s_tva">0 DA</strong></div>
-                <div class="sum-row big"><span>NET À INDEMNISER :</span><span id="s_net">0 DA</span></div>
+                <div class="sum-row"><span>Fournitures (Pièces) HT :</span><strong id="s_parts">0 DA</strong></div>
+                <div class="sum-row"><span>Main-d'œuvre HT :</span><strong id="s_labor">0 DA</strong></div>
+                <div class="sum-row"><span>Peinture HT :</span><strong id="s_paint">0 DA</strong></div>
+                <div class="sum-row"><span>TOTAL BRUT HT :</span><strong id="s_brut">0 DA</strong></div>
+                <div class="sum-row" style="align-items:center"><span>Taux de Vétusté (%) :</span><input id="f_vetuste" name="nofill_f_vetuste" autocomplete="new-password" type="number" min="0" max="80" value="0" style="max-width:110px;text-align:right"></div>
+                <div class="sum-row"><span>Montant Vétusté déduite (sur pièces) :</span><strong id="s_vet" style="color:#fbbf24">- 0 DA</strong></div>
+                <div class="sum-row"><span>TOTAL NET HT (Vétusté déduite) :</span><strong id="s_netHT">0 DA</strong></div>
+                <div class="sum-row" style="align-items:center"><span>Immobilisation (jours) :</span><input id="f_immob" name="nofill_f_immob" autocomplete="new-password" type="number" min="0" value="0" style="max-width:110px;text-align:right"></div>
+                <div class="sum-row" style="align-items:center"><label style="margin:0;display:inline-flex;align-items:center;gap:6px;cursor:pointer;color:#fff"><input type="checkbox" id="f_applyTva" style="width:auto"> Appliquer la TVA 19 %</label><strong id="s_tva">0 DA</strong></div>
+                <div class="sum-row big"><span>MONTANT TOTAL GLOBAL (TTC) :</span><span id="s_net">0 DA</span></div>
+                <div style="font-size:12.5px;color:#cbd5e1;border-top:1px solid var(--line);padding-top:6px"><strong>Montant global en lettres :</strong> <span id="s_words">zéro dinar algérien</span></div>
               </div>
             </div>
 
             <div class="group-box">
-              <div class="group-title">7. Honoraires de l'expert (Barème officiel DZ)</div>
-              <div class="g2" style="margin-bottom:8px">
-                <div><label>Distance déplacement (km A/R)</label><input id="f_kmDep" type="number" min="0" value="15" autocomplete="off"></div>
-                <div><label>Tranche barème dommages</label><input id="f_tranche" readonly autocomplete="off"></div>
-              </div>
+              <div class="group-title">7. Honoraires de l'expert (calcul séparé)</div>
+              <table>
+                <thead><tr><th>Rubrique</th><th>Quantité</th><th>Montant (DZD)</th></tr></thead>
+                <tbody>
+                  <tr><td>Honoraires (<span id="f_trancheLabel">0 à 10 000 DZD</span>)</td><td>Forfait</td><td><strong id="h_base">1 000 DZD</strong></td></tr>
+                  <tr><td>Frais de déplacement (KM)</td><td><input id="f_kmDep" name="nofill_f_kmDep" autocomplete="new-password" type="number" min="0" value="0" style="max-width:95px"></td><td><strong id="h_dep">200 DZD</strong></td></tr>
+                  <tr><td>N° photos</td><td><span id="h_nbPh">0</span> photo(s)</td><td><strong id="h_phOnly">0 DZD</strong></td></tr>
+                  <tr><td>Frais de dossier</td><td>Forfait</td><td><strong>150 DZD</strong></td></tr>
+                </tbody>
+              </table>
+              <p style="font-size:11.5px;color:var(--muted);margin:8px 0">Honoraires de base calculés selon le montant global TTC. Déplacement : forfait de 200 DZD jusqu'à 40 km, puis 10 DZD/km au-delà. Photos : 40 DZD chacune. Frais de dossier : 150 DZD.</p>
               <div class="summary-box">
-                <div class="sum-row"><span>Honoraires de base (barème dommages) :</span><strong id="h_base">1 000 DA</strong></div>
-                <div class="sum-row"><span>Frais de déplacement (200 DA ≤ 40 km, +10 DA/km) :</span><strong id="h_dep">200 DA</strong></div>
-                <div class="sum-row"><span>Photos (<span id="h_nbPh">0</span> × 40 DA) + Frais dossier (150 DA) :</span><strong id="h_ph">150 DA</strong></div>
-                <div class="sum-row"><span>Total Honoraires HT :</span><strong id="h_ht">1 350 DA</strong></div>
-                <div class="sum-row big" style="color:#fbbf24"><span>Total Honoraires TTC (TVA 19 %) :</span><span id="h_ttc">1 607 DA</span></div>
+                <div class="sum-row big" style="color:#fbbf24"><span>TOTAL HONORAIRES EXPERT (hors dommages) :</span><span id="h_ht">1 350 DZD</span></div>
               </div>
             </div>
 
             <div class="group-box">
-              <div class="group-title">Observations & Conclusions de l'expert</div>
-              <textarea id="f_obs" placeholder="Observations techniques, réserves, conclusion..."></textarea>
+              <div class="group-title">Observations de l'expert</div>
+              <textarea id="f_obs" placeholder="Saisissez manuellement les observations de l'expert..."></textarea>
             </div>
           </div>
 
@@ -305,7 +321,7 @@
   <script>
     const IS_DEMO = location.pathname === "/demo-expert-auto";
     let dossiers = [], currentId = "", cabinetName = IS_DEMO ? "Cabinet d'Expertise Automobile (Démo)" : "";
-    let parts = [], labors = [], paints = [], photos = [];
+    let damages = [], parts = [], labors = [], paints = [], photos = [];
     const fmt = n => Math.round(n || 0).toLocaleString("fr-DZ") + " DA";
 
     function nombreEnLettresFR(n) {
@@ -358,7 +374,7 @@
       const paintHT = paints.reduce((s, c) => s + (Number(c.price)||0), 0);
       const brut = partsHT + laborHT + paintHT;
       const vet = partsHT * vetRate;
-      const afterVet = brut - vet;
+      const afterVet = brut - vet; const netHT = Math.round(afterVet);
       const applyTva = document.getElementById("f_applyTva").checked;
       const tva = applyTva ? afterVet * 0.19 : 0;
       const net = Math.round(afterVet + tva);
@@ -366,15 +382,15 @@
       const { tranche, base } = honorairesBaseDZ(net);
       const km = Math.max(0, Number(document.getElementById("f_kmDep").value) || 0);
       const dep = km <= 40 ? 200 : 200 + (km - 40) * 10;
-      const phFee = photos.length * 40 + 150;
+      const totPhCount = Math.max(photos.length, Number(document.getElementById("f_totalPhotos")?.value) || 0); const phOnly = totPhCount * 40; const phFee = phOnly + 150;
       const honHT = base + dep + phFee;
       const honTTC = Math.round(honHT * 1.19);
-      return { partsHT, laborHT, paintHT, brut, vet, tva, net, vetRate, tranche, base, dep, phFee, honHT, honTTC };
+      return { partsHT, laborHT, paintHT, brut, vet, netHT, tva, net, vetRate, tranche, base, dep, totPhCount, phOnly, phFee, honHT, honTTC };
     }
 
     function renderTablesAndReport() {
       const c = computeAll();
-      document.getElementById("partsBody").innerHTML = parts.map((p, i) => `<tr><td>${p.des}</td><td>${p.ref||"—"}</td><td>${p.qty}</td><td>${fmt(p.pu)}</td><td>${fmt(p.qty*p.pu)}</td><td><button type="button" class="btn" style="padding:2px 6px" onclick="parts.splice(${i},1);renderTablesAndReport()">✕</button></td></tr>`).join("");
+      if(document.getElementById("domBody"))document.getElementById("domBody").innerHTML = damages.map((d, i) => `<tr><td>${d.zone}</td><td>${d.elem}</td><td>${d.type}</td><td>${d.grav}</td><td>${d.act}</td><td>${d.obs||"—"}</td><td><button type="button" class="btn" style="padding:2px 6px" onclick="damages.splice(${i},1);renderTablesAndReport()">✕</button></td></tr>`).join(""); document.getElementById("partsBody").innerHTML = parts.map((p, i) => `<tr><td>${p.des}</td><td>${p.ref||"—"}</td><td>${p.qty}</td><td>${fmt(p.pu)}</td><td>${fmt(p.qty*p.pu)}</td><td><button type="button" class="btn" style="padding:2px 6px" onclick="parts.splice(${i},1);renderTablesAndReport()">✕</button></td></tr>`).join("");
       document.getElementById("laborBody").innerHTML = labors.map((m, i) => `<tr><td>${m.des}</td><td>${m.hrs} h</td><td>${fmt(m.rate)}</td><td>${fmt(m.hrs*m.rate)}</td><td><button type="button" class="btn" style="padding:2px 6px" onclick="labors.splice(${i},1);renderTablesAndReport()">✕</button></td></tr>`).join("");
       document.getElementById("paintBody").innerHTML = paints.map((x, i) => `<tr><td>${x.des}</td><td>${fmt(x.price)}</td><td><button type="button" class="btn" style="padding:2px 6px" onclick="paints.splice(${i},1);renderTablesAndReport()">✕</button></td></tr>`).join("");
 
@@ -385,14 +401,14 @@
       document.getElementById("s_labor").textContent = fmt(c.laborHT);
       document.getElementById("s_paint").textContent = fmt(c.paintHT);
       document.getElementById("s_brut").textContent = fmt(c.brut);
-      document.getElementById("s_vet").textContent = "- " + fmt(c.vet);
+      document.getElementById("s_vet").textContent = "- " + fmt(c.vet); if(document.getElementById("s_netHT"))document.getElementById("s_netHT").textContent = fmt(c.netHT);
       document.getElementById("s_tva").textContent = fmt(c.tva);
-      document.getElementById("s_net").textContent = fmt(c.net);
+      document.getElementById("s_net").textContent = fmt(c.net); if(document.getElementById("s_words"))document.getElementById("s_words").textContent = nombreEnLettresFR(c.net);
 
       document.getElementById("f_tranche").value = c.tranche;
       document.getElementById("h_base").textContent = fmt(c.base);
       document.getElementById("h_dep").textContent = fmt(c.dep);
-      document.getElementById("h_nbPh").textContent = photos.length;
+      document.getElementById("h_nbPh").textContent = c.totPhCount; if(document.getElementById("h_phOnly"))document.getElementById("h_phOnly").textContent = fmt(c.phOnly); if(document.getElementById("f_trancheLabel"))document.getElementById("f_trancheLabel").textContent = c.tranche;
       document.getElementById("h_ph").textContent = fmt(c.phFee);
       document.getElementById("h_ht").textContent = fmt(c.honHT);
       document.getElementById("h_ttc").textContent = fmt(c.honTTC);
@@ -414,14 +430,13 @@
         <h4>Identification du Véhicule</h4>
         <p><strong>Marque / Modèle :</strong> ${veh} &nbsp;|&nbsp; <strong>Immatriculation :</strong> ${g("f_plate")||"—"} &nbsp;|&nbsp; <strong>Châssis (VIN) :</strong> ${g("f_vin")||"—"}<br>
         <strong>Genre :</strong> ${g("f_genre")} &nbsp;|&nbsp; <strong>Énergie :</strong> ${g("f_energy")} &nbsp;|&nbsp; <strong>Année :</strong> ${g("f_year")||"—"} &nbsp;|&nbsp; <strong>Couleur :</strong> ${g("f_color")||"—"} &nbsp;|&nbsp; <strong>Carrosserie :</strong> ${g("f_body")||"—"} &nbsp;|&nbsp; <strong>État :</strong> ${g("f_state")||"—"}</p>
-        <h4>1. Dommages constatés (${g("f_shock")})</h4>
-        <p>${g("f_damages") || "Voir détail des réparations ci-dessous."}</p>
+        <h4>1. Dommages constatés (Expertise du ${g("f_expDate")||"—"})</h4>${damages.length ? `<table><thead><tr><th>Zone</th><th>Élément</th><th>Type</th><th>Gravité</th><th>Action</th><th>Observation</th></tr></thead><tbody>${damages.map(d=>`<tr><td>${d.zone}</td><td>${d.elem}</td><td>${d.type}</td><td>${d.grav}</td><td>${d.act}</td><td>${d.obs||"—"}</td></tr>`).join("")}</tbody></table>` : "<p>Voir détail des réparations ci-dessous.</p>"}
         ${parts.length ? `<h4>2. Pièces & Fournitures (Vétusté ${Math.round(c.vetRate*100)}%)</h4><table><thead><tr><th>Désignation</th><th>Réf.</th><th>Qté</th><th>P.U.</th><th>Total</th></tr></thead><tbody>${parts.map(p=>`<tr><td>${p.des}</td><td>${p.ref||"—"}</td><td>${p.qty}</td><td>${fmt(p.pu)}</td><td>${fmt(p.qty*p.pu)}</td></tr>`).join("")}</tbody></table>` : ""}
         ${labors.length ? `<h4>3. Main-d'œuvre</h4><table><thead><tr><th>Opération</th><th>Heures</th><th>Taux/h</th><th>Total</th></tr></thead><tbody>${labors.map(m=>`<tr><td>${m.des}</td><td>${m.hrs} h</td><td>${fmt(m.rate)}</td><td>${fmt(m.hrs*m.rate)}</td></tr>`).join("")}</tbody></table>` : ""}
         ${paints.length ? `<h4>4. Peinture & Forfaits</h4><table><thead><tr><th>Désignation</th><th>Montant</th></tr></thead><tbody>${paints.map(x=>`<tr><td>${x.des}</td><td>${fmt(x.price)}</td></tr>`).join("")}</tbody></table>` : ""}
         <h4>Récapitulatif Financier des Dommages</h4>
         <p>Total Brut HT : <strong>${fmt(c.brut)}</strong> &nbsp;|&nbsp; Vétusté déduite : <strong>- ${fmt(c.vet)}</strong> &nbsp;|&nbsp; TVA : <strong>${fmt(c.tva)}</strong><br>
-        <span style="font-size:14.5px;color:#065f46;font-weight:800">NET À INDEMNISER : ${fmt(c.net)}</span><br>
+        <span style="font-size:14.5px;color:#065f46;font-weight:800">MONTANT TOTAL GLOBAL (TTC) : ${fmt(c.net)}</span> (Immobilisation : ${g("f_immob")||0} jour(s))<br>
         <em>Arrêté le présent rapport à la somme de : <strong>${inWords}</strong>.</em></p>
         <h4>Note d'Honoraires de l'Expert (Calcul séparé)</h4>
         <p>Base barème (${c.tranche}) : <strong>${fmt(c.base)}</strong> · Déplacement : <strong>${fmt(c.dep)}</strong> · Photos & Dossier : <strong>${fmt(c.phFee)}</strong><br>
@@ -445,9 +460,9 @@
 
     function collectPayload() {
       const fields = {};
-      ["f_insurer","f_agency","f_caseNo","f_status","f_claimNo","f_policy","f_accDate","f_place","f_insured","f_third","f_brand","f_model","f_plate","f_vin","f_genre","f_year","f_color","f_energy","f_body","f_state","f_shock","f_vetuste","f_damages","f_kmDep","f_obs"].forEach(id => fields[id] = (document.getElementById(id)?.value || ""));
+      ["f_insurer","f_agency","f_caseNo","f_status","f_claimNo","f_policy","f_accDate","f_expDate","f_place","f_insured","f_third","f_brand","f_model","f_plate","f_vin","f_genre","f_year","f_color","f_energy","f_body","f_state","f_shock","f_vetuste","f_immob","f_totalPhotos","f_kmDep","f_obs"].forEach(id => fields[id] = (document.getElementById(id)?.value || ""));
       fields.f_applyTva = document.getElementById("f_applyTva").checked;
-      return { fields, parts, labors, paints, photos };
+      return { fields, damages, parts, labors, paints, photos };
     }
 
     function applyPayload(d) {
@@ -461,7 +476,7 @@
       set("f_caseNo", "EXP-" + new Date().getFullYear() + "-" + String(dossiers.length + 1).padStart(3, "0"));
       set("f_claimNo", d?.claim_no || "");
       set("f_policy", "");
-      set("f_accDate", "");
+      set("f_accDate", ""); const td=new Date(); set("f_expDate", String(td.getDate()).padStart(2,"0")+"/"+String(td.getMonth()+1).padStart(2,"0")+"/"+td.getFullYear()); set("f_immob", "0"); set("f_totalPhotos", "0");
       
       set("f_place", "");
       set("f_insured", "");
@@ -483,7 +498,7 @@
       set("f_kmDep", "15");
       set("f_obs", "");
       document.getElementById("f_applyTva").checked = !!f.f_applyTva;
-      parts = Array.isArray(p.parts) ? p.parts : [];
+      damages = Array.isArray(p.damages) ? p.damages : []; parts = Array.isArray(p.parts) ? p.parts : [];
       labors = Array.isArray(p.labors) ? p.labors : [];
       paints = Array.isArray(p.paints) ? p.paints : [];
       photos = Array.isArray(p.photos) ? p.photos : [];
@@ -548,14 +563,14 @@
           };
           img.src = URL.createObjectURL(file);
         });
-        photos.push({ hash, data: dataUrl });
+        photos.push({ hash, data: dataUrl }); const tp = document.getElementById("f_totalPhotos"); if (tp && Number(tp.value) < photos.length) tp.value = photos.length;
       }
       document.getElementById("photoNotice").textContent = dupes > 0 ? `⚠️ ${dupes} photo(s) en doublon ignorée(s) automatiquement.` : "";
       e.target.value = "";
       renderTablesAndReport();
     };
 
-    document.getElementById("addPartBtn").onclick = () => {
+    document.getElementById("addDomBtn").onclick = () => { const elem = document.getElementById("d_elem").value.trim(); if (!elem) return; damages.push({ zone: document.getElementById("d_zone").value, elem, type: document.getElementById("d_type").value, grav: document.getElementById("d_grav").value, act: document.getElementById("d_act").value, obs: document.getElementById("d_obs").value.trim() }); document.getElementById("d_elem").value = ""; document.getElementById("d_obs").value = ""; renderTablesAndReport(); }; document.getElementById("f_expDate").addEventListener("input",function(){const d=this.value.replace(/\D/g,"").slice(0,8);this.value=d.length>4?d.slice(0,2)+"/"+d.slice(2,4)+"/"+d.slice(4):d.length>2?d.slice(0,2)+"/"+d.slice(2):d;}); document.getElementById("addPartBtn").onclick = () => {
       const des = document.getElementById("p_des").value.trim(), pu = Number(document.getElementById("p_pu").value);
       if (!des || pu <= 0) return;
       parts.push({ des, ref: document.getElementById("p_ref").value.trim(), qty: Number(document.getElementById("p_qty").value)||1, pu });
