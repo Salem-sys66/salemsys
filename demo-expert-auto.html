@@ -3,10 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Expert Automobile Algérie — Logiciel de Cabinet | SalemSys</title>
+  <title>EXP Auto — Expert Automobile Algérie | SalemSys</title>
   <link rel="icon" href="/logo_expauto.png" type="image/png">
   <style>
-    :root { --bg:#070612; --card:#100e2a; --card2:#16133a; --line:rgba(255,255,255,.14); --text:#f8fafc; --muted:#94a3b8; --accent:#2563eb; --green:#10b981; --gold:#f59e0b; --red:#ef4444; }
+    :root { --bg:#070612; --card:#100e2a; --line:rgba(255,255,255,.14); --text:#f8fafc; --muted:#94a3b8; --accent:#2563eb; --green:#10b981; --gold:#f59e0b; --red:#ef4444; }
     * { box-sizing:border-box; }
     [hidden] { display:none !important; }
     body { margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:radial-gradient(circle at top,#171342,#070612 65%); color:var(--text); min-height:100vh; }
@@ -18,19 +18,20 @@
     .btn.green { background:linear-gradient(135deg,#059669,#10b981); border:none; }
     .btn.gold { background:linear-gradient(135deg,#d97706,#f59e0b); border:none; color:#09081c; }
     .btn.danger { border-color:rgba(239,68,68,.5); color:#fca5a5; }
-    .login-box { max-width:430px; margin:65px auto; background:var(--card); border:1px solid var(--line); border-radius:18px; padding:28px; }
+    .login-box { max-width:420px; margin:65px auto; background:var(--card); border:1px solid var(--line); border-radius:18px; padding:28px; }
     .field { margin-bottom:12px; }
     label { display:block; font-size:12px; color:var(--muted); margin-bottom:4px; font-weight:600; }
     input,select,textarea { width:100%; padding:8px 10px; border-radius:8px; border:1px solid var(--line); background:#09081c; color:#fff; font-size:13.5px; font-family:inherit; }
-    textarea { min-height:68px; resize:vertical; }
+    textarea { min-height:66px; resize:vertical; }
     .shell { max-width:1360px; margin:16px auto; padding:0 16px 48px; }
     .nav-tabs { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px; }
     .nav-tab { padding:9px 15px; border-radius:10px; border:1px solid var(--line); background:var(--card); color:#fff; font-weight:700; cursor:pointer; font-size:13.5px; }
     .nav-tab.active { background:linear-gradient(135deg,#6848d6,#2563eb); border-color:#60a5fa; }
-    .kpi-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:14px; margin-bottom:18px; }
-    .kpi { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px; }
-    .kpi small { color:var(--muted); display:block; margin-bottom:4px; }
-    .kpi strong { font-size:21px; color:#6ee7b7; }
+    .kpi-grid5 { display:grid; grid-template-columns:repeat(5,1fr); gap:12px; margin-bottom:18px; }
+    @media(max-width:900px){ .kpi-grid5{ grid-template-columns:repeat(2,1fr); } }
+    .kpi { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px; text-align:center; }
+    .kpi small { color:var(--muted); display:block; margin-bottom:6px; font-size:12.5px; }
+    .kpi strong { font-size:24px; color:#6ee7b7; }
     .work-grid { display:grid; grid-template-columns:1.25fr .85fr; gap:16px; align-items:start; }
     @media(max-width:1050px){ .work-grid{ grid-template-columns:1fr; } }
     .panel { background:var(--card); border:1px solid var(--line); border-radius:15px; padding:16px; margin-bottom:14px; }
@@ -39,14 +40,13 @@
     .g2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
     .g3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; }
     @media(max-width:680px){ .g2,.g3{ grid-template-columns:1fr; } }
-    table { width:100%; border-collapse:collapse; margin-top:8px; font-size:12.5px; }
-    th,td { padding:7px 6px; border-bottom:1px solid var(--line); text-align:left; }
+    table { width:100%; border-collapse:collapse; margin-top:8px; font-size:13px; }
+    th,td { padding:8px 7px; border-bottom:1px solid var(--line); text-align:left; }
     th { color:var(--muted); font-size:11.5px; text-transform:uppercase; }
-    .inline-add { display:flex; gap:6px; flex-wrap:wrap; margin-top:8px; }
-    .inline-add input,.inline-add select { flex:1; min-width:100px; }
-    .photo-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(120px,1fr)); gap:10px; margin-top:10px; }
+    tbody tr.clickable:hover { background:rgba(37,99,235,.18); cursor:pointer; }
+    .photo-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(115px,1fr)); gap:10px; margin-top:10px; }
     .photo-card { border:1px solid var(--line); border-radius:10px; overflow:hidden; background:#09081c; position:relative; }
-    .photo-card img { width:100%; height:90px; object-fit:cover; display:block; }
+    .photo-card img { width:100%; height:86px; object-fit:cover; display:block; }
     .photo-card button { position:absolute; top:4px; right:4px; background:rgba(239,68,68,.9); border:none; color:#fff; border-radius:6px; padding:2px 6px; cursor:pointer; font-size:11px; }
     .summary-box { background:rgba(255,255,255,.04); border-radius:12px; padding:12px; display:grid; gap:6px; font-size:13.5px; }
     .sum-row { display:flex; justify-content:space-between; }
@@ -59,21 +59,19 @@
     .report table td { border-bottom:1px solid #e2e8f0; }
     .report-photos { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:8px; }
     .report-photos img { width:100%; max-height:170px; object-fit:cover; border:1px solid #cbd5e1; border-radius:6px; }
-    .dossier-row { padding:12px; border:1px solid var(--line); border-radius:11px; margin-bottom:8px; display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; background:rgba(255,255,255,.03); cursor:pointer; }
-    .dossier-row:hover { border-color:#60a5fa; }
     @media print { .topbar,.no-print{ display:none !important; } body{ background:#fff; } .shell,.work-grid{ display:block; margin:0; padding:0; } .panel{ border:none; padding:0; background:#fff; } }
   </style>
 </head>
 <body>
   <header class="topbar">
     <div class="brand">
-      <img src="/logo_expauto.png" alt="Expert Auto Algérie" style="height:34px;width:auto">
-      <span id="brandTitle">Expert Automobile Algérie</span>
-      <span class="badge" id="subBadge" hidden>Actif</span>
+      <img src="/logo_expauto.png" alt="EXP Auto" style="height:34px;width:auto">
+      <span id="brandTitle">EXP Auto — Expert Automobile Algérie</span>
+      <span class="badge" id="subBadge" style="display:none">Actif</span>
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap">
       <a href="/" class="btn">← Portail SalemSys</a>
-      <button type="button" class="btn danger" id="logoutBtn" hidden>Déconnexion</button>
+      <button type="button" class="btn danger" id="logoutBtn" style="display:none">Déconnexion</button>
     </div>
   </header>
 
@@ -93,171 +91,175 @@
     </p>
   </section>
 
-  <main class="shell" id="appView" hidden>
+  <main class="shell" id="appView" style="display:none">
     <nav class="nav-tabs no-print">
       <button type="button" class="nav-tab active" data-main-tab="dash">🏠 Tableau de bord</button>
       <button type="button" class="nav-tab" id="btnNewMain">➕ Nouveau dossier</button>
       <button type="button" class="nav-tab" data-main-tab="list">📁 Dossiers (<span id="countCases">0</span>)</button>
-      <button type="button" class="nav-tab" data-main-tab="detail">📂 Fiche dossier</button><button type="button" class="nav-tab" data-main-tab="cab">🏢 Coordonnées du cabinet</button><button type="button" class="nav-tab" data-main-tab="guide">📘 Guide d'utilisation</button>
+      <button type="button" class="nav-tab" data-main-tab="cab">🏢 Coordonnées du cabinet</button>
+      <button type="button" class="nav-tab" data-main-tab="guide">📘 Guide d'utilisation</button>
     </nav>
 
     <section id="viewDash" class="no-print">
-      <div class="kpi-grid">
-        <div class="kpi"><small>Dossiers enregistrés</small><strong id="kpiCount">0</strong></div>
-        <div class="kpi"><small>Total Dommages Expertisés (Net)</small><strong id="kpiNet">0 DA</strong></div>
-        <div class="kpi"><small>Total Honoraires Expert (TTC)</small><strong id="kpiHon" style="color:#fbbf24">0 DA</strong></div>
+      <h2 style="margin:0 0 12px">EXP Auto • Tableau de bord</h2>
+      <div class="kpi-grid5">
+        <div class="kpi"><small>Tous les dossiers</small><strong id="kpiAll">0</strong></div>
+        <div class="kpi"><small>Nouveaux</small><strong id="kpiNew">0</strong></div>
+        <div class="kpi"><small>En cours</small><strong id="kpiProg">0</strong></div>
+        <div class="kpi"><small>Rapports terminés</small><strong id="kpiDone">0</strong></div>
+        <div class="kpi"><small>Clôturés</small><strong id="kpiClosed">0</strong></div>
       </div>
       <div class="panel">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-          <h3 style="margin:0">Derniers dossiers du cabinet</h3>
-          <button type="button" class="btn primary" onclick="openNewDossier()">➕ Créer un dossier</button>
-        </div>
-        <div id="dashRecentList"></div>
+        <h3 style="margin-top:0">20 derniers dossiers :</h3>
+        <table>
+          <thead><tr><th>#</th><th>Rapport N°</th><th>Assuré</th><th>Immatriculation</th><th>Date</th><th>Statut</th></tr></thead>
+          <tbody id="dashRecentBody"></tbody>
+        </table>
       </div>
     </section>
 
     <section id="viewList" class="panel no-print" hidden>
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px">
-        <h3 style="margin:0">📁 Tous les dossiers sinistres</h3>
-        <input id="searchCases" name="nofill_searchCases" autocomplete="new-password" placeholder="Rechercher par N° sinistre, immatriculation, assuré, compagnie..." style="max-width:360px">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px">
+        <h3 style="margin:0">📁 Dossiers</h3>
+        <input id="searchCases" name="nofill_search" autocomplete="new-password" placeholder="Rechercher par Rapport N°, assuré, immatriculation..." style="max-width:340px">
       </div>
-      <div id="allCasesList"></div>
+      <table>
+        <thead><tr><th>#</th><th>Rapport N°</th><th>Assuré</th><th>Immatriculation</th><th>Date</th><th>Statut</th></tr></thead>
+        <tbody id="allCasesBody"></tbody>
+      </table>
     </section>
 
-        <section id="viewCab" class="panel no-print" hidden>
-      <h3 style="margin-top:0">🏢 Coordonnées du cabinet d'expertise</h3>
+    <section id="viewCab" class="panel no-print" hidden>
+      <h3 style="margin-top:0">🏢 Coordonnées du cabinet</h3>
       <div class="g2">
-        <div><label>Nom du cabinet</label><input id="cab_name" name="nofill_cab_name" autocomplete="new-password" placeholder="Cabinet d'Expertise Automobile"></div>
-        <div><label>Nom de l'expert</label><input id="cab_expert" name="nofill_cab_expert" autocomplete="new-password" placeholder="Expert agréé"></div>
-        <div><label>N° Agrément</label><input id="cab_agr" name="nofill_cab_agr" autocomplete="new-password" placeholder="AGR-..."></div>
-        <div><label>Téléphone</label><input id="cab_tel" name="nofill_cab_tel" autocomplete="new-password" placeholder="0550 ..."></div>
-        <div><label>Adresse</label><input id="cab_addr" name="nofill_cab_addr" autocomplete="new-password" placeholder="Adresse complète, Wilaya"></div>
-        <div><label>E-mail</label><input id="cab_mail" name="nofill_cab_mail" autocomplete="new-password" placeholder="contact@cabinet.dz"></div>
+        <div><label>Nom du cabinet</label><input id="cab_name" name="nofill_cab1" autocomplete="new-password"></div>
+        <div><label>Nom de l'expert</label><input id="cab_expert" name="nofill_cab2" autocomplete="new-password"></div>
+        <div><label>N° Agrément</label><input id="cab_agr" name="nofill_cab3" autocomplete="new-password"></div>
+        <div><label>Téléphone</label><input id="cab_tel" name="nofill_cab4" autocomplete="new-password"></div>
+        <div><label>Adresse</label><input id="cab_addr" name="nofill_cab5" autocomplete="new-password"></div>
+        <div><label>E-mail</label><input id="cab_mail" name="nofill_cab6" autocomplete="new-password"></div>
       </div>
-      <button type="button" class="btn green" style="margin-top:12px" onclick="localStorage.setItem('ea_cab',JSON.stringify({name:cab_name.value,expert:cab_expert.value,agr:cab_agr.value,tel:cab_tel.value,addr:cab_addr.value,mail:cab_mail.value}));renderTablesAndReport();alert('✅ Coordonnées enregistrées !')">💾 Enregistrer les coordonnées</button>
+      <button type="button" class="btn green" id="saveCabBtn" style="margin-top:12px">💾 Enregistrer les coordonnées</button>
+      <span id="cabMsg" style="color:#6ee7b7;font-size:13px;margin-left:10px"></span>
     </section>
+
     <section id="viewGuide" class="panel no-print" hidden>
-      <h3 style="margin-top:0">📘 Guide d'utilisation — Expert Automobile Algérie</h3>
-      <ol style="line-height:1.8;color:#cbd5e1">
-        <li><strong>Coordonnées du cabinet :</strong> Renseignez vos informations d'en-tête une seule fois.</li>
-        <li><strong>Nouveau dossier :</strong> Saisissez l'assuré, le véhicule (immatriculation au format <code>12345-126-16</code>) et la compagnie d'assurance.</li>
-        <li><strong>Expertise (7 modules) :</strong> Ajoutez dommages, pièces (avec taux de vétusté), main-d'œuvre, peinture et photos (détection automatique anti-doublons SHA-256).</li>
+      <h3 style="margin-top:0">📘 Guide d'utilisation — EXP Auto Algérie</h3>
+      <ol style="line-height:1.85;color:#cbd5e1">
+        <li><strong>Coordonnées du cabinet :</strong> Enregistrez l'en-tête officiel de votre cabinet.</li>
+        <li><strong>Nouveau dossier :</strong> Renseignez l'assuré, le véhicule (immatriculation <code>12345-126-16</code>) et la compagnie d'assurance.</li>
+        <li><strong>Expertise (7 modules) :</strong> Saisissez dommages, pièces, main-d'œuvre, peinture et photos (anti-doublons SHA-256).</li>
         <li><strong>Calcul & Honoraires :</strong> Le montant net en lettres et la note d'honoraires selon le barème officiel DZ se calculent automatiquement.</li>
-        <li><strong>Sauvegarde & Export :</strong> Cliquez sur <em>Enregistrer dans le cloud</em>, puis téléchargez le rapport Word (<code>.doc</code>) ou imprimez en PDF.</li>
+        <li><strong>Sécurité & Export :</strong> Les dossiers enregistrés sont protégés contre toute suppression ; exportez en Word (<code>.doc</code>) ou PDF.</li>
       </ol>
     </section>
-<section id="viewDetail" hidden>
+    <section id="viewDetail" hidden>
       <div class="work-grid">
         <div class="no-print">
           <div class="nav-tabs" style="margin-bottom:10px">
-            <button type="button" class="nav-tab active" data-sub-tab="info">📋 Informations</button>
-            <button type="button" class="nav-tab" data-sub-tab="exp">🔧 Expertise (7 modules)</button>
+            <button type="button" class="nav-tab active" data-sub-tab="info">&#x1F4CB; Informations</button>
+            <button type="button" class="nav-tab" data-sub-tab="exp">&#x1F527; Expertise</button>
           </div>
 
-                    <div id="subInfo">
+          <div id="subInfo">
             <div class="group-box">
               <div class="group-title">Dossier</div>
               <div class="g2">
-                <div><label>Rapport N°</label><input id="f_caseNo" name="nofill_f_caseNo" autocomplete="new-password" placeholder="EXP-2026-1"></div>
+                <div><label>Rapport N°</label><input id="f_caseNo" name="nofill_1" autocomplete="new-password" placeholder="EXP-2026-1"></div>
                 <div><label>Statut</label><select id="f_status"><option>Nouveau</option><option>Rendez-vous</option><option>Expertise réalisée</option><option>Rapport en préparation</option><option>Rapport terminé</option><option>Envoyé à l'assurance</option><option>Complément demandé</option><option>Contre-expertise</option><option>Clôturé</option></select></div>
               </div>
             </div>
             <div class="group-box">
               <div class="group-title">Assuré / Tiers</div>
               <div class="g2">
-                <div><label>Nom de l'Assuré *</label><input id="f_insured" name="nofill_f_insured" autocomplete="new-password" required placeholder="Nom de l'assuré"></div>
-                <div><label>Nom du Tiers</label><input id="f_third" name="nofill_f_third" autocomplete="new-password" placeholder="Nom du tiers"></div>
+                <div><label>Nom de l'Assuré *</label><input id="f_insured" name="nofill_2" autocomplete="new-password"></div>
+                <div><label>Nom du Tiers</label><input id="f_third" name="nofill_3" autocomplete="new-password"></div>
               </div>
             </div>
             <div class="group-box">
               <div class="group-title">Véhicule</div>
               <div class="g2">
-                <div><label>Immatriculation * (12345-126-16)</label><input id="f_plate" name="nofill_f_plate" autocomplete="new-password" maxlength="12" placeholder="12345-126-16"></div>
-                <div><label>N° de Série</label><input id="f_vin" name="nofill_f_vin" autocomplete="new-password" placeholder="N° de Série (VIN)"></div>
-                <div><label>Genre</label><input id="f_genre" name="nofill_f_genre" autocomplete="new-password" placeholder="Ex. VP / VU"></div>
-                <div><label>Marque</label><input id="f_brand" name="nofill_f_brand" autocomplete="new-password" placeholder="Ex. Renault"></div>
-                <div><label>Type</label><input id="f_model" name="nofill_f_model" autocomplete="new-password" placeholder="Ex. Symbol"></div>
-                <div><label>Année</label><input id="f_year" name="nofill_f_year" autocomplete="new-password" type="number" min="1950" max="2035" placeholder="2022"></div>
-                <div><label>Couleur *</label><input id="f_color" name="nofill_f_color" autocomplete="new-password" placeholder="Ex. Blanc"></div>
+                <div><label>Immatriculation * (12345-126-16)</label><input id="f_plate" name="nofill_4" autocomplete="new-password" maxlength="12" placeholder="12345-126-16"></div>
+                <div><label>N° de Série</label><input id="f_vin" name="nofill_5" autocomplete="new-password"></div>
+                <div><label>Genre</label><input id="f_genre" name="nofill_6" autocomplete="new-password"></div>
+                <div><label>Marque</label><input id="f_brand" name="nofill_7" autocomplete="new-password"></div>
+                <div><label>Type</label><input id="f_model" name="nofill_8" autocomplete="new-password"></div>
+                <div><label>Année</label><input id="f_year" name="nofill_9" autocomplete="new-password" maxlength="4"></div>
+                <div><label>Couleur *</label><input id="f_color" name="nofill_10" autocomplete="new-password"></div>
                 <div><label>Énergie</label><select id="f_energy"><option>Essence</option><option>Diesel</option><option>GPL</option><option>Électrique</option><option>Hybride</option></select></div>
-                <div><label>Carrosserie</label><input id="f_body" name="nofill_f_body" autocomplete="new-password" placeholder="Ex. Berline"></div>
-                <div><label>État</label><input id="f_state" name="nofill_f_state" autocomplete="new-password" placeholder="Ex. Bon état"></div>
+                <div><label>Carrosserie</label><input id="f_body" name="nofill_11" autocomplete="new-password"></div>
+                <div><label>État</label><input id="f_state" name="nofill_12" autocomplete="new-password"></div>
               </div>
             </div>
             <div class="group-box">
               <div class="group-title">Sinistre</div>
               <div class="g2">
                 <div><label>Compagnie d'assurance</label><select id="f_insurer"><option value="">— Choisir une compagnie —</option><option>SAA (Société Algérienne des Assurances)</option><option>CAAR (Compagnie Algérienne d'Assurance et de Réassurance)</option><option>CAAT (Compagnie Algérienne des Assurances de Transport)</option><option>CASH Assurances</option><option>CIAR (Compagnie Internationale d'Assurance et de Réassurance)</option><option>Alliance Assurances</option><option>TRUST Algérie Assurances</option><option>GAM Assurances</option><option>AXA Assurances Algérie</option><option>Macir Vie</option><option>Cardif El Djazair</option><option>Salama Assurances Algérie</option><option>2A (Algérienne des Assurances)</option></select></div>
-                <div><label>Code Agence</label><input id="f_agency" name="nofill_f_agency" autocomplete="new-password" placeholder="Code Agence"></div>
-                <div><label>Date Sinistre</label><input id="f_accDate" name="nofill_f_accDate" autocomplete="new-password" maxlength="10" placeholder="jj/mm/aaaa"></div>
-                <div><label>Lieu</label><input id="f_place" name="nofill_f_place" autocomplete="new-password" placeholder="Lieu du sinistre"></div>
-                <div><label>N° Police</label><input id="f_policy" name="nofill_f_policy" autocomplete="new-password" placeholder="N° Police"></div>
-                <div><label>N° Dossier</label><input id="f_claimNo" name="nofill_f_claimNo" autocomplete="new-password" placeholder="N° Dossier"></div>
+                <div><label>Code Agence</label><input id="f_agency" name="nofill_13" autocomplete="new-password"></div>
+                <div><label>Date Sinistre (jj/mm/aaaa)</label><input id="f_accDate" name="nofill_14" autocomplete="new-password" maxlength="10" placeholder="jj/mm/aaaa"></div>
+                <div><label>Lieu</label><input id="f_place" name="nofill_15" autocomplete="new-password"></div>
+                <div><label>N° Police</label><input id="f_policy" name="nofill_16" autocomplete="new-password"></div>
+                <div><label>N° Dossier</label><input id="f_claimNo" name="nofill_17" autocomplete="new-password"></div>
               </div>
             </div>
           </div>
-                    <div id="subExp" hidden>
+
+          <div id="subExp" hidden>
             <div class="group-box">
               <div class="g2">
-                <div><label>Date d'expertise (jj/mm/aaaa)</label><input id="f_expDate" name="nofill_f_expDate" autocomplete="new-password" maxlength="10" placeholder="jj/mm/aaaa"></div>
+                <div><label>Date d'expertise (jj/mm/aaaa)</label><input id="f_expDate" name="nofill_18" autocomplete="new-password" maxlength="10" placeholder="jj/mm/aaaa"></div>
               </div>
             </div>
-
             <div class="group-box">
               <div class="group-title">1. Dommages constatés</div>
               <div class="g2">
                 <div><label>Zone</label><select id="d_zone"><option>Avant</option><option>Arrière</option><option>Latéral Avant Gauche</option><option>Latéral Avant Droit</option><option>Latéral Arrière Gauche</option><option>Latéral Arrière Droit</option><option>Toit / Pavillon</option><option>Dessous / Châssis</option></select></div>
-                <div><label>Élément *</label><input id="d_elem" name="nofill_d_elem" autocomplete="new-password" placeholder="Ex. Pare-chocs avant"></div>
+                <div><label>Élément *</label><input id="d_elem" name="nofill_19" autocomplete="new-password"></div>
                 <div><label>Type</label><select id="d_type"><option>Choc / déformation</option><option>Rayure / frottement</option><option>Cassure / fissure</option><option>Enfoncement</option><option>Arrachement</option></select></div>
                 <div><label>Gravité</label><select id="d_grav"><option>Légère</option><option>Moyenne</option><option>Importante</option></select></div>
                 <div><label>Action</label><select id="d_act"><option>Réparation</option><option>Remplacement</option><option>Redressage + Peinture</option><option>Contrôle</option></select></div>
-                <div><label>Observation</label><input id="d_obs" name="nofill_d_obs" autocomplete="new-password" placeholder="Observation"></div>
+                <div><label>Observation</label><input id="d_obs" name="nofill_20" autocomplete="new-password"></div>
               </div>
               <button type="button" class="btn primary" id="addDomBtn" style="margin-top:8px">+ Ajouter dommage</button>
               <table><thead><tr><th>Zone</th><th>Élément</th><th>Type</th><th>Gravité</th><th>Action</th><th>Observation</th><th></th></tr></thead><tbody id="domBody"></tbody></table>
             </div>
-
             <div class="group-box">
               <div class="group-title">2. Pièces / fournitures</div>
               <div class="g2">
-                <div><label>Désignation *</label><input id="p_des" name="nofill_p_des" autocomplete="new-password" placeholder="Désignation pièce"></div>
-                <div><label>Référence</label><input id="p_ref" name="nofill_p_ref" autocomplete="new-password" placeholder="Référence"></div>
-                <div><label>Quantité</label><input id="p_qty" name="nofill_p_qty" autocomplete="new-password" type="number" step="0.01" value="1"></div>
-                <div><label>PU HT (DA)</label><input id="p_pu" name="nofill_p_pu" autocomplete="new-password" type="number" step="0.01" placeholder="0.00"></div>
+                <div><label>Désignation *</label><input id="p_des" name="nofill_21" autocomplete="new-password"></div>
+                <div><label>Référence</label><input id="p_ref" name="nofill_22" autocomplete="new-password"></div>
+                <div><label>Quantité</label><input id="p_qty" type="number" step="0.01" value="1"></div>
+                <div><label>PU HT (DA)</label><input id="p_pu" type="number" step="0.01" value="0"></div>
               </div>
               <button type="button" class="btn primary" id="addPartBtn" style="margin-top:8px">+ Ajouter pièce</button>
               <table><thead><tr><th>Désignation</th><th>Référence</th><th>Qté</th><th>PU HT</th><th>Total HT</th><th></th></tr></thead><tbody id="partsBody"></tbody></table>
             </div>
-
             <div class="group-box">
               <div class="group-title">3. Main-d'œuvre</div>
               <div class="g3">
-                <div><label>Opération *</label><input id="m_des" name="nofill_m_des" autocomplete="new-password" placeholder="Opération"></div>
-                <div><label>Heures</label><input id="m_hrs" name="nofill_m_hrs" autocomplete="new-password" type="number" step="0.5" value="0"></div>
-                <div><label>Taux HT (DA)</label><input id="m_rate" name="nofill_m_rate" autocomplete="new-password" type="number" step="0.01" value="0"></div>
+                <div><label>Opération *</label><input id="m_des" name="nofill_23" autocomplete="new-password"></div>
+                <div><label>Heures</label><input id="m_hrs" type="number" step="0.5" value="0"></div>
+                <div><label>Taux HT (DA)</label><input id="m_rate" type="number" step="0.01" value="0"></div>
               </div>
               <button type="button" class="btn primary" id="addLaborBtn" style="margin-top:8px">+ Ajouter MO</button>
               <table><thead><tr><th>Opération</th><th>Heures</th><th>Taux HT</th><th>Total HT</th><th></th></tr></thead><tbody id="laborBody"></tbody></table>
             </div>
-
             <div class="group-box">
               <div class="group-title">4. Peinture / forfaits</div>
               <div class="g2">
-                <div><label>Désignation *</label><input id="c_des" name="nofill_c_des" autocomplete="new-password" placeholder="Désignation peinture"></div>
-                <div><label>Forfait HT (DA)</label><input id="c_price" name="nofill_c_price" autocomplete="new-password" type="number" step="0.01" placeholder="0.00"></div>
+                <div><label>Désignation *</label><input id="c_des" name="nofill_24" autocomplete="new-password"></div>
+                <div><label>Forfait HT (DA)</label><input id="c_price" type="number" step="0.01" value="0"></div>
               </div>
               <button type="button" class="btn primary" id="addPaintBtn" style="margin-top:8px">+ Ajouter Peinture</button>
               <table><thead><tr><th>Désignation</th><th>Forfait HT</th><th></th></tr></thead><tbody id="paintBody"></tbody></table>
             </div>
-
             <div class="group-box">
               <div class="group-title">5. Photos de l'expertise (Anti-doublons actif) <span id="photoCountTag" style="color:#6ee7b7;font-size:12px">0 photo</span></div>
               <input type="file" id="photoInput" accept="image/*" multiple style="padding:8px">
               <div id="photoNotice" style="font-size:12px;color:#fbbf24;margin-top:4px"></div>
               <div class="photo-grid" id="photoGallery"></div>
-              <div style="margin-top:10px"><label>Nombre total de photos dans le rapport (fichiers + papier)</label><input id="f_totalPhotos" name="nofill_f_totalPhotos" autocomplete="new-password" type="number" min="0" value="0"></div>
+              <div style="margin-top:10px"><label>Nombre total de photos dans le rapport (fichiers + papier)</label><input id="f_totalPhotos" type="number" min="0" value="0"></div>
             </div>
-
             <div class="group-box">
               <div class="group-title">6. Calcul de l'expertise (Modèle Expert)</div>
               <div class="summary-box">
@@ -265,23 +267,22 @@
                 <div class="sum-row"><span>Main-d'œuvre HT :</span><strong id="s_labor">0 DA</strong></div>
                 <div class="sum-row"><span>Peinture HT :</span><strong id="s_paint">0 DA</strong></div>
                 <div class="sum-row"><span>TOTAL BRUT HT :</span><strong id="s_brut">0 DA</strong></div>
-                <div class="sum-row" style="align-items:center"><span>Taux de Vétusté (%) :</span><input id="f_vetuste" name="nofill_f_vetuste" autocomplete="new-password" type="number" min="0" max="80" value="0" style="max-width:110px;text-align:right"></div>
+                <div class="sum-row" style="align-items:center"><span>Taux de Vétusté (%) :</span><input id="f_vetuste" type="number" min="0" max="80" value="0" style="max-width:110px;text-align:right"></div>
                 <div class="sum-row"><span>Montant Vétusté déduite (sur pièces) :</span><strong id="s_vet" style="color:#fbbf24">- 0 DA</strong></div>
                 <div class="sum-row"><span>TOTAL NET HT (Vétusté déduite) :</span><strong id="s_netHT">0 DA</strong></div>
-                <div class="sum-row" style="align-items:center"><span>Immobilisation (jours) :</span><input id="f_immob" name="nofill_f_immob" autocomplete="new-password" type="number" min="0" value="0" style="max-width:110px;text-align:right"></div>
+                <div class="sum-row" style="align-items:center"><span>Immobilisation (jours) :</span><input id="f_immob" type="number" min="0" value="0" style="max-width:110px;text-align:right"></div>
                 <div class="sum-row" style="align-items:center"><label style="margin:0;display:inline-flex;align-items:center;gap:6px;cursor:pointer;color:#fff"><input type="checkbox" id="f_applyTva" style="width:auto"> Appliquer la TVA 19 %</label><strong id="s_tva">0 DA</strong></div>
                 <div class="sum-row big"><span>MONTANT TOTAL GLOBAL (TTC) :</span><span id="s_net">0 DA</span></div>
                 <div style="font-size:12.5px;color:#cbd5e1;border-top:1px solid var(--line);padding-top:6px"><strong>Montant global en lettres :</strong> <span id="s_words">zéro dinar algérien</span></div>
               </div>
             </div>
-
             <div class="group-box">
               <div class="group-title">7. Honoraires de l'expert (calcul séparé)</div>
               <table>
                 <thead><tr><th>Rubrique</th><th>Quantité</th><th>Montant (DZD)</th></tr></thead>
                 <tbody>
                   <tr><td>Honoraires (<span id="f_trancheLabel">0 à 10 000 DZD</span>)</td><td>Forfait</td><td><strong id="h_base">1 000 DZD</strong></td></tr>
-                  <tr><td>Frais de déplacement (KM)</td><td><input id="f_kmDep" name="nofill_f_kmDep" autocomplete="new-password" type="number" min="0" value="0" style="max-width:95px"></td><td><strong id="h_dep">200 DZD</strong></td></tr>
+                  <tr><td>Frais de déplacement (KM)</td><td><input id="f_kmDep" type="number" min="0" value="0" style="max-width:95px"></td><td><strong id="h_dep">200 DZD</strong></td></tr>
                   <tr><td>N° photos</td><td><span id="h_nbPh">0</span> photo(s)</td><td><strong id="h_phOnly">0 DZD</strong></td></tr>
                   <tr><td>Frais de dossier</td><td>Forfait</td><td><strong>150 DZD</strong></td></tr>
                 </tbody>
@@ -291,316 +292,180 @@
                 <div class="sum-row big" style="color:#fbbf24"><span>TOTAL HONORAIRES EXPERT (hors dommages) :</span><span id="h_ht">1 350 DZD</span></div>
               </div>
             </div>
-
             <div class="group-box">
               <div class="group-title">Observations de l'expert</div>
               <textarea id="f_obs" placeholder="Saisissez manuellement les observations de l'expert..."></textarea>
             </div>
           </div>
 
-          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
-            <button type="button" class="btn green" id="saveBtn">💾 Enregistrer dans le cloud</button>
-            <button type="button" class="btn gold" id="wordBtn">📄 Télécharger Word (.doc)</button>
-            <button type="button" class="btn" onclick="window.print()">🖨️ Imprimer / PDF</button>
-            <span class="badge">🔒 Dossier protégé</span>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px">
+            <button type="button" class="btn green" id="saveBtn">&#x1F4BE; Enregistrer dans le cloud</button>
+            <button type="button" class="btn gold" id="wordBtn">&#x1F4C4; Télécharger Word (.doc)</button>
+            <button type="button" class="btn" onclick="window.print()">&#x1F5A8; Imprimer / PDF</button>
+            <span class="badge">&#x1F512; Dossier protégé</span>
+            <span id="saveStatus" style="color:#6ee7b7;font-size:13px;font-weight:700"></span>
           </div>
-          <div id="saveStatus" style="color:#6ee7b7;font-size:13px;margin-top:8px"></div>
         </div>
 
         <div class="panel">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px" class="no-print">
             <h3 style="margin:0">Aperçu du Rapport Officiel</h3>
-            <button type="button" class="btn" onclick="window.print()">🖨️ Imprimer / PDF</button>
+            <button type="button" class="btn" onclick="window.print()">&#x1F5A8; Imprimer / PDF</button>
           </div>
           <div class="report" id="reportPreview"></div>
         </div>
       </div>
     </section>
   </main>
-
   <script>
     const IS_DEMO = location.pathname === "/demo-expert-auto";
     let dossiers = [], currentId = "", cabinetName = IS_DEMO ? "Cabinet d'Expertise Automobile (Démo)" : "";
     let damages = [], parts = [], labors = [], paints = [], photos = [];
+    const el = id => document.getElementById(id);
+    const val = id => el(id) ? el(id).value : "";
     const fmt = n => Math.round(n || 0).toLocaleString("fr-DZ") + " DA";
 
-    function nombreEnLettresFR(n) {
+    function enLettres(n) {
       n = Math.round(n || 0);
       if (n === 0) return "zéro dinar algérien";
       const u = ["","un","deux","trois","quatre","cinq","six","sept","huit","neuf","dix","onze","douze","treize","quatorze","quinze","seize","dix-sept","dix-huit","dix-neuf"];
       const d = ["","","vingt","trente","quarante","cinquante","soixante","soixante","quatre-vingt","quatre-vingt"];
-      function sub100(x) {
-        if (x < 20) return u[x];
-        const ten = Math.floor(x / 10), rem = x % 10;
-        if (ten === 7 || ten === 9) return d[ten] + (rem === 1 && ten === 7 ? "-et-" : "-") + u[10 + rem];
-        if (rem === 0) return d[ten] + (ten === 8 ? "s" : "");
-        if (rem === 1 && ten < 8) return d[ten] + "-et-un";
-        return d[ten] + "-" + u[rem];
-      }
-      function sub1000(x) {
-        const c = Math.floor(x / 100), rem = x % 100;
-        let s = c === 0 ? "" : (c === 1 ? "cent" : u[c] + " cent" + (rem === 0 ? "s" : ""));
-        if (rem > 0) s += (s ? " " : "") + sub100(rem);
-        return s;
-      }
-      const partsW = [];
-      const mil = Math.floor(n / 1000000); n %= 1000000;
-      const tho = Math.floor(n / 1000); n %= 1000;
-      if (mil > 0) partsW.push((mil === 1 ? "un million" : sub1000(mil) + " millions"));
-      if (tho > 0) partsW.push((tho === 1 ? "mille" : sub1000(tho) + " mille"));
-      if (n > 0) partsW.push(sub1000(n));
-      return partsW.join(" ") + " dinars algériens";
+      const s100 = x => x < 20 ? u[x] : (Math.floor(x/10)===7||Math.floor(x/10)===9 ? d[Math.floor(x/10)]+(x%10===1&&Math.floor(x/10)===7?"-et-":"-")+u[10+x%10] : x%10===0 ? d[Math.floor(x/10)]+(Math.floor(x/10)===8?"s":"") : x%10===1&&Math.floor(x/10)<8 ? d[Math.floor(x/10)]+"-et-un" : d[Math.floor(x/10)]+"-"+u[x%10]);
+      const s1000 = x => { const c=Math.floor(x/100), r=x%100; let s=c===0?"":(c===1?"cent":u[c]+" cent"+(r===0?"s":"")); if(r>0) s+=(s?" ":"")+s100(r); return s; };
+      const w = [], mil = Math.floor(n/1000000); n %= 1000000; const tho = Math.floor(n/1000); n %= 1000;
+      if (mil > 0) w.push(mil===1?"un million":s1000(mil)+" millions");
+      if (tho > 0) w.push(tho===1?"mille":s1000(tho)+" mille");
+      if (n > 0) w.push(s1000(n));
+      return w.join(" ") + " dinars algériens";
     }
 
-    function honorairesBaseDZ(montant) {
-      const bareme = [
-        [10000, 1000, "0 à 10 000 DZD"],
-        [50000, 1550, "10 001 à 50 000 DZD"],
-        [100000, 1830, "50 001 à 100 000 DZD"],
-        [250000, 2700, "100 001 à 250 000 DZD"],
-        [500000, 4000, "250 001 à 500 000 DZD"],
-        [750000, 5250, "500 001 à 750 000 DZD"],
-        [1000000, 6560, "750 001 à 1 000 000 DZD"],
-        [Infinity, 7450, "1 000 001 DZD et plus"]
-      ];
-      for (const [plaf, hon, tr] of bareme) { if (montant <= plaf) return { tranche: tr, base: hon }; }
-      return { tranche: "1 000 001 DZD et plus", base: 7450 };
+    function baremeHon(m) {
+      const b = [[10000,1000,"0 à 10 000 DZD"],[50000,1550,"10 001 à 50 000 DZD"],[100000,1830,"50 001 à 100 000 DZD"],[250000,2700,"100 001 à 250 000 DZD"],[500000,4000,"250 001 à 500 000 DZD"],[750000,5250,"500 001 à 750 000 DZD"],[1000000,6560,"750 001 à 1 000 000 DZD"],[Infinity,7450,"1 000 001 DZD et plus"]];
+      for (const [p, h, t] of b) if (m <= p) return { tr: t, base: h };
+      return { tr: "1 000 001 DZD et plus", base: 7450 };
     }
 
-    function computeAll() {
-      const vetRate = Math.max(0, Math.min(80, Number(document.getElementById("f_vetuste").value) || 0)) / 100;
-      const partsHT = parts.reduce((s, p) => s + (Number(p.qty)||1) * (Number(p.pu)||0), 0);
-      const laborHT = labors.reduce((s, m) => s + (Number(m.hrs)||0) * (Number(m.rate)||0), 0);
+    function compute() {
+      const vetRate = Math.max(0, Math.min(80, Number(val("f_vetuste")) || 0)) / 100;
+      const partsHT = parts.reduce((s, p) => s + (Number(p.qty)||1)*(Number(p.pu)||0), 0);
+      const laborHT = labors.reduce((s, m) => s + (Number(m.hrs)||0)*(Number(m.rate)||0), 0);
       const paintHT = paints.reduce((s, c) => s + (Number(c.price)||0), 0);
       const brut = partsHT + laborHT + paintHT;
       const vet = partsHT * vetRate;
-      const afterVet = brut - vet; const netHT = Math.round(afterVet);
-      const applyTva = document.getElementById("f_applyTva").checked;
-      const tva = applyTva ? afterVet * 0.19 : 0;
-      const net = Math.round(afterVet + tva);
-
-      const { tranche, base } = honorairesBaseDZ(net);
-      const km = Math.max(0, Number(document.getElementById("f_kmDep").value) || 0);
+      const netHT = Math.round(brut - vet);
+      const tva = el("f_applyTva")?.checked ? Math.round((brut - vet) * 0.19) : 0;
+      const net = netHT + tva;
+      const { tr, base } = baremeHon(net);
+      const km = Math.max(0, Number(val("f_kmDep")) || 0);
       const dep = km <= 40 ? 200 : 200 + (km - 40) * 10;
-      const totPhCount = Math.max(photos.length, Number(document.getElementById("f_totalPhotos")?.value) || 0); const phOnly = totPhCount * 40; const phFee = phOnly + 150;
-      const honHT = base + dep + phFee;
-      const honTTC = Math.round(honHT * 1.19);
-      return { partsHT, laborHT, paintHT, brut, vet, netHT, tva, net, vetRate, tranche, base, dep, totPhCount, phOnly, phFee, honHT, honTTC };
+      const nbPh = Math.max(photos.length, Number(val("f_totalPhotos")) || 0);
+      const phOnly = nbPh * 40;
+      const honHT = base + dep + phOnly + 150;
+      return { partsHT, laborHT, paintHT, brut, vet, netHT, tva, net, vetRate, tr, base, dep, nbPh, phOnly, honHT };
     }
 
-    function renderTablesAndReport() { try {
-      const c = computeAll();
-      if(document.getElementById("domBody"))document.getElementById("domBody").innerHTML = damages.map((d, i) => `<tr><td>${d.zone}</td><td>${d.elem}</td><td>${d.type}</td><td>${d.grav}</td><td>${d.act}</td><td>${d.obs||"—"}</td><td><button type="button" class="btn" style="padding:2px 6px" onclick="damages.splice(${i},1);renderTablesAndReport()">✕</button></td></tr>`).join(""); document.getElementById("partsBody").innerHTML = parts.map((p, i) => `<tr><td>${p.des}</td><td>${p.ref||"—"}</td><td>${p.qty}</td><td>${fmt(p.pu)}</td><td>${fmt(p.qty*p.pu)}</td><td><button type="button" class="btn" style="padding:2px 6px" onclick="parts.splice(${i},1);renderTablesAndReport()">✕</button></td></tr>`).join("");
-      document.getElementById("laborBody").innerHTML = labors.map((m, i) => `<tr><td>${m.des}</td><td>${m.hrs} h</td><td>${fmt(m.rate)}</td><td>${fmt(m.hrs*m.rate)}</td><td><button type="button" class="btn" style="padding:2px 6px" onclick="labors.splice(${i},1);renderTablesAndReport()">✕</button></td></tr>`).join("");
-      document.getElementById("paintBody").innerHTML = paints.map((x, i) => `<tr><td>${x.des}</td><td>${fmt(x.price)}</td><td><button type="button" class="btn" style="padding:2px 6px" onclick="paints.splice(${i},1);renderTablesAndReport()">✕</button></td></tr>`).join("");
+    function renderAll() {
+      const c = compute();
+      el("domBody").innerHTML = damages.map((d,i)=>`<tr><td>${d.zone}</td><td>${d.elem}</td><td>${d.type}</td><td>${d.grav}</td><td>${d.act}</td><td>${d.obs||"—"}</td><td><button type="button" class="btn" style="padding:2px 6px" onclick="damages.splice(${i},1);renderAll()">✕</button></td></tr>`).join("");
+      el("partsBody").innerHTML = parts.map((p,i)=>`<tr><td>${p.des}</td><td>${p.ref||"—"}</td><td>${p.qty}</td><td>${fmt(p.pu)}</td><td>${fmt(p.qty*p.pu)}</td><td><button type="button" class="btn" style="padding:2px 6px" onclick="parts.splice(${i},1);renderAll()">✕</button></td></tr>`).join("");
+      el("laborBody").innerHTML = labors.map((m,i)=>`<tr><td>${m.des}</td><td>${m.hrs} h</td><td>${fmt(m.rate)}</td><td>${fmt(m.hrs*m.rate)}</td><td><button type="button" class="btn" style="padding:2px 6px" onclick="labors.splice(${i},1);renderAll()">✕</button></td></tr>`).join("");
+      el("paintBody").innerHTML = paints.map((x,i)=>`<tr><td>${x.des}</td><td>${fmt(x.price)}</td><td><button type="button" class="btn" style="padding:2px 6px" onclick="paints.splice(${i},1);renderAll()">✕</button></td></tr>`).join("");
+      el("photoCountTag").textContent = photos.length + " photo(s)";
+      el("photoGallery").innerHTML = photos.map((ph,i)=>`<div class="photo-card"><img src="${ph.data}"><button type="button" onclick="photos.splice(${i},1);renderAll()">✕</button></div>`).join("");
+      el("s_parts").textContent = fmt(c.partsHT); el("s_labor").textContent = fmt(c.laborHT); el("s_paint").textContent = fmt(c.paintHT);
+      el("s_brut").textContent = fmt(c.brut); el("s_vet").textContent = "- " + fmt(c.vet); el("s_netHT").textContent = fmt(c.netHT);
+      el("s_tva").textContent = fmt(c.tva); el("s_net").textContent = fmt(c.net); el("s_words").textContent = enLettres(c.net);
+      el("f_trancheLabel").textContent = c.tr; el("h_base").textContent = fmt(c.base); el("h_dep").textContent = fmt(c.dep);
+      el("h_nbPh").textContent = c.nbPh; el("h_phOnly").textContent = fmt(c.phOnly); el("h_ht").textContent = fmt(c.honHT);
 
-      document.getElementById("photoCountTag").textContent = photos.length + " photo(s)";
-      document.getElementById("photoGallery").innerHTML = photos.map((ph, i) => `<div class="photo-card"><img src="${ph.data}"><button type="button" onclick="photos.splice(${i},1);renderTablesAndReport()">✕</button></div>`).join("");
-
-      document.getElementById("s_parts").textContent = fmt(c.partsHT);
-      document.getElementById("s_labor").textContent = fmt(c.laborHT);
-      document.getElementById("s_paint").textContent = fmt(c.paintHT);
-      document.getElementById("s_brut").textContent = fmt(c.brut);
-      document.getElementById("s_vet").textContent = "- " + fmt(c.vet); if(document.getElementById("s_netHT"))document.getElementById("s_netHT").textContent = fmt(c.netHT);
-      document.getElementById("s_tva").textContent = fmt(c.tva);
-      document.getElementById("s_net").textContent = fmt(c.net); if(document.getElementById("s_words"))document.getElementById("s_words").textContent = nombreEnLettresFR(c.net);
-
-      if(document.getElementById("f_tranche"))document.getElementById("f_tranche").value = c.tranche;
-      document.getElementById("h_base").textContent = fmt(c.base);
-      document.getElementById("h_dep").textContent = fmt(c.dep);
-      document.getElementById("h_nbPh").textContent = c.totPhCount; if(document.getElementById("h_phOnly"))document.getElementById("h_phOnly").textContent = fmt(c.phOnly); if(document.getElementById("f_trancheLabel"))document.getElementById("f_trancheLabel").textContent = c.tranche;
-      document.getElementById("h_ph").textContent = fmt(c.phFee);
-      document.getElementById("h_ht").textContent = fmt(c.honHT);
-      document.getElementById("h_ttc").textContent = fmt(c.honTTC);
-
-      const g = id => document.getElementById(id)?.value || "";
-      const veh = (g("f_brand") + " " + g("f_model")).trim() || "—";
-      const inWords = nombreEnLettresFR(c.net);
-      document.getElementById("reportPreview").innerHTML = `
-        <div class="report-head">
-          <div>
-            <h3>RAPPORT D'EXPERTISE AUTOMOBILE</h3>
-            <div style="font-size:12px;color:#475569"><strong>${cabinetName}</strong> · Dossier N° ${g("f_caseNo")||"—"}</div>
-          </div>
-          <img src="/logo_expauto.png" alt="Logo" style="height:44px">
-        </div>
-        <p><strong>Compagnie :</strong> ${g("f_insurer")} (${g("f_agency")||"Agence"}) &nbsp;|&nbsp; <strong>N° Sinistre :</strong> ${g("f_claimNo")||"—"}<br>
-        <strong>N° Police :</strong> ${g("f_policy")||"—"} &nbsp;|&nbsp; <strong>Date sinistre :</strong> ${g("f_accDate")||"—"} &nbsp;|&nbsp; <strong>Statut :</strong> ${g("f_status")||"Nouveau"}<br>
-        <strong>Assuré :</strong> ${g("f_insured")||"—"} &nbsp;|&nbsp; <strong>Tiers :</strong> ${g("f_third")||"—"} &nbsp;|&nbsp; <strong>Lieu :</strong> ${g("f_place")||"—"}</p>
+      let cab = {}; try { cab = JSON.parse(localStorage.getItem("ea_cab") || "{}"); } catch {}
+      const headTitle = cab.name || cabinetName;
+      const headSub = [cab.expert ? "Expert : " + cab.expert : "", cab.agr ? "Agrément : " + cab.agr : "", cab.tel ? "Tél : " + cab.tel : "", cab.addr].filter(Boolean).join(" · ");
+      el("reportPreview").innerHTML = `
+        <div class="report-head"><div><h3>RAPPORT D'EXPERTISE AUTOMOBILE</h3><div style="font-size:12px;color:#475569"><strong>${headTitle}</strong> · Rapport N° ${val("f_caseNo")||"—"}<br>${headSub}</div></div><img src="/logo_expauto.png" style="height:44px"></div>
+        <p><strong>Statut :</strong> ${val("f_status")} &nbsp;|&nbsp; <strong>Date d'expertise :</strong> ${val("f_expDate")||"—"}<br>
+        <strong>Assuré :</strong> ${val("f_insured")||"—"} &nbsp;|&nbsp; <strong>Tiers :</strong> ${val("f_third")||"—"}<br>
+        <strong>Compagnie :</strong> ${val("f_insurer")||"—"} &nbsp;|&nbsp; <strong>Code Agence :</strong> ${val("f_agency")||"—"}<br>
+        <strong>Date Sinistre :</strong> ${val("f_accDate")||"—"} &nbsp;|&nbsp; <strong>Lieu :</strong> ${val("f_place")||"—"} &nbsp;|&nbsp; <strong>N° Police :</strong> ${val("f_policy")||"—"} &nbsp;|&nbsp; <strong>N° Dossier :</strong> ${val("f_claimNo")||"—"}</p>
         <h4>Identification du Véhicule</h4>
-        <p><strong>Marque / Modèle :</strong> ${veh} &nbsp;|&nbsp; <strong>Immatriculation :</strong> ${g("f_plate")||"—"} &nbsp;|&nbsp; <strong>Châssis (VIN) :</strong> ${g("f_vin")||"—"}<br>
-        <strong>Genre :</strong> ${g("f_genre")} &nbsp;|&nbsp; <strong>Énergie :</strong> ${g("f_energy")} &nbsp;|&nbsp; <strong>Année :</strong> ${g("f_year")||"—"} &nbsp;|&nbsp; <strong>Couleur :</strong> ${g("f_color")||"—"} &nbsp;|&nbsp; <strong>Carrosserie :</strong> ${g("f_body")||"—"} &nbsp;|&nbsp; <strong>État :</strong> ${g("f_state")||"—"}</p>
-        <h4>1. Dommages constatés (Expertise du ${g("f_expDate")||"—"})</h4>${damages.length ? `<table><thead><tr><th>Zone</th><th>Élément</th><th>Type</th><th>Gravité</th><th>Action</th><th>Observation</th></tr></thead><tbody>${damages.map(d=>`<tr><td>${d.zone}</td><td>${d.elem}</td><td>${d.type}</td><td>${d.grav}</td><td>${d.act}</td><td>${d.obs||"—"}</td></tr>`).join("")}</tbody></table>` : "<p>Voir détail des réparations ci-dessous.</p>"}
-        ${parts.length ? `<h4>2. Pièces & Fournitures (Vétusté ${Math.round(c.vetRate*100)}%)</h4><table><thead><tr><th>Désignation</th><th>Réf.</th><th>Qté</th><th>P.U.</th><th>Total</th></tr></thead><tbody>${parts.map(p=>`<tr><td>${p.des}</td><td>${p.ref||"—"}</td><td>${p.qty}</td><td>${fmt(p.pu)}</td><td>${fmt(p.qty*p.pu)}</td></tr>`).join("")}</tbody></table>` : ""}
-        ${labors.length ? `<h4>3. Main-d'œuvre</h4><table><thead><tr><th>Opération</th><th>Heures</th><th>Taux/h</th><th>Total</th></tr></thead><tbody>${labors.map(m=>`<tr><td>${m.des}</td><td>${m.hrs} h</td><td>${fmt(m.rate)}</td><td>${fmt(m.hrs*m.rate)}</td></tr>`).join("")}</tbody></table>` : ""}
-        ${paints.length ? `<h4>4. Peinture & Forfaits</h4><table><thead><tr><th>Désignation</th><th>Montant</th></tr></thead><tbody>${paints.map(x=>`<tr><td>${x.des}</td><td>${fmt(x.price)}</td></tr>`).join("")}</tbody></table>` : ""}
-        <h4>Récapitulatif Financier des Dommages</h4>
-        <p>Total Brut HT : <strong>${fmt(c.brut)}</strong> &nbsp;|&nbsp; Vétusté déduite : <strong>- ${fmt(c.vet)}</strong> &nbsp;|&nbsp; TVA : <strong>${fmt(c.tva)}</strong><br>
-        <span style="font-size:14.5px;color:#065f46;font-weight:800">MONTANT TOTAL GLOBAL (TTC) : ${fmt(c.net)}</span> (Immobilisation : ${g("f_immob")||0} jour(s))<br>
-        <em>Arrêté le présent rapport à la somme de : <strong>${inWords}</strong>.</em></p>
-        <h4>Note d'Honoraires de l'Expert (Calcul séparé)</h4>
-        <p>Base barème (${c.tranche}) : <strong>${fmt(c.base)}</strong> · Déplacement : <strong>${fmt(c.dep)}</strong> · Photos & Dossier : <strong>${fmt(c.phFee)}</strong><br>
-        Total Honoraires HT : <strong>${fmt(c.honHT)}</strong> · <strong>Total Honoraires TTC (19 %) : ${fmt(c.honTTC)}</strong></p>
-        ${g("f_obs") ? `<h4>Observations de l'expert</h4><p>${g("f_obs")}</p>` : ""}
+        <p><strong>Immatriculation :</strong> ${val("f_plate")||"—"} &nbsp;|&nbsp; <strong>N° de Série :</strong> ${val("f_vin")||"—"} &nbsp;|&nbsp; <strong>Genre :</strong> ${val("f_genre")||"—"}<br>
+        <strong>Marque :</strong> ${val("f_brand")||"—"} &nbsp;|&nbsp; <strong>Type :</strong> ${val("f_model")||"—"} &nbsp;|&nbsp; <strong>Année :</strong> ${val("f_year")||"—"} &nbsp;|&nbsp; <strong>Couleur :</strong> ${val("f_color")||"—"}<br>
+        <strong>Énergie :</strong> ${val("f_energy")} &nbsp;|&nbsp; <strong>Carrosserie :</strong> ${val("f_body")||"—"} &nbsp;|&nbsp; <strong>État :</strong> ${val("f_state")||"—"}</p>
+        <h4>1. Dommages constatés</h4>
+        ${damages.length ? `<table><thead><tr><th>Zone</th><th>Élément</th><th>Type</th><th>Gravité</th><th>Action</th><th>Observation</th></tr></thead><tbody>${damages.map(d=>`<tr><td>${d.zone}</td><td>${d.elem}</td><td>${d.type}</td><td>${d.grav}</td><td>${d.act}</td><td>${d.obs||"—"}</td></tr>`).join("")}</tbody></table>` : "<p>Aucun dommage saisi.</p>"}
+        ${parts.length ? `<h4>2. Pièces / fournitures (Vétusté ${Math.round(c.vetRate*100)}%)</h4><table><thead><tr><th>Désignation</th><th>Référence</th><th>Qté</th><th>PU HT</th><th>Total HT</th></tr></thead><tbody>${parts.map(p=>`<tr><td>${p.des}</td><td>${p.ref||"—"}</td><td>${p.qty}</td><td>${fmt(p.pu)}</td><td>${fmt(p.qty*p.pu)}</td></tr>`).join("")}</tbody></table>` : ""}
+        ${labors.length ? `<h4>3. Main-d'œuvre</h4><table><thead><tr><th>Opération</th><th>Heures</th><th>Taux HT</th><th>Total HT</th></tr></thead><tbody>${labors.map(m=>`<tr><td>${m.des}</td><td>${m.hrs} h</td><td>${fmt(m.rate)}</td><td>${fmt(m.hrs*m.rate)}</td></tr>`).join("")}</tbody></table>` : ""}
+        ${paints.length ? `<h4>4. Peinture / forfaits</h4><table><thead><tr><th>Désignation</th><th>Forfait HT</th></tr></thead><tbody>${paints.map(x=>`<tr><td>${x.des}</td><td>${fmt(x.price)}</td></tr>`).join("")}</tbody></table>` : ""}
+        <h4>6. Récapitulatif de l'expertise</h4>
+        <p>Total Brut HT : <strong>${fmt(c.brut)}</strong> · Vétusté déduite : <strong>- ${fmt(c.vet)}</strong> · Total Net HT : <strong>${fmt(c.netHT)}</strong> · TVA (19 %) : <strong>${fmt(c.tva)}</strong><br>
+        <span style="font-size:14.5px;color:#065f46;font-weight:800">MONTANT TOTAL GLOBAL (TTC) : ${fmt(c.net)}</span> (Immobilisation : ${val("f_immob")||0} jour(s))<br>
+        <em>Montant global en lettres : <strong>${enLettres(c.net)}</strong>.</em></p>
+        <h4>7. Honoraires de l'expert (calcul séparé)</h4>
+        <p>Honoraires (${c.tr}) : <strong>${fmt(c.base)}</strong> · Déplacement : <strong>${fmt(c.dep)}</strong> · Photos (${c.nbPh}) : <strong>${fmt(c.phOnly)}</strong> · Frais dossier : <strong>150 DA</strong><br>
+        <strong>TOTAL HONORAIRES EXPERT (hors dommages) : ${fmt(c.honHT)}</strong></p>
+        ${val("f_obs") ? `<h4>Observations de l'expert</h4><p>${val("f_obs")}</p>` : ""}
         ${photos.length ? `<h4>Planche Photographique (${photos.length} photo(s))</h4><div class="report-photos">${photos.map(ph=>`<img src="${ph.data}">`).join("")}</div>` : ""}
       `;
     }
 
-    } catch (e) { console.error(e); } }
-    function switchMainTab(name) {
+    function showMain(name) {
       document.querySelectorAll("[data-main-tab]").forEach(b => b.classList.toggle("active", b.dataset.mainTab === name));
-      document.getElementById("viewDash").hidden = name !== "dash";
-      document.getElementById("viewList").hidden = name !== "list";
-      document.getElementById("viewDetail").hidden = name !== "detail"; document.getElementById("viewCab").hidden = name !== "cab"; document.getElementById("viewGuide").hidden = name !== "guide";
+      el("viewDash").hidden = name !== "dash";
+      el("viewList").hidden = name !== "list";
+      el("viewCab").hidden = name !== "cab";
+      el("viewGuide").hidden = name !== "guide";
+      el("viewDetail").hidden = name !== "detail";
     }
-    function switchSubTab(name) {
+    function showSub(name) {
       document.querySelectorAll("[data-sub-tab]").forEach(b => b.classList.toggle("active", b.dataset.subTab === name));
-      document.getElementById("subInfo").hidden = name !== "info";
-      document.getElementById("subExp").hidden = name !== "exp";
+      el("subInfo").hidden = name !== "info";
+      el("subExp").hidden = name !== "exp";
     }
 
-    function collectPayload() {
-      const fields = {};
-      ["f_insurer","f_agency","f_caseNo","f_status","f_claimNo","f_policy","f_accDate","f_expDate","f_place","f_insured","f_third","f_brand","f_model","f_plate","f_vin","f_genre","f_year","f_color","f_energy","f_body","f_state","f_shock","f_vetuste","f_immob","f_totalPhotos","f_kmDep","f_obs"].forEach(id => fields[id] = (document.getElementById(id)?.value || ""));
-      fields.f_applyTva = document.getElementById("f_applyTva").checked;
-      return { fields, damages, parts, labors, paints, photos };
-    }
-
-    function applyPayload(d) {
+    function loadDossier(d) {
       currentId = d ? d.id : "";
-      let p = {};
-      try { p = d && d.payload_json ? JSON.parse(d.payload_json) : {}; } catch {}
+      let p = {}; try { p = d && d.payload_json ? JSON.parse(d.payload_json) : {}; } catch {}
       const f = p.fields || {};
-      const set = (id, def) => { const el = document.getElementById(id); if (el) el.value = f[id] !== undefined ? f[id] : def; };
-      set("f_insurer", d?.insurer || "SAA");
-      set("f_agency", "");
-      set("f_caseNo", "EXP-" + new Date().getFullYear() + "-" + String(dossiers.length + 1).padStart(3, "0"));
-      set("f_claimNo", d?.claim_no || "");
-      set("f_policy", "");
-      set("f_accDate", ""); const td=new Date(); set("f_expDate", String(td.getDate()).padStart(2,"0")+"/"+String(td.getMonth()+1).padStart(2,"0")+"/"+td.getFullYear()); set("f_immob", "0"); set("f_totalPhotos", "0");
-      
-      set("f_place", "");
-      set("f_insured", "");
-      set("f_third", "");
-      set("f_status", "Nouveau");
-      set("f_year", ""); set("f_color", ""); set("f_body", ""); set("f_state", "");
-      set("f_brand", d?.vehicle || "");
-      set("f_model", "");
-      set("f_plate", d?.plate || "");
-      set("f_vin", d?.vin || "");
-      set("f_genre", "VP (Voiture Particulière)");
-      set("f_energy", "Essence");
-      
-      
-      
-      set("f_shock", "Choc Avant");
-      set("f_vetuste", d?.vetuste_pct ?? 20);
-      set("f_damages", "");
-      set("f_kmDep", "15");
-      set("f_obs", "");
-      document.getElementById("f_applyTva").checked = !!f.f_applyTva;
-      damages = Array.isArray(p.damages) ? p.damages : []; parts = Array.isArray(p.parts) ? p.parts : [];
+      const s = (id, def) => { if (el(id)) el(id).value = f[id] !== undefined ? f[id] : def; };
+      const td = new Date(), todayFR = String(td.getDate()).padStart(2,"0")+"/"+String(td.getMonth()+1).padStart(2,"0")+"/"+td.getFullYear();
+      s("f_caseNo", "EXP-" + td.getFullYear() + "-" + (dossiers.length + 1));
+      s("f_status", "Nouveau");
+      s("f_insured", ""); s("f_third", "");
+      s("f_plate", d?.plate || ""); s("f_vin", d?.vin || ""); s("f_genre", ""); s("f_brand", d?.vehicle || ""); s("f_model", "");
+      s("f_year", ""); s("f_color", ""); s("f_energy", "Essence"); s("f_body", ""); s("f_state", "");
+      s("f_insurer", d?.insurer || ""); s("f_agency", ""); s("f_accDate", ""); s("f_place", ""); s("f_policy", ""); s("f_claimNo", d?.claim_no || "");
+      s("f_expDate", todayFR); s("f_vetuste", d?.vetuste_pct ?? 0); s("f_immob", "0"); s("f_totalPhotos", "0"); s("f_kmDep", "0"); s("f_obs", "");
+      if (el("f_applyTva")) el("f_applyTva").checked = !!f.f_applyTva;
+      damages = Array.isArray(p.damages) ? p.damages : [];
+      parts = Array.isArray(p.parts) ? p.parts : [];
       labors = Array.isArray(p.labors) ? p.labors : [];
       paints = Array.isArray(p.paints) ? p.paints : [];
       photos = Array.isArray(p.photos) ? p.photos : [];
-      if(document.getElementById("delBtn"))document.getElementById("delBtn").hidden = !currentId || IS_DEMO;
-      document.getElementById("saveStatus").textContent = "";
-      renderTablesAndReport();
+      el("saveStatus").textContent = "";
+      renderAll();
     }
 
-    function openNewDossier() {
-      applyPayload(null);
-      switchMainTab("detail");
-      switchSubTab("info");
+    function renderDashAndLists() {
+      el("countCases").textContent = dossiers.length;
+      el("kpiAll").textContent = dossiers.length;
+      let cNew=0, cProg=0, cDone=0, cClosed=0;
+      const rows = dossiers.map((d, idx) => {
+        let f = {}; try { f = JSON.parse(d.payload_json||"{}").fields || {}; } catch {}
+        const st = f.f_status || "Nouveau";
+        if (st === "Nouveau") cNew++;
+        else if (st === "Rapport terminé" || st === "Envoyé à l'assurance") cDone++;
+        else if (st === "Clôturé") cClosed++;
+        else cProg++;
+        return { idx: idx+1, id: d.id, rap: f.f_caseNo || d.claim_no || "—", ins: f.f_insured || "—", pl: f.f_plate || d.plate || "—", dt: f.f_expDate || f.f_accDate || "—", st, raw: JSON.stringify(d).toLowerCase() };
+      });
+      el("kpiNew").textContent = cNew; el("kpiProg").textContent = cProg; el("kpiDone").textContent = cDone; el("kpiClosed").textContent = cClosed;
+      const trs = list => list.length ? list.map(r => `<tr class="clickable" onclick="openById('${r.id}')"><td>${r.idx}</td><td><strong>${r.rap}</strong></td><td>${r.ins}</td><td>${r.pl}</td><td>${r.dt}</td><td>${r.st}</td></tr>`).join("") : '<tr><td colspan="6" style="color:#94a3b8">Aucun dossier enregistré.</td></tr>';
+      el("dashRecentBody").innerHTML = trs(rows.slice(0, 20));
+      const q = val("searchCases").trim().toLowerCase();
+      el("allCasesBody").innerHTML = trs(rows.filter(r => !q || r.raw.includes(q)));
     }
 
-    function renderDossierLists() {
-      document.getElementById("countCases").textContent = dossiers.length;
-      document.getElementById("kpiCount").textContent = dossiers.length;
-      const totNet = dossiers.reduce((s, d) => s + (Number(d.total_net)||0), 0);
-      let totHon = 0;
-      dossiers.forEach(d => { try { const p = JSON.parse(d.payload_json||"{}"); if (p.honTTC) totHon += Number(p.honTTC); } catch {} });
-      document.getElementById("kpiNet").textContent = fmt(totNet);
-      document.getElementById("kpiHon").textContent = fmt(totHon);
-
-      const q = (document.getElementById("searchCases")?.value || "").trim().toLowerCase();
-      const filtered = dossiers.filter(d => !q || JSON.stringify(d).toLowerCase().includes(q));
-      const rowHTML = list => list.length ? list.map(d => {
-        let insured = "";
-        try { insured = JSON.parse(d.payload_json||"{}").fields?.f_insured || ""; } catch {}
-        return `<div class="dossier-row" onclick='openExisting(${JSON.stringify(d.id)})'><div><strong>${d.claim_no || "Sans N°"}</strong> · ${d.plate || "Sans immat."}<div style="font-size:12px;color:var(--muted)">${d.insurer} · ${d.vehicle} ${insured ? "· Assuré : " + insured : ""}</div></div><strong style="color:#6ee7b7">${fmt(d.total_net)}</strong></div>`;
-      }).join("") : '<p style="color:var(--muted);font-size:13px">Aucun dossier trouvé.</p>';
-      document.getElementById("dashRecentList").innerHTML = rowHTML(dossiers.slice(0, 6));
-      document.getElementById("allCasesList").innerHTML = rowHTML(filtered);
-    }
-
-    window.openExisting = id => {
-      const d = dossiers.find(x => x.id === id);
-      if (!d) return;
-      applyPayload(d);
-      switchMainTab("detail");
-    };
-
-    async function sha256Hex(buf) {
-      const h = await crypto.subtle.digest("SHA-256", buf);
-      return Array.from(new Uint8Array(h)).map(b => b.toString(16).padStart(2, "0")).join("");
-    }
-
-    document.getElementById("photoInput").onchange = async e => {
-      const files = Array.from(e.target.files || []);
-      let dupes = 0;
-      for (const file of files) {
-        const buf = await file.arrayBuffer();
-        const hash = await sha256Hex(buf);
-        if (photos.some(p => p.hash === hash)) { dupes++; continue; }
-        const dataUrl = await new Promise(res => {
-          const img = new Image();
-          img.onload = () => {
-            const c = document.createElement("canvas");
-            const scale = Math.min(1, 900 / Math.max(img.width, img.height));
-            c.width = img.width * scale; c.height = img.height * scale;
-            c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
-            res(c.toDataURL("image/jpeg", 0.78));
-          };
-          img.src = URL.createObjectURL(file);
-        });
-        photos.push({ hash, data: dataUrl }); const tp = document.getElementById("f_totalPhotos"); if (tp && Number(tp.value) < photos.length) tp.value = photos.length;
-      }
-      document.getElementById("photoNotice").textContent = dupes > 0 ? `⚠️ ${dupes} photo(s) en doublon ignorée(s) automatiquement.` : "";
-      e.target.value = "";
-      renderTablesAndReport();
-    };
-
-    document.getElementById("addDomBtn").onclick = () => { const elem = document.getElementById("d_elem").value.trim(); if (!elem) return; damages.push({ zone: document.getElementById("d_zone").value, elem, type: document.getElementById("d_type").value, grav: document.getElementById("d_grav").value, act: document.getElementById("d_act").value, obs: document.getElementById("d_obs").value.trim() }); document.getElementById("d_elem").value = ""; document.getElementById("d_obs").value = ""; renderTablesAndReport(); }; document.getElementById("f_expDate").addEventListener("input",function(){const d=this.value.replace(/\D/g,"").slice(0,8);this.value=d.length>4?d.slice(0,2)+"/"+d.slice(2,4)+"/"+d.slice(4):d.length>2?d.slice(0,2)+"/"+d.slice(2):d;}); document.getElementById("addPartBtn").onclick = () => {
-      const des = document.getElementById("p_des").value.trim(), pu = Number(document.getElementById("p_pu").value);
-      if (!des || pu <= 0) return;
-      parts.push({ des, ref: document.getElementById("p_ref").value.trim(), qty: Number(document.getElementById("p_qty").value)||1, pu });
-      document.getElementById("p_des").value = ""; document.getElementById("p_ref").value = ""; document.getElementById("p_pu").value = "";
-      renderTablesAndReport();
-    };
-    document.getElementById("addLaborBtn").onclick = () => {
-      const des = document.getElementById("m_des").value.trim(), hrs = Number(document.getElementById("m_hrs").value), rate = Number(document.getElementById("m_rate").value);
-      if (!des || hrs <= 0) return;
-      labors.push({ des, hrs, rate });
-      document.getElementById("m_des").value = "";
-      renderTablesAndReport();
-    };
-    document.getElementById("addPaintBtn").onclick = () => {
-      const des = document.getElementById("c_des").value.trim(), price = Number(document.getElementById("c_price").value);
-      if (!des || price <= 0) return;
-      paints.push({ des, price });
-      document.getElementById("c_des").value = ""; document.getElementById("c_price").value = "";
-      renderTablesAndReport();
-    };
-
-    document.getElementById("wordBtn").onclick = () => {
-      const html = "<html><head><meta charset='utf-8'></head><body>" + document.getElementById("reportPreview").innerHTML + "</body></html>";
-      const blob = new Blob([html], { type: "application/msword" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = "Rapport_Expertise_" + (document.getElementById("f_claimNo").value || "DZ") + ".doc";
-      a.click();
-    };
+    window.openById = id => { const d = dossiers.find(x => x.id === id); if (!d) return; loadDossier(d); showMain("detail"); showSub("info"); };
 
     async function api(url, opts = {}) {
       const r = await fetch(url, { credentials: "same-origin", headers: { "Content-Type": "application/json" }, ...opts });
@@ -609,99 +474,97 @@
       return d;
     }
 
-    document.getElementById("saveBtn").onclick = async () => { const sb = document.getElementById("saveBtn"); if (sb.disabled) return; sb.disabled = true; try {
-      const c = computeAll();
-      const pay = collectPayload();
-      pay.honTTC = c.honTTC;
-      const body = {
-        id: currentId,
-        claim_no: document.getElementById("f_claimNo").value.trim() || document.getElementById("f_caseNo").value.trim(),
-        insurer: document.getElementById("f_insurer").value,
-        plate: document.getElementById("f_plate").value.trim(),
-        vehicle: (document.getElementById("f_brand").value + " " + document.getElementById("f_model").value).trim(),
-        vin: document.getElementById("f_vin").value.trim(),
-        vetuste_pct: Number(document.getElementById("f_vetuste").value) || 0,
-        items_json: "[]",
-        total_brut: Math.round(c.brut),
-        total_net: c.net,
-        payload_json: JSON.stringify(pay)
+    function bindEvents() {
+      document.querySelectorAll("[data-main-tab]").forEach(b => b.onclick = () => showMain(b.dataset.mainTab));
+      document.querySelectorAll("[data-sub-tab]").forEach(b => b.onclick = () => showSub(b.dataset.subTab));
+      el("btnNewMain").onclick = () => { loadDossier(null); showMain("detail"); showSub("info"); };
+      el("searchCases").oninput = renderDashAndLists;
+      el("f_plate").addEventListener("input", function(){ const d=this.value.replace(/\D/g,"").slice(0,10); this.value=d.length>8?d.slice(0,5)+"-"+d.slice(5,8)+"-"+d.slice(8):d.length>5?d.slice(0,5)+"-"+d.slice(5):d; });
+      ["f_accDate","f_expDate"].forEach(id => el(id).addEventListener("input", function(){ const d=this.value.replace(/\D/g,"").slice(0,8); this.value=d.length>4?d.slice(0,2)+"/"+d.slice(2,4)+"/"+d.slice(4):d.length>2?d.slice(0,2)+"/"+d.slice(2):d; }));
+      el("addDomBtn").onclick = () => { const elem = val("d_elem").trim(); if (!elem) return; damages.push({ zone: val("d_zone"), elem, type: val("d_type"), grav: val("d_grav"), act: val("d_act"), obs: val("d_obs").trim() }); el("d_elem").value=""; el("d_obs").value=""; renderAll(); };
+      el("addPartBtn").onclick = () => { const des = val("p_des").trim(), pu = Number(val("p_pu")); if (!des || pu <= 0) return; parts.push({ des, ref: val("p_ref").trim(), qty: Number(val("p_qty"))||1, pu }); el("p_des").value=""; el("p_ref").value=""; el("p_pu").value="0"; renderAll(); };
+      el("addLaborBtn").onclick = () => { const des = val("m_des").trim(), hrs = Number(val("m_hrs")), rate = Number(val("m_rate")); if (!des || hrs <= 0) return; labors.push({ des, hrs, rate }); el("m_des").value=""; renderAll(); };
+      el("addPaintBtn").onclick = () => { const des = val("c_des").trim(), price = Number(val("c_price")); if (!des || price <= 0) return; paints.push({ des, price }); el("c_des").value=""; el("c_price").value="0"; renderAll(); };
+      el("photoInput").onchange = async e => {
+        let dupes = 0;
+        for (const f of Array.from(e.target.files || [])) {
+          const buf = await f.arrayBuffer();
+          const h = Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", buf))).map(b=>b.toString(16).padStart(2,"0")).join("");
+          if (photos.some(p => p.hash === h)) { dupes++; continue; }
+          const data = await new Promise(res => { const img = new Image(); img.onload = () => { const c = document.createElement("canvas"), sc = Math.min(1, 900/Math.max(img.width,img.height)); c.width=img.width*sc; c.height=img.height*sc; c.getContext("2d").drawImage(img,0,0,c.width,c.height); res(c.toDataURL("image/jpeg",0.78)); }; img.src = URL.createObjectURL(f); });
+          photos.push({ hash: h, data });
+        }
+        el("photoNotice").textContent = dupes > 0 ? dupes + " photo(s) en doublon ignorée(s)." : "";
+        if (Number(val("f_totalPhotos")) < photos.length) el("f_totalPhotos").value = photos.length;
+        e.target.value = ""; renderAll();
       };
-      if (IS_DEMO) {
-        body.id = body.id || ("demo-" + Date.now());
-        const idx = dossiers.findIndex(x => x.id === body.id);
-        if (idx >= 0) dossiers[idx] = body; else dossiers.unshift(body);
-        currentId = body.id;
-        try { renderDossierLists(); } catch (e) { console.error(e); }
-        document.getElementById("saveStatus").textContent = "✅ Enregistré dans cette session de démonstration !";
-        return;
-      }
-      const saved = await api("/api/expert-auto/dossiers", { method: "POST", body: JSON.stringify(body) });
-      let res = { dossiers: [] }; try { res = await api("/api/expert-auto/dossiers"); } catch (e) { console.error(e); }
-      dossiers = res.dossiers || [];
-      currentId = saved.id;
-      
-      try { renderDossierLists(); } catch (e) { console.error(e); }
-      document.getElementById("saveStatus").textContent = "✅ Dossier complet sauvegardé dans le cloud Neon !"; } finally { sb.disabled = false; }
-    };
-
-        document.querySelectorAll("[data-main-tab]").forEach(b => b.onclick = () => switchMainTab(b.dataset.mainTab));
-    document.querySelectorAll("[data-sub-tab]").forEach(b => b.onclick = () => switchSubTab(b.dataset.subTab));
-    document.getElementById("btnNewMain").onclick = openNewDossier;
-    document.getElementById("searchCases").oninput = renderDossierLists;
-    document.querySelectorAll("#subInfo input,#subInfo select,#subExp input,#subExp select,#subExp textarea").forEach(el => {
-      if (!el.id.startsWith("p_") && !el.id.startsWith("m_") && !el.id.startsWith("c_") && el.id !== "photoInput") {
-        el.addEventListener("input", renderTablesAndReport);
-      }
-    });
+      el("saveCabBtn").onclick = () => {
+        localStorage.setItem("ea_cab", JSON.stringify({ name: val("cab_name"), expert: val("cab_expert"), agr: val("cab_agr"), tel: val("cab_tel"), addr: val("cab_addr"), mail: val("cab_mail") }));
+        el("cabMsg").textContent = "Coordonnées enregistrées !"; renderAll();
+      };
+      el("wordBtn").onclick = () => {
+        const blob = new Blob(["<html><head><meta charset='utf-8'></head><body>" + el("reportPreview").innerHTML + "</body></html>"], { type: "application/msword" });
+        const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "Rapport_" + (val("f_caseNo") || "EXP") + ".doc"; a.click();
+      };
+      el("saveBtn").onclick = async () => {
+        const btn = el("saveBtn"); if (btn.disabled) return; btn.disabled = true;
+        try {
+          const c = compute(), fields = {};
+          ["f_caseNo","f_status","f_insured","f_third","f_plate","f_vin","f_genre","f_brand","f_model","f_year","f_color","f_energy","f_body","f_state","f_insurer","f_agency","f_accDate","f_place","f_policy","f_claimNo","f_expDate","f_vetuste","f_immob","f_totalPhotos","f_kmDep","f_obs"].forEach(id => fields[id] = val(id));
+          fields.f_applyTva = !!el("f_applyTva").checked;
+          const body = { id: currentId, claim_no: val("f_claimNo") || val("f_caseNo"), insurer: val("f_insurer"), plate: val("f_plate"), vehicle: (val("f_brand")+" "+val("f_model")).trim(), vin: val("f_vin"), vetuste_pct: Number(val("f_vetuste"))||0, items_json: "[]", total_brut: Math.round(c.brut), total_net: c.net, payload_json: JSON.stringify({ fields, damages, parts, labors, paints, photos, honHT: c.honHT }) };
+          if (IS_DEMO) {
+            body.id = body.id || ("demo-" + Date.now());
+            const idx = dossiers.findIndex(x => x.id === body.id);
+            if (idx >= 0) dossiers[idx] = body; else dossiers.unshift(body);
+            currentId = body.id; renderDashAndLists(); el("saveStatus").textContent = "Enregistré (session démo) !"; return;
+          }
+          const saved = await api("/api/expert-auto/dossiers", { method: "POST", body: JSON.stringify(body) });
+          currentId = saved.id;
+          const res = await api("/api/expert-auto/dossiers");
+          dossiers = res.dossiers || [];
+          renderDashAndLists();
+          el("saveStatus").textContent = "Dossier enregistré et sécurisé dans le cloud !";
+        } finally { btn.disabled = false; }
+      };
+      document.querySelectorAll("#subInfo input,#subInfo select,#subExp input,#subExp select,#subExp textarea").forEach(x => {
+        if (!["d_elem","d_obs","p_des","p_ref","p_qty","p_pu","m_des","m_hrs","m_rate","c_des","c_price","photoInput"].includes(x.id)) x.addEventListener("input", renderAll);
+      });
+      el("loginForm").onsubmit = async e => {
+        e.preventDefault(); el("loginErr").textContent = "";
+        try { await api("/api/expert-auto/login", { method: "POST", body: JSON.stringify({ email: val("loginEmail"), password: val("loginPass") }) }); await boot(); }
+        catch (err) { el("loginErr").textContent = err.message; }
+      };
+      el("logoutBtn").onclick = async () => { await api("/api/expert-auto/logout", { method: "POST" }); location.reload(); };
+    }
 
     async function boot() {
+      let cab = {}; try { cab = JSON.parse(localStorage.getItem("ea_cab") || "{}"); } catch {}
+      ["name","expert","agr","tel","addr","mail"].forEach(k => { if (el("cab_"+k) && cab[k]) el("cab_"+k).value = cab[k]; });
       if (IS_DEMO) {
-        document.getElementById("loginView").style.display = "none";
-        document.getElementById("appView").hidden = false;
-        const sb = document.getElementById("subBadge"); sb.hidden = false; sb.textContent = "DÉMO INTERACTIVE COMPLÈTE";
-        dossiers = [{
-          id: "demo-1", claim_no: "SIN-2026-16-0842", insurer: "SAA", plate: "14829 118 16", vehicle: "Renault Symbol 1.6", vin: "VF1LSRB0H54982130", vetuste_pct: 20, total_brut: 94500, total_net: 79300,
-          payload_json: JSON.stringify({
-            fields: { f_insurer:"SAA", f_agency:"Alger Centre", f_caseNo:"EXP-2026-001", f_claimNo:"SIN-2026-16-0842", f_insured:"Benali Mohamed", f_phone:"0550 12 34 56", f_brand:"Renault", f_model:"Symbol 1.6 MPI", f_plate:"14829 118 16", f_vin:"VF1LSRB0H54982130", f_vetuste:20, f_damages:"Choc avant gauche avec déformation pare-chocs, optique et traverse.", f_kmDep:25 },
-            parts: [{ des:"Pare-chocs avant complet", ref:"620229431R", qty:1, pu:38000 }, { des:"Optique phare avant gauche", ref:"260604512R", qty:1, pu:24000 }, { des:"Traverse avant", ref:"752103981R", qty:1, pu:14000 }],
-            labors: [{ des:"Tôlerie redressage avant", hrs:4, rate:1500 }],
-            paints: [{ des:"Peinture métallisée pare-chocs + aile", price:12500 }],
-            photos: []
-          })
-        }];
-        try { renderDossierLists(); } catch (e) { console.error(e); }
-        applyPayload(dossiers[0]);
-        switchMainTab("detail");
-        return;
+        el("loginView").style.display = "none"; el("appView").style.display = "block";
+        el("subBadge").style.display = "inline-block"; el("subBadge").textContent = "DÉMO INTERACTIVE";
+        dossiers = [{ id: "demo-1", claim_no: "SIN-2026-842", insurer: "SAA", plate: "14829-118-16", vehicle: "Renault Symbol", vin: "VF1LSRB0H54982130", vetuste_pct: 20, total_brut: 76000, total_net: 60800, payload_json: JSON.stringify({ fields: { f_caseNo:"EXP-2026-1", f_status:"Nouveau", f_insured:"Benali Mohamed", f_plate:"14829-118-16", f_brand:"Renault", f_model:"Symbol", f_year:"2021", f_color:"Blanc", f_insurer:"SAA (Société Algérienne des Assurances)", f_accDate:"20/12/2026", f_expDate:"22/12/2026", f_vetuste:20, f_kmDep:25 }, damages:[{zone:"Avant",elem:"Pare-chocs avant",type:"Choc / déformation",grav:"Moyenne",act:"Remplacement",obs:""}], parts:[{des:"Pare-chocs avant complet",ref:"620229431R",qty:1,pu:38000}], labors:[{des:"Tôlerie avant",hrs:4,rate:1500}], paints:[{des:"Peinture pare-chocs",price:12000}], photos:[] }) }];
+        renderDashAndLists(); showMain("dash"); return;
       }
       try {
         const me = await api("/api/expert-auto/me");
         cabinetName = me.cabinet_name;
-        document.getElementById("brandTitle").textContent = "Expert Auto — " + cabinetName;
-        const sb = document.getElementById("subBadge"); sb.hidden = false; sb.textContent = "Actif jusqu'au " + me.expires_at.slice(0, 10);
-        document.getElementById("logoutBtn").hidden = false;
-        document.getElementById("loginView").style.display = "none";
-        document.getElementById("appView").hidden = false;
-        let res = { dossiers: [] }; try { res = await api("/api/expert-auto/dossiers"); } catch (e) { console.error(e); }
-        dossiers = res.dossiers || [];
-        try { renderDossierLists(); } catch (e) { console.error(e); }
-        try { if (dossiers.length) applyPayload(dossiers[0]); else openNewDossier(); } catch(e) { console.error(e); switchMainTab("dash"); }
+        el("brandTitle").textContent = "EXP Auto — " + cabinetName;
+        el("subBadge").style.display = "inline-block"; el("subBadge").textContent = "Actif jusqu'au " + me.expires_at.slice(0, 10);
+        el("logoutBtn").style.display = "inline-flex";
+        el("loginView").style.display = "none";
+        el("appView").style.display = "block";
+        try { const res = await api("/api/expert-auto/dossiers"); dossiers = res.dossiers || []; } catch {}
+        renderDashAndLists();
+        showMain("dash");
       } catch {
-        document.getElementById("loginView").hidden = false;
-        document.getElementById("appView").hidden = true;
+        el("loginView").style.display = "block";
+        el("appView").style.display = "none";
       }
     }
-
-    document.getElementById("loginForm").onsubmit = async e => {
-      e.preventDefault();
-      document.getElementById("loginErr").textContent = "";
-      try {
-        await api("/api/expert-auto/login", { method: "POST", body: JSON.stringify({ email: document.getElementById("loginEmail").value, password: document.getElementById("loginPass").value }) });
-        await boot();
-      } catch (err) { document.getElementById("loginErr").textContent = err.message; }
-    };
-    document.getElementById("logoutBtn").onclick = async () => { await api("/api/expert-auto/logout", { method: "POST" }); location.reload(); };
-    document.getElementById("f_plate").addEventListener("input",function(){const d=this.value.replace(/\D/g,"").slice(0,10);this.value=d.length>8?d.slice(0,5)+"-"+d.slice(5,8)+"-"+d.slice(8):d.length>5?d.slice(0,5)+"-"+d.slice(5):d;});document.getElementById("f_accDate").addEventListener("input",function(){const d=this.value.replace(/\D/g,"").slice(0,8);this.value=d.length>4?d.slice(0,2)+"/"+d.slice(2,4)+"/"+d.slice(4):d.length>2?d.slice(0,2)+"/"+d.slice(2):d;});boot();
+    bindEvents();
+    boot();
   </script>
 </body>
 </html>
