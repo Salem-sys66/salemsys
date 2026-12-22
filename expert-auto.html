@@ -228,7 +228,7 @@
               <div class="g2">
                 <div><label>Désignation *</label><input id="p_des" name="nofill_21" autocomplete="new-password"></div>
                 <div><label>Référence</label><input id="p_ref" name="nofill_22" autocomplete="new-password"></div>
-                <div><label>Quantité</label><input id="p_qty" type="number" step="0.01" value="1"></div>
+                <div><label>Quantité</label><input id="p_qty" type="number" step="1" min="0" value="1"></div>
                 <div><label>PU HT (DA)</label><input id="p_pu" type="number" step="0.01" value="0"></div>
               </div>
               <button type="button" class="btn primary" id="addPartBtn" style="margin-top:8px">+ Ajouter pièce</button>
@@ -287,7 +287,7 @@
                   <tr><td>Frais de dossier</td><td>Forfait</td><td><strong>150 DZD</strong></td></tr>
                 </tbody>
               </table>
-              <p style="font-size:11.5px;color:var(--muted);margin:8px 0">Honoraires de base calculés selon le montant global TTC. Déplacement : forfait de 200 DZD jusqu'à 40 km, puis 10 DZD/km au-delà. Photos : 40 DZD chacune. Frais de dossier : 150 DZD.</p>
+              <p style="font-size:11.5px;color:var(--muted);margin:8px 0">Honoraires de base calculés selon le montant global TTC. Déplacement : forfait de 200 DZD de 0 à 40 km, puis 10 DZD/km au-delà (ex. 41 km = 410 DZD). Photos : 40 DZD chacune. Frais de dossier : 150 DZD.</p>
               <div class="summary-box">
                 <div class="sum-row big" style="color:#fbbf24"><span>TOTAL HONORAIRES EXPERT (hors dommages) :</span><span id="h_ht">1 350 DZD</span></div>
               </div>
@@ -300,8 +300,6 @@
 
           <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px">
             <button type="button" class="btn green" id="saveBtn">&#x1F4BE; Enregistrer dans le cloud</button>
-            <button type="button" class="btn gold" id="wordBtn">&#x1F4C4; Télécharger Word (.doc)</button>
-            <button type="button" class="btn" onclick="window.print()">&#x1F5A8; Imprimer / PDF</button>
             <span class="badge">&#x1F512; Dossier protégé</span>
             <span id="saveStatus" style="color:#6ee7b7;font-size:13px;font-weight:700"></span>
           </div>
@@ -357,7 +355,7 @@
       const net = netHT + tva;
       const { tr, base } = baremeHon(net);
       const km = Math.max(0, Number(val("f_kmDep")) || 0);
-      const dep = km <= 40 ? 200 : 200 + (km - 40) * 10;
+      const dep = km <= 40 ? 200 : km * 10;
       const nbPh = Math.max(photos.length, Number(val("f_totalPhotos")) || 0);
       const phOnly = nbPh * 40;
       const honHT = base + dep + phOnly + 150;
@@ -371,7 +369,7 @@
       el("laborBody").innerHTML = labors.map((m,i)=>`<tr><td>${m.des}</td><td>${m.hrs} h</td><td>${fmt(m.rate)}</td><td>${fmt(m.hrs*m.rate)}</td><td><button type="button" class="btn" style="padding:2px 6px" onclick="labors.splice(${i},1);renderAll()">✕</button></td></tr>`).join("");
       el("paintBody").innerHTML = paints.map((x,i)=>`<tr><td>${x.des}</td><td>${fmt(x.price)}</td><td><button type="button" class="btn" style="padding:2px 6px" onclick="paints.splice(${i},1);renderAll()">✕</button></td></tr>`).join("");
       el("photoCountTag").textContent = photos.length + " photo(s)";
-      el("photoGallery").innerHTML = photos.map((ph,i)=>`<div class="photo-card"><img src="${ph.data}"><button type="button" onclick="photos.splice(${i},1);renderAll()">✕</button></div>`).join("");
+      el("photoGallery").innerHTML = photos.map((ph,i)=>`<div class="photo-card"><img src="${ph.data}"><button type="button" onclick="photos.splice(${i},1);el("f_totalPhotos").value=photos.length;renderAll()">✕</button></div>`).join("");
       el("s_parts").textContent = fmt(c.partsHT); el("s_labor").textContent = fmt(c.laborHT); el("s_paint").textContent = fmt(c.paintHT);
       el("s_brut").textContent = fmt(c.brut); el("s_vet").textContent = "- " + fmt(c.vet); el("s_netHT").textContent = fmt(c.netHT);
       el("s_tva").textContent = fmt(c.tva); el("s_net").textContent = fmt(c.net); el("s_words").textContent = enLettres(c.net);
@@ -482,29 +480,24 @@
       el("f_plate").addEventListener("input", function(){ const d=this.value.replace(/\D/g,"").slice(0,10); this.value=d.length>8?d.slice(0,5)+"-"+d.slice(5,8)+"-"+d.slice(8):d.length>5?d.slice(0,5)+"-"+d.slice(5):d; });
       ["f_accDate","f_expDate"].forEach(id => el(id).addEventListener("input", function(){ const d=this.value.replace(/\D/g,"").slice(0,8); this.value=d.length>4?d.slice(0,2)+"/"+d.slice(2,4)+"/"+d.slice(4):d.length>2?d.slice(0,2)+"/"+d.slice(2):d; }));
       el("addDomBtn").onclick = () => { const elem = val("d_elem").trim(); if (!elem) return; damages.push({ zone: val("d_zone"), elem, type: val("d_type"), grav: val("d_grav"), act: val("d_act"), obs: val("d_obs").trim() }); el("d_elem").value=""; el("d_obs").value=""; renderAll(); };
-      el("addPartBtn").onclick = () => { const des = val("p_des").trim(), pu = Number(val("p_pu")); if (!des || pu <= 0) return; parts.push({ des, ref: val("p_ref").trim(), qty: Number(val("p_qty"))||1, pu }); el("p_des").value=""; el("p_ref").value=""; el("p_pu").value="0"; renderAll(); };
+      el("addPartBtn").onclick = () => { const des = val("p_des").trim(), pu = Number(val("p_pu")); if (!des || pu <= 0) return; parts.push({ des, ref: val("p_ref").trim(), qty: Math.max(0, Math.round(Number(val("p_qty"))||0)), pu }); el("p_des").value=""; el("p_ref").value=""; el("p_pu").value="0"; renderAll(); };
       el("addLaborBtn").onclick = () => { const des = val("m_des").trim(), hrs = Number(val("m_hrs")), rate = Number(val("m_rate")); if (!des || hrs <= 0) return; labors.push({ des, hrs, rate }); el("m_des").value=""; renderAll(); };
       el("addPaintBtn").onclick = () => { const des = val("c_des").trim(), price = Number(val("c_price")); if (!des || price <= 0) return; paints.push({ des, price }); el("c_des").value=""; el("c_price").value="0"; renderAll(); };
       el("photoInput").onchange = async e => {
         let dupes = 0;
         for (const f of Array.from(e.target.files || [])) {
-          const buf = await f.arrayBuffer();
-          const h = Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", buf))).map(b=>b.toString(16).padStart(2,"0")).join("");
-          if (photos.some(p => p.hash === h)) { dupes++; continue; }
-          const data = await new Promise(res => { const img = new Image(); img.onload = () => { const c = document.createElement("canvas"), sc = Math.min(1, 900/Math.max(img.width,img.height)); c.width=img.width*sc; c.height=img.height*sc; c.getContext("2d").drawImage(img,0,0,c.width,c.height); res(c.toDataURL("image/jpeg",0.78)); }; img.src = URL.createObjectURL(f); });
-          photos.push({ hash: h, data });
+          const sig = f.name + "_" + f.size + "_" + f.lastModified;
+          if (photos.some(p => p.hash === sig)) { dupes++; continue; }
+          const data = await new Promise(res => { const r = new FileReader(); r.onload = () => { const img = new Image(); img.onload = () => { const c = document.createElement("canvas"), sc = Math.min(1, 900/Math.max(img.width,img.height)); c.width=Math.round(img.width*sc); c.height=Math.round(img.height*sc); c.getContext("2d").drawImage(img,0,0,c.width,c.height); res(c.toDataURL("image/jpeg",0.8)); }; img.src = r.result; }; r.readAsDataURL(f); });
+          photos.push({ hash: sig, data });
         }
         el("photoNotice").textContent = dupes > 0 ? dupes + " photo(s) en doublon ignorée(s)." : "";
-        if (Number(val("f_totalPhotos")) < photos.length) el("f_totalPhotos").value = photos.length;
+        el("f_totalPhotos").value = Math.max(Number(val("f_totalPhotos")) || 0, photos.length);
         e.target.value = ""; renderAll();
       };
       el("saveCabBtn").onclick = () => {
         localStorage.setItem("ea_cab", JSON.stringify({ name: val("cab_name"), expert: val("cab_expert"), agr: val("cab_agr"), tel: val("cab_tel"), addr: val("cab_addr"), mail: val("cab_mail") }));
         el("cabMsg").textContent = "Coordonnées enregistrées !"; renderAll();
-      };
-      el("wordBtn").onclick = () => {
-        const blob = new Blob(["<html><head><meta charset='utf-8'></head><body>" + el("reportPreview").innerHTML + "</body></html>"], { type: "application/msword" });
-        const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "Rapport_" + (val("f_caseNo") || "EXP") + ".doc"; a.click();
       };
       el("saveBtn").onclick = async () => {
         const btn = el("saveBtn"); if (btn.disabled) return; btn.disabled = true;
