@@ -39,6 +39,9 @@ var demoExpertAutoHTML []byte
 //go:embed expert-auto.html
 var expertAutoAppHTML []byte
 
+//go:embed logo_expauto.png
+var expertAutoLogoPNG []byte
+
 type application struct {
 	db                      *sql.DB
 	adminEmail              string
@@ -212,7 +215,7 @@ func main() {
 	mux.HandleFunc("/admin", app.servePage("admin.html"))
 	mux.HandleFunc("/salemsys-logo.svg", app.serveLogo)
 	mux.HandleFunc("/api/public/requests", app.handlePublicRequest)
-	mux.HandleFunc("/expert-auto", func(w http.ResponseWriter, r *http.Request) { w.Header().Set("Content-Type", "text/html; charset=utf-8"); _, _ = w.Write(expertAutoAppHTML) }); mux.HandleFunc("/api/expert-auto/login", app.handleExpertAutoLogin); mux.HandleFunc("/api/expert-auto/logout", app.handleExpertAutoLogout); mux.HandleFunc("/api/expert-auto/me", app.handleExpertAutoMe); mux.HandleFunc("/api/expert-auto/dossiers", app.handleExpertAutoDossiers); mux.Handle("/api/admin/expert-auto/accounts", app.requireAdmin(http.HandlerFunc(app.handleAdminExpertAutoAccounts))); mux.HandleFunc("/demo-expert-auto", func(w http.ResponseWriter, r *http.Request) { w.Header().Set("Content-Type", "text/html; charset=utf-8"); _, _ = w.Write(demoExpertAutoHTML) }); mux.HandleFunc("/api/public/catalog", app.handleCatalog); mux.HandleFunc("/api/public/expert-auto/check", app.handleExpertAutoCheck)
+	mux.HandleFunc("/logo_expauto.png", func(w http.ResponseWriter, r *http.Request) { w.Header().Set("Content-Type", "image/png"); w.Header().Set("Cache-Control", "public, max-age=86400"); _, _ = w.Write(expertAutoLogoPNG) }); mux.HandleFunc("/expert-auto", func(w http.ResponseWriter, r *http.Request) { w.Header().Set("Content-Type", "text/html; charset=utf-8"); _, _ = w.Write(expertAutoAppHTML) }); mux.HandleFunc("/api/expert-auto/login", app.handleExpertAutoLogin); mux.HandleFunc("/api/expert-auto/logout", app.handleExpertAutoLogout); mux.HandleFunc("/api/expert-auto/me", app.handleExpertAutoMe); mux.HandleFunc("/api/expert-auto/dossiers", app.handleExpertAutoDossiers); mux.Handle("/api/admin/expert-auto/accounts", app.requireAdmin(http.HandlerFunc(app.handleAdminExpertAutoAccounts))); mux.HandleFunc("/demo-expert-auto", func(w http.ResponseWriter, r *http.Request) { w.Header().Set("Content-Type", "text/html; charset=utf-8"); _, _ = w.Write(demoExpertAutoHTML) }); mux.HandleFunc("/api/public/catalog", app.handleCatalog); mux.HandleFunc("/api/public/expert-auto/check", app.handleExpertAutoCheck)
 	mux.Handle("/api/admin/requests", app.requireAdmin(http.HandlerFunc(app.handleAdminRequests)))
 	mux.Handle("/api/admin/requests/", app.requireAdmin(http.HandlerFunc(app.handleAdminRequests)))
 	mux.Handle("/api/admin/subscriptions", app.requireAdmin(http.HandlerFunc(app.handleAdminSubscription)))
@@ -396,7 +399,7 @@ func createSchema(ctx context.Context, db *sql.DB) error {
 		return err
 	}
 	_, err = db.ExecContext(ctx, `
-		ALTER TABLE salemsys_inquiries ADD COLUMN IF NOT EXISTS proof_data TEXT NOT NULL DEFAULT ''; ALTER TABLE salemsys_inquiries ALTER COLUMN status SET DEFAULT 'in_progress'; CREATE TABLE IF NOT EXISTS expert_auto_accounts (id TEXT PRIMARY KEY, cabinet_name TEXT NOT NULL, email TEXT UNIQUE NOT NULL, phone TEXT NOT NULL DEFAULT '', password_hash TEXT NOT NULL, period TEXT NOT NULL DEFAULT 'monthly', expires_at TIMESTAMPTZ NOT NULL, created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()); CREATE TABLE IF NOT EXISTS expert_auto_dossiers (id TEXT PRIMARY KEY, account_id TEXT NOT NULL, claim_no TEXT NOT NULL, insurer TEXT NOT NULL, plate TEXT NOT NULL, vehicle TEXT NOT NULL, vin TEXT NOT NULL DEFAULT '', vetuste_pct INT NOT NULL DEFAULT 0, items_json TEXT NOT NULL DEFAULT '[]', total_brut BIGINT NOT NULL DEFAULT 0, total_net BIGINT NOT NULL DEFAULT 0, updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()); CREATE INDEX IF NOT EXISTS salemsys_inquiries_created_at_idx
+		ALTER TABLE salemsys_inquiries ADD COLUMN IF NOT EXISTS proof_data TEXT NOT NULL DEFAULT ''; ALTER TABLE salemsys_inquiries ALTER COLUMN status SET DEFAULT 'in_progress'; ALTER TABLE expert_auto_dossiers ADD COLUMN IF NOT EXISTS payload_json TEXT NOT NULL DEFAULT '{}'; CREATE TABLE IF NOT EXISTS expert_auto_accounts (id TEXT PRIMARY KEY, cabinet_name TEXT NOT NULL, email TEXT UNIQUE NOT NULL, phone TEXT NOT NULL DEFAULT '', password_hash TEXT NOT NULL, period TEXT NOT NULL DEFAULT 'monthly', expires_at TIMESTAMPTZ NOT NULL, created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()); CREATE TABLE IF NOT EXISTS expert_auto_dossiers (id TEXT PRIMARY KEY, account_id TEXT NOT NULL, claim_no TEXT NOT NULL, insurer TEXT NOT NULL, plate TEXT NOT NULL, vehicle TEXT NOT NULL, vin TEXT NOT NULL DEFAULT '', vetuste_pct INT NOT NULL DEFAULT 0, items_json TEXT NOT NULL DEFAULT '[]', total_brut BIGINT NOT NULL DEFAULT 0, total_net BIGINT NOT NULL DEFAULT 0, updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()); CREATE INDEX IF NOT EXISTS salemsys_inquiries_created_at_idx
 		ON salemsys_inquiries (created_at DESC)
 	`)
 	if err != nil {
@@ -990,7 +993,7 @@ return
 }
 switch r.Method {
 case http.MethodGet:
-rows, err := a.db.QueryContext(r.Context(), "SELECT id,claim_no,insurer,plate,vehicle,vin,vetuste_pct,items_json,total_brut,total_net FROM expert_auto_dossiers WHERE account_id=$1 ORDER BY updated_at DESC", accID)
+rows, err := a.db.QueryContext(r.Context(), "SELECT id,claim_no,insurer,plate,vehicle,vin,vetuste_pct,items_json,total_brut,total_net,COALESCE(payload_json,'{}') FROM expert_auto_dossiers WHERE account_id=$1 ORDER BY updated_at DESC", accID)
 if err != nil {
 writeJSON(w, 500, map[string]string{"error": "Erreur lecture dossiers"})
 return
@@ -998,11 +1001,11 @@ return
 defer rows.Close()
 list := []map[string]any{}
 for rows.Next() {
-var id, cn, ins, pl, veh, vin, ij string
+var id, cn, ins, pl, veh, vin, ij, pj string
 var vp int
 var tb, tn int64
-if rows.Scan(&id, &cn, &ins, &pl, &veh, &vin, &vp, &ij, &tb, &tn) == nil {
-list = append(list, map[string]any{"id": id, "claim_no": cn, "insurer": ins, "plate": pl, "vehicle": veh, "vin": vin, "vetuste_pct": vp, "items_json": ij, "total_brut": tb, "total_net": tn})
+if rows.Scan(&id, &cn, &ins, &pl, &veh, &vin, &vp, &ij, &tb, &tn, &pj) == nil {
+list = append(list, map[string]any{"id": id, "claim_no": cn, "insurer": ins, "plate": pl, "vehicle": veh, "vin": vin, "vetuste_pct": vp, "items_json": ij, "total_brut": tb, "total_net": tn, "payload_json": pj})
 }
 }
 writeJSON(w, 200, map[string]any{"dossiers": list})
@@ -1018,6 +1021,7 @@ VetustePct int    `json:"vetuste_pct"`
 ItemsJSON  string `json:"items_json"`
 TotalBrut  int64  `json:"total_brut"`
 TotalNet   int64  `json:"total_net"`
+			PayloadJSON string `json:"payload_json"`
 }
 if err := json.NewDecoder(r.Body).Decode(&in); err != nil {
 writeJSON(w, 400, map[string]string{"error": "Données invalides"})
@@ -1028,7 +1032,7 @@ var b [12]byte
 _, _ = rand.Read(b[:])
 in.ID = hex.EncodeToString(b[:])
 }
-_, err := a.db.ExecContext(r.Context(), "INSERT INTO expert_auto_dossiers(id,account_id,claim_no,insurer,plate,vehicle,vin,vetuste_pct,items_json,total_brut,total_net,updated_at) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,NOW()) ON CONFLICT (id) DO UPDATE SET claim_no=EXCLUDED.claim_no,insurer=EXCLUDED.insurer,plate=EXCLUDED.plate,vehicle=EXCLUDED.vehicle,vin=EXCLUDED.vin,vetuste_pct=EXCLUDED.vetuste_pct,items_json=EXCLUDED.items_json,total_brut=EXCLUDED.total_brut,total_net=EXCLUDED.total_net,updated_at=NOW() WHERE expert_auto_dossiers.account_id=$2", in.ID, accID, in.ClaimNo, in.Insurer, in.Plate, in.Vehicle, in.Vin, in.VetustePct, in.ItemsJSON, in.TotalBrut, in.TotalNet)
+_, err := a.db.ExecContext(r.Context(), "INSERT INTO expert_auto_dossiers(id,account_id,claim_no,insurer,plate,vehicle,vin,vetuste_pct,items_json,total_brut,total_net,payload_json,updated_at) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,NOW()) ON CONFLICT (id) DO UPDATE SET claim_no=EXCLUDED.claim_no,insurer=EXCLUDED.insurer,plate=EXCLUDED.plate,vehicle=EXCLUDED.vehicle,vin=EXCLUDED.vin,vetuste_pct=EXCLUDED.vetuste_pct,items_json=EXCLUDED.items_json,total_brut=EXCLUDED.total_brut,total_net=EXCLUDED.total_net,payload_json=EXCLUDED.payload_json,updated_at=NOW() WHERE expert_auto_dossiers.account_id=$2", in.ID, accID, in.ClaimNo, in.Insurer, in.Plate, in.Vehicle, in.Vin, in.VetustePct, in.ItemsJSON, in.TotalBrut, in.TotalNet, in.PayloadJSON)
 if err != nil {
 writeJSON(w, 500, map[string]string{"error": "Erreur sauvegarde dossier"})
 return

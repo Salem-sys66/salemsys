@@ -3,165 +3,647 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Expert Automobile Algérie — Espace Cabinet | SalemSys</title>
-  <link rel="icon" href="/salemsys-logo.svg" type="image/svg+xml">
+  <title>Expert Automobile Algérie — Logiciel de Cabinet | SalemSys</title>
+  <link rel="icon" href="/logo_expauto.png" type="image/png">
   <style>
-    :root { --bg:#070612; --card:#100e2a; --line:rgba(255,255,255,.14); --text:#f8fafc; --muted:#94a3b8; --accent:#2563eb; --green:#10b981; --red:#ef4444; }
-    * { box-sizing:border-box; } [hidden] { display:none !important; }
+    :root { --bg:#070612; --card:#100e2a; --card2:#16133a; --line:rgba(255,255,255,.14); --text:#f8fafc; --muted:#94a3b8; --accent:#2563eb; --green:#10b981; --gold:#f59e0b; --red:#ef4444; }
+    * { box-sizing:border-box; }
+    [hidden] { display:none !important; }
     body { margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:radial-gradient(circle at top,#171342,#070612 65%); color:var(--text); min-height:100vh; }
-    .topbar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; padding:14px 24px; border-bottom:1px solid var(--line); background:rgba(7,6,18,.92); position:sticky; top:0; z-index:20; }
-    .brand { display:flex; align-items:center; gap:10px; font-weight:800; font-size:17px; }
+    .topbar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; padding:12px 22px; border-bottom:1px solid var(--line); background:rgba(7,6,18,.94); position:sticky; top:0; z-index:30; }
+    .brand { display:flex; align-items:center; gap:10px; font-weight:800; font-size:16px; }
     .badge { background:rgba(16,185,129,.16); color:#6ee7b7; border:1px solid rgba(16,185,129,.4); padding:4px 10px; border-radius:999px; font-size:12px; font-weight:700; }
-    .btn { padding:9px 14px; border-radius:10px; border:1px solid var(--line); background:rgba(255,255,255,.07); color:#fff; font-weight:700; text-decoration:none; cursor:pointer; font-size:13.5px; }
+    .btn { padding:8px 13px; border-radius:9px; border:1px solid var(--line); background:rgba(255,255,255,.07); color:#fff; font-weight:700; text-decoration:none; cursor:pointer; font-size:13px; display:inline-flex; align-items:center; gap:5px; }
     .btn.primary { background:linear-gradient(135deg,#6848d6,#2563eb); border:none; }
     .btn.green { background:linear-gradient(135deg,#059669,#10b981); border:none; }
+    .btn.gold { background:linear-gradient(135deg,#d97706,#f59e0b); border:none; color:#09081c; }
     .btn.danger { border-color:rgba(239,68,68,.5); color:#fca5a5; }
-    .login-box { max-width:420px; margin:70px auto; background:var(--card); border:1px solid var(--line); border-radius:18px; padding:28px; }
-    .field { margin-bottom:14px; }
-    label { display:block; font-size:12.5px; color:var(--muted); margin-bottom:5px; font-weight:600; }
-    input,select { width:100%; padding:10px 12px; border-radius:10px; border:1px solid var(--line); background:#09081c; color:#fff; font-size:14px; }
-    .app-grid { max-width:1260px; margin:20px auto; padding:0 18px 48px; display:grid; grid-template-columns:300px 1fr 1fr; gap:18px; }
-    @media(max-width:1080px){ .app-grid{ grid-template-columns:1fr; } }
-    .panel { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:18px; }
-    .dossier-item { padding:11px; border:1px solid var(--line); border-radius:11px; margin-bottom:8px; cursor:pointer; background:rgba(255,255,255,.03); }
-    .dossier-item.active { border-color:#60a5fa; background:rgba(37,99,235,.16); }
-    .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
-    table { width:100%; border-collapse:collapse; margin-top:10px; font-size:13px; }
-    th,td { padding:8px 6px; border-bottom:1px solid var(--line); text-align:left; }
-    .totals { margin-top:12px; padding:12px; border-radius:12px; background:rgba(255,255,255,.04); display:grid; gap:6px; font-size:14px; }
-    .report { background:#ffffff; color:#0f172a; border-radius:12px; padding:18px; font-size:12.5px; line-height:1.5; }
-    .report h3 { color:#1e3a8a; border-bottom:2px solid #1e3a8a; padding-bottom:5px; margin-top:0; }
-    .report table th { color:#334155; border-bottom:1px solid #cbd5e1; }
+    .login-box { max-width:430px; margin:65px auto; background:var(--card); border:1px solid var(--line); border-radius:18px; padding:28px; }
+    .field { margin-bottom:12px; }
+    label { display:block; font-size:12px; color:var(--muted); margin-bottom:4px; font-weight:600; }
+    input,select,textarea { width:100%; padding:8px 10px; border-radius:8px; border:1px solid var(--line); background:#09081c; color:#fff; font-size:13.5px; font-family:inherit; }
+    textarea { min-height:68px; resize:vertical; }
+    .shell { max-width:1360px; margin:16px auto; padding:0 16px 48px; }
+    .nav-tabs { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px; }
+    .nav-tab { padding:9px 15px; border-radius:10px; border:1px solid var(--line); background:var(--card); color:#fff; font-weight:700; cursor:pointer; font-size:13.5px; }
+    .nav-tab.active { background:linear-gradient(135deg,#6848d6,#2563eb); border-color:#60a5fa; }
+    .kpi-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:14px; margin-bottom:18px; }
+    .kpi { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px; }
+    .kpi small { color:var(--muted); display:block; margin-bottom:4px; }
+    .kpi strong { font-size:21px; color:#6ee7b7; }
+    .work-grid { display:grid; grid-template-columns:1.25fr .85fr; gap:16px; align-items:start; }
+    @media(max-width:1050px){ .work-grid{ grid-template-columns:1fr; } }
+    .panel { background:var(--card); border:1px solid var(--line); border-radius:15px; padding:16px; margin-bottom:14px; }
+    .group-box { border:1px solid var(--line); border-radius:12px; padding:14px; margin-bottom:14px; background:rgba(255,255,255,.02); }
+    .group-title { font-weight:800; color:#93c5fd; font-size:14px; margin:0 0 10px; display:flex; justify-content:space-between; align-items:center; }
+    .g2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+    .g3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; }
+    @media(max-width:680px){ .g2,.g3{ grid-template-columns:1fr; } }
+    table { width:100%; border-collapse:collapse; margin-top:8px; font-size:12.5px; }
+    th,td { padding:7px 6px; border-bottom:1px solid var(--line); text-align:left; }
+    th { color:var(--muted); font-size:11.5px; text-transform:uppercase; }
+    .inline-add { display:flex; gap:6px; flex-wrap:wrap; margin-top:8px; }
+    .inline-add input,.inline-add select { flex:1; min-width:100px; }
+    .photo-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(120px,1fr)); gap:10px; margin-top:10px; }
+    .photo-card { border:1px solid var(--line); border-radius:10px; overflow:hidden; background:#09081c; position:relative; }
+    .photo-card img { width:100%; height:90px; object-fit:cover; display:block; }
+    .photo-card button { position:absolute; top:4px; right:4px; background:rgba(239,68,68,.9); border:none; color:#fff; border-radius:6px; padding:2px 6px; cursor:pointer; font-size:11px; }
+    .summary-box { background:rgba(255,255,255,.04); border-radius:12px; padding:12px; display:grid; gap:6px; font-size:13.5px; }
+    .sum-row { display:flex; justify-content:space-between; }
+    .sum-row.big { font-size:16px; font-weight:800; color:#6ee7b7; border-top:1px solid var(--line); padding-top:7px; }
+    .report { background:#ffffff; color:#0f172a; border-radius:12px; padding:22px; font-size:12.5px; line-height:1.45; }
+    .report-head { display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid #1e3a8a; padding-bottom:10px; margin-bottom:12px; }
+    .report h3 { color:#1e3a8a; margin:0; font-size:16px; }
+    .report h4 { color:#1e3a8a; margin:14px 0 6px; border-bottom:1px solid #cbd5e1; padding-bottom:3px; font-size:13px; text-transform:uppercase; }
+    .report table th { color:#334155; border-bottom:1px solid #94a3b8; background:#f1f5f9; }
     .report table td { border-bottom:1px solid #e2e8f0; }
-    .err { color:#fca5a5; font-size:13px; margin-top:8px; }
-    .ok { color:#6ee7b7; font-size:13px; margin-top:8px; }
-    @media print { .topbar,.no-print{ display:none !important; } body{ background:#fff; } .app-grid{ display:block; margin:0; padding:0; } .panel{ border:none; padding:0; } }
+    .report-photos { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:8px; }
+    .report-photos img { width:100%; max-height:170px; object-fit:cover; border:1px solid #cbd5e1; border-radius:6px; }
+    .dossier-row { padding:12px; border:1px solid var(--line); border-radius:11px; margin-bottom:8px; display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; background:rgba(255,255,255,.03); cursor:pointer; }
+    .dossier-row:hover { border-color:#60a5fa; }
+    @media print { .topbar,.no-print{ display:none !important; } body{ background:#fff; } .shell,.work-grid{ display:block; margin:0; padding:0; } .panel{ border:none; padding:0; background:#fff; } }
   </style>
 </head>
 <body>
   <header class="topbar">
     <div class="brand">
-      <img src="/salemsys-logo.svg" alt="SalemSys" style="height:30px">
+      <img src="/logo_expauto.png" alt="Expert Auto Algérie" style="height:34px;width:auto">
       <span id="brandTitle">Expert Automobile Algérie</span>
-      <span class="badge" id="subBadge" hidden>Abonnement actif</span>
+      <span class="badge" id="subBadge" hidden>Actif</span>
     </div>
-    <div style="display:flex;gap:10px;flex-wrap:wrap">
-      <a href="/demo-expert-auto" class="btn">🚗 Démo publique</a>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
       <a href="/" class="btn">← Portail SalemSys</a>
       <button type="button" class="btn danger" id="logoutBtn" hidden>Déconnexion</button>
     </div>
   </header>
 
   <section class="login-box" id="loginView">
-    <h2 style="margin-top:0">Connexion Espace Cabinet</h2>
-    <p style="color:var(--muted);font-size:13.5px">Connectez-vous avec l'identifiant et le mot de passe choisis lors de votre inscription sur SalemSys.</p>
+    <div style="text-align:center;margin-bottom:14px"><img src="/logo_expauto.png" alt="Logo" style="height:56px"></div>
+    <h2 style="margin-top:0;text-align:center">Connexion Cabinet d'Expertise</h2>
+    <p style="color:var(--muted);font-size:13px;text-align:center">Accédez à vos dossiers sinistres, photos sans doublons, honoraires barème DZ et rapports Word/PDF.</p>
     <form id="loginForm">
       <div class="field"><label for="loginEmail">Identifiant ou adresse e-mail</label><input id="loginEmail" required autocomplete="username"></div>
       <div class="field"><label for="loginPass">Mot de passe</label><input id="loginPass" type="password" required autocomplete="current-password"></div>
-      <button type="submit" class="btn primary" style="width:100%">Se connecter</button>
-      <div class="err" id="loginErr"></div>
+      <button type="submit" class="btn primary" style="width:100%;justify-content:center;padding:11px">Se connecter</button>
+      <div id="loginErr" style="color:#fca5a5;font-size:13px;margin-top:8px"></div>
     </form>
-    <p style="margin-top:16px;font-size:13px;color:var(--muted);text-align:center">Pas encore abonné ? <a href="/#contact" style="color:#93c5fd">Activer un compte sur SalemSys</a></p>
+    <p style="margin-top:16px;font-size:13px;color:var(--muted);text-align:center">
+      <a href="/demo-expert-auto" style="color:#6ee7b7;font-weight:700">🚗 Tester la démonstration complète sans compte</a><br><br>
+      Pas encore abonné ? <a href="/#contact" style="color:#93c5fd">Activer un compte sur SalemSys</a>
+    </p>
   </section>
 
-  <main class="app-grid" id="appView" hidden>
-    <section class="panel no-print">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-        <h3 style="margin:0">Mes Dossiers</h3>
-        <button type="button" class="btn primary" id="newDossierBtn">+ Nouveau</button>
+  <main class="shell" id="appView" hidden>
+    <nav class="nav-tabs no-print">
+      <button type="button" class="nav-tab active" data-main-tab="dash">🏠 Tableau de bord</button>
+      <button type="button" class="nav-tab" id="btnNewMain">➕ Nouveau dossier</button>
+      <button type="button" class="nav-tab" data-main-tab="list">📁 Dossiers (<span id="countCases">0</span>)</button>
+      <button type="button" class="nav-tab" data-main-tab="detail">📂 Fiche dossier</button>
+    </nav>
+
+    <section id="viewDash" class="no-print">
+      <div class="kpi-grid">
+        <div class="kpi"><small>Dossiers enregistrés</small><strong id="kpiCount">0</strong></div>
+        <div class="kpi"><small>Total Dommages Expertisés (Net)</small><strong id="kpiNet">0 DA</strong></div>
+        <div class="kpi"><small>Total Honoraires Expert (TTC)</small><strong id="kpiHon" style="color:#fbbf24">0 DA</strong></div>
       </div>
-      <div id="dossierList"></div>
+      <div class="panel">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+          <h3 style="margin:0">Derniers dossiers du cabinet</h3>
+          <button type="button" class="btn primary" onclick="openNewDossier()">➕ Créer un dossier</button>
+        </div>
+        <div id="dashRecentList"></div>
+      </div>
     </section>
 
-    <section class="panel no-print">
-      <h3 style="margin-top:0">Édition du Dossier Sinistre</h3>
-      <div class="grid2">
-        <div><label>Compagnie d'assurance</label><select id="insurer"><option>SAA</option><option>CAAT</option><option>CAAR</option><option>Alliance Assurances</option><option>Trust Algeria</option><option>GAM Assurances</option><option>CIAR</option></select></div>
-        <div><label>N° Sinistre</label><input id="claimNo" placeholder="SIN-2026-001"></div>
-        <div><label>Immatriculation (DZ)</label><input id="plate" placeholder="14829 118 16"></div>
-        <div><label>Véhicule</label><input id="vehicle" placeholder="Renault Symbol 1.6"></div>
-        <div><label>N° Châssis (VIN)</label><input id="vin" placeholder="VF1..."></div>
-        <div><label>Vétusté (%)</label><input id="vetuste" type="number" min="0" max="80" value="20"></div>
+    <section id="viewList" class="panel no-print" hidden>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px">
+        <h3 style="margin:0">📁 Tous les dossiers sinistres</h3>
+        <input id="searchCases" placeholder="Rechercher par N° sinistre, immatriculation, assuré, compagnie..." style="max-width:360px">
       </div>
-      <table><thead><tr><th>Désignation</th><th>Type</th><th>Montant (DA)</th><th></th></tr></thead><tbody id="itemsBody"></tbody></table>
-      <div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap">
-        <input id="newLabel" placeholder="Pièce ou main-d'œuvre" style="flex:2;min-width:130px">
-        <select id="newType" style="flex:1;min-width:105px"><option value="piece">Pièce</option><option value="mo">Main-d'œuvre</option></select>
-        <input id="newPrice" type="number" placeholder="DA" style="width:100px">
-        <button type="button" class="btn primary" id="addItemBtn">+</button>
-      </div>
-      <div class="totals">
-        <div style="display:flex;justify-content:space-between"><span>Total Brut :</span><strong id="totBrut">0 DA</strong></div>
-        <div style="display:flex;justify-content:space-between"><span>Vétusté déduite :</span><strong id="totVet" style="color:#fbbf24">- 0 DA</strong></div>
-        <div style="display:flex;justify-content:space-between;font-size:16px;color:#6ee7b7"><span>Net à indemniser :</span><strong id="totNet">0 DA</strong></div>
-      </div>
-      <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
-        <button type="button" class="btn green" id="saveDossierBtn">💾 Enregistrer dans le cloud</button>
-        <button type="button" class="btn danger" id="delDossierBtn" hidden>🗑️ Supprimer</button>
-      </div>
-      <div class="ok" id="saveMsg"></div>
+      <div id="allCasesList"></div>
     </section>
 
-    <section class="panel">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px" class="no-print">
-        <h3 style="margin:0">Rapport Officiel</h3>
-        <button type="button" class="btn" onclick="window.print()">🖨️ Imprimer / PDF</button>
+    <section id="viewDetail" hidden>
+      <div class="work-grid">
+        <div class="no-print">
+          <div class="nav-tabs" style="margin-bottom:10px">
+            <button type="button" class="nav-tab active" data-sub-tab="info">📋 Informations</button>
+            <button type="button" class="nav-tab" data-sub-tab="exp">🔧 Expertise (7 modules)</button>
+          </div>
+
+          <div id="subInfo">
+            <div class="group-box">
+              <div class="group-title">Dossier / Sinistre & Assurance</div>
+              <div class="g2">
+                <div><label>Compagnie d'assurance</label><select id="f_insurer"><option>SAA</option><option>CAAT</option><option>CAAR</option><option>Alliance Assurances</option><option>Trust Algeria</option><option>GAM Assurances</option><option>CIAR</option><option>Cash Assurances</option><option>Salama Assurances</option></select></div>
+                <div><label>Agence / Centre</label><input id="f_agency" placeholder="Ex. Agence Alger Centre"></div>
+                <div><label>N° Dossier Cabinet</label><input id="f_caseNo" placeholder="EXP-2026-001"></div>
+                <div><label>N° Sinistre Compagnie</label><input id="f_claimNo" placeholder="SIN-2026-842"></div>
+                <div><label>N° Police d'assurance</label><input id="f_policy" placeholder="POL-..."></div>
+                <div><label>Date du sinistre</label><input id="f_accDate" type="date"></div>
+                <div><label>Date d'expertise</label><input id="f_expDate" type="date"></div>
+                <div><label>Lieu d'expertise</label><input id="f_place" placeholder="Ex. Garage / Cabinet"></div>
+              </div>
+            </div>
+
+            <div class="group-box">
+              <div class="group-title">Assuré & Tiers</div>
+              <div class="g2">
+                <div><label>Nom & Prénom de l'assuré</label><input id="f_insured" placeholder="Ex. Benali Mohamed"></div>
+                <div><label>Tiers impliqué (facultatif)</label><input id="f_third" placeholder="Nom du tiers"></div>
+                <div><label>Téléphone assuré</label><input id="f_phone" placeholder="0550 ..."></div>
+                <div><label>Adresse</label><input id="f_address" placeholder="Wilaya / Commune"></div>
+              </div>
+            </div>
+
+            <div class="group-box">
+              <div class="group-title">Véhicule</div>
+              <div class="g3">
+                <div><label>Marque</label><input id="f_brand" placeholder="Ex. Renault"></div>
+                <div><label>Modèle</label><input id="f_model" placeholder="Ex. Symbol 1.6"></div>
+                <div><label>Immatriculation (DZ)</label><input id="f_plate" placeholder="14829 118 16"></div>
+                <div><label>N° Châssis (VIN)</label><input id="f_vin" placeholder="VF1..."></div>
+                <div><label>Genre</label><select id="f_genre"><option>VP (Voiture Particulière)</option><option>VU (Utilitaire)</option><option>Camion / Poids Lourd</option><option>Moto</option></select></div>
+                <div><label>Énergie</label><select id="f_energy"><option>Essence</option><option>Diesel</option><option>GPL</option><option>Hybride</option><option>Électrique</option></select></div>
+                <div><label>Puissance (CV)</label><input id="f_cv" type="number" value="6"></div>
+                <div><label>Kilométrage</label><input id="f_km" type="number" placeholder="85000"></div>
+                <div><label>Valeur vénale estimée (DA)</label><input id="f_venale" type="number" placeholder="1800000"></div>
+              </div>
+            </div>
+          </div>
+
+          <div id="subExp" hidden>
+            <div class="group-box">
+              <div class="group-title">1. Dommages constatés</div>
+              <div class="g2" style="margin-bottom:8px">
+                <div><label>Point de choc principal</label><select id="f_shock"><option>Choc Avant</option><option>Choc Arrière</option><option>Latéral Avant Gauche</option><option>Latéral Avant Droit</option><option>Latéral Arrière Gauche</option><option>Latéral Arrière Droit</option><option>Chocs Multiples</option></select></div>
+                <div><label>Taux de vétusté pièces (%)</label><input id="f_vetuste" type="number" min="0" max="80" value="20"></div>
+              </div>
+              <label>Description des dommages constatés</label>
+              <textarea id="f_damages" placeholder="Décrivez les éléments endommagés..."></textarea>
+            </div>
+
+            <div class="group-box">
+              <div class="group-title">2. Pièces / fournitures</div>
+              <table><thead><tr><th>Désignation</th><th>Réf.</th><th>Qté</th><th>P.U. (DA)</th><th>Total</th><th></th></tr></thead><tbody id="partsBody"></tbody></table>
+              <div class="inline-add">
+                <input id="p_des" placeholder="Désignation pièce" style="flex:2">
+                <input id="p_ref" placeholder="Réf.">
+                <input id="p_qty" type="number" value="1" min="1" style="max-width:65px">
+                <input id="p_pu" type="number" placeholder="Prix unitaire DA">
+                <button type="button" class="btn primary" id="addPartBtn">+ Pièce</button>
+              </div>
+            </div>
+
+            <div class="group-box">
+              <div class="group-title">3. Main-d'œuvre</div>
+              <table><thead><tr><th>Opération</th><th>Heures</th><th>Taux/h (DA)</th><th>Total</th><th></th></tr></thead><tbody id="laborBody"></tbody></table>
+              <div class="inline-add">
+                <input id="m_des" placeholder="Opération tôlerie / mécanique" style="flex:2">
+                <input id="m_hrs" type="number" step="0.5" value="2" style="max-width:75px">
+                <input id="m_rate" type="number" value="1500" placeholder="Taux DA/h">
+                <button type="button" class="btn primary" id="addLaborBtn">+ M.O.</button>
+              </div>
+            </div>
+
+            <div class="group-box">
+              <div class="group-title">4. Peinture / forfaits</div>
+              <table><thead><tr><th>Désignation peinture / forfait</th><th>Montant (DA)</th><th></th></tr></thead><tbody id="paintBody"></tbody></table>
+              <div class="inline-add">
+                <input id="c_des" placeholder="Ex. Peinture métallisée pare-chocs + aile" style="flex:2">
+                <input id="c_price" type="number" placeholder="Montant DA">
+                <button type="button" class="btn primary" id="addPaintBtn">+ Peinture</button>
+              </div>
+            </div>
+
+            <div class="group-box">
+              <div class="group-title">5. Photos de l'expertise (Anti-doublons SHA-256 actif) <span id="photoCountTag" style="color:#6ee7b7;font-size:12px">0 photo</span></div>
+              <input type="file" id="photoInput" accept="image/*" multiple style="padding:8px">
+              <div id="photoNotice" style="font-size:12px;color:#fbbf24;margin-top:4px"></div>
+              <div class="photo-grid" id="photoGallery"></div>
+            </div>
+
+            <div class="group-box">
+              <div class="group-title">6. Calcul de l'expertise (Modèle Expert)</div>
+              <div style="margin-bottom:8px"><label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" id="f_applyTva" style="width:auto"> Appliquer la TVA (19 %) sur les réparations</label></div>
+              <div class="summary-box">
+                <div class="sum-row"><span>Total Pièces HT :</span><strong id="s_parts">0 DA</strong></div>
+                <div class="sum-row"><span>Total Main-d'œuvre HT :</span><strong id="s_labor">0 DA</strong></div>
+                <div class="sum-row"><span>Total Peinture / Forfaits HT :</span><strong id="s_paint">0 DA</strong></div>
+                <div class="sum-row"><span>Total HT Brut :</span><strong id="s_brut">0 DA</strong></div>
+                <div class="sum-row"><span>Vétusté déduite sur pièces :</span><strong id="s_vet" style="color:#fbbf24">- 0 DA</strong></div>
+                <div class="sum-row"><span>TVA (19 %) :</span><strong id="s_tva">0 DA</strong></div>
+                <div class="sum-row big"><span>NET À INDEMNISER :</span><span id="s_net">0 DA</span></div>
+              </div>
+            </div>
+
+            <div class="group-box">
+              <div class="group-title">7. Honoraires de l'expert (Barème officiel DZ)</div>
+              <div class="g2" style="margin-bottom:8px">
+                <div><label>Distance déplacement (km A/R)</label><input id="f_kmDep" type="number" min="0" value="15"></div>
+                <div><label>Tranche barème dommages</label><input id="f_tranche" readonly></div>
+              </div>
+              <div class="summary-box">
+                <div class="sum-row"><span>Honoraires de base (barème dommages) :</span><strong id="h_base">1 000 DA</strong></div>
+                <div class="sum-row"><span>Frais de déplacement (200 DA ≤ 40 km, +10 DA/km) :</span><strong id="h_dep">200 DA</strong></div>
+                <div class="sum-row"><span>Photos (<span id="h_nbPh">0</span> × 40 DA) + Frais dossier (150 DA) :</span><strong id="h_ph">150 DA</strong></div>
+                <div class="sum-row"><span>Total Honoraires HT :</span><strong id="h_ht">1 350 DA</strong></div>
+                <div class="sum-row big" style="color:#fbbf24"><span>Total Honoraires TTC (TVA 19 %) :</span><span id="h_ttc">1 607 DA</span></div>
+              </div>
+            </div>
+
+            <div class="group-box">
+              <div class="group-title">Observations & Conclusions de l'expert</div>
+              <textarea id="f_obs" placeholder="Observations techniques, réserves, conclusion..."></textarea>
+            </div>
+          </div>
+
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+            <button type="button" class="btn green" id="saveBtn">💾 Enregistrer dans le cloud</button>
+            <button type="button" class="btn gold" id="wordBtn">📄 Télécharger Word (.doc)</button>
+            <button type="button" class="btn" onclick="window.print()">🖨️ Imprimer / PDF</button>
+            <button type="button" class="btn danger" id="delBtn" hidden>🗑️ Supprimer</button>
+          </div>
+          <div id="saveStatus" style="color:#6ee7b7;font-size:13px;margin-top:8px"></div>
+        </div>
+
+        <div class="panel">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px" class="no-print">
+            <h3 style="margin:0">Aperçu du Rapport Officiel</h3>
+            <button type="button" class="btn" onclick="window.print()">🖨️ Imprimer / PDF</button>
+          </div>
+          <div class="report" id="reportPreview"></div>
+        </div>
       </div>
-      <div class="report" id="reportPreview"></div>
     </section>
   </main>
 
   <script>
-    let dossiers = [], currentId = "", items = [], cabinetName = "";
-    const fmt = n => Math.round(n).toLocaleString("fr-DZ") + " DA";
+    const IS_DEMO = location.pathname === "/demo-expert-auto";
+    let dossiers = [], currentId = "", cabinetName = IS_DEMO ? "Cabinet d'Expertise Automobile (Démo)" : "";
+    let parts = [], labors = [], paints = [], photos = [];
+    const fmt = n => Math.round(n || 0).toLocaleString("fr-DZ") + " DA";
+
+    function nombreEnLettresFR(n) {
+      n = Math.round(n || 0);
+      if (n === 0) return "zéro dinar algérien";
+      const u = ["","un","deux","trois","quatre","cinq","six","sept","huit","neuf","dix","onze","douze","treize","quatorze","quinze","seize","dix-sept","dix-huit","dix-neuf"];
+      const d = ["","","vingt","trente","quarante","cinquante","soixante","soixante","quatre-vingt","quatre-vingt"];
+      function sub100(x) {
+        if (x < 20) return u[x];
+        const ten = Math.floor(x / 10), rem = x % 10;
+        if (ten === 7 || ten === 9) return d[ten] + (rem === 1 && ten === 7 ? "-et-" : "-") + u[10 + rem];
+        if (rem === 0) return d[ten] + (ten === 8 ? "s" : "");
+        if (rem === 1 && ten < 8) return d[ten] + "-et-un";
+        return d[ten] + "-" + u[rem];
+      }
+      function sub1000(x) {
+        const c = Math.floor(x / 100), rem = x % 100;
+        let s = c === 0 ? "" : (c === 1 ? "cent" : u[c] + " cent" + (rem === 0 ? "s" : ""));
+        if (rem > 0) s += (s ? " " : "") + sub100(rem);
+        return s;
+      }
+      const partsW = [];
+      const mil = Math.floor(n / 1000000); n %= 1000000;
+      const tho = Math.floor(n / 1000); n %= 1000;
+      if (mil > 0) partsW.push((mil === 1 ? "un million" : sub1000(mil) + " millions"));
+      if (tho > 0) partsW.push((tho === 1 ? "mille" : sub1000(tho) + " mille"));
+      if (n > 0) partsW.push(sub1000(n));
+      return partsW.join(" ") + " dinars algériens";
+    }
+
+    function honorairesBaseDZ(montant) {
+      const bareme = [
+        [10000, 1000, "0 à 10 000 DZD"],
+        [50000, 1550, "10 001 à 50 000 DZD"],
+        [100000, 1830, "50 001 à 100 000 DZD"],
+        [250000, 2700, "100 001 à 250 000 DZD"],
+        [500000, 4000, "250 001 à 500 000 DZD"],
+        [750000, 5250, "500 001 à 750 000 DZD"],
+        [1000000, 6560, "750 001 à 1 000 000 DZD"],
+        [Infinity, 7450, "1 000 001 DZD et plus"]
+      ];
+      for (const [plaf, hon, tr] of bareme) { if (montant <= plaf) return { tranche: tr, base: hon }; }
+      return { tranche: "1 000 001 DZD et plus", base: 7450 };
+    }
+
+    function computeAll() {
+      const vetRate = Math.max(0, Math.min(80, Number(document.getElementById("f_vetuste").value) || 0)) / 100;
+      const partsHT = parts.reduce((s, p) => s + (Number(p.qty)||1) * (Number(p.pu)||0), 0);
+      const laborHT = labors.reduce((s, m) => s + (Number(m.hrs)||0) * (Number(m.rate)||0), 0);
+      const paintHT = paints.reduce((s, c) => s + (Number(c.price)||0), 0);
+      const brut = partsHT + laborHT + paintHT;
+      const vet = partsHT * vetRate;
+      const afterVet = brut - vet;
+      const applyTva = document.getElementById("f_applyTva").checked;
+      const tva = applyTva ? afterVet * 0.19 : 0;
+      const net = Math.round(afterVet + tva);
+
+      const { tranche, base } = honorairesBaseDZ(net);
+      const km = Math.max(0, Number(document.getElementById("f_kmDep").value) || 0);
+      const dep = km <= 40 ? 200 : 200 + (km - 40) * 10;
+      const phFee = photos.length * 40 + 150;
+      const honHT = base + dep + phFee;
+      const honTTC = Math.round(honHT * 1.19);
+      return { partsHT, laborHT, paintHT, brut, vet, tva, net, vetRate, tranche, base, dep, phFee, honHT, honTTC };
+    }
+
+    function renderTablesAndReport() {
+      const c = computeAll();
+      document.getElementById("partsBody").innerHTML = parts.map((p, i) => `<tr><td>${p.des}</td><td>${p.ref||"—"}</td><td>${p.qty}</td><td>${fmt(p.pu)}</td><td>${fmt(p.qty*p.pu)}</td><td><button type="button" class="btn" style="padding:2px 6px" onclick="parts.splice(${i},1);renderTablesAndReport()">✕</button></td></tr>`).join("");
+      document.getElementById("laborBody").innerHTML = labors.map((m, i) => `<tr><td>${m.des}</td><td>${m.hrs} h</td><td>${fmt(m.rate)}</td><td>${fmt(m.hrs*m.rate)}</td><td><button type="button" class="btn" style="padding:2px 6px" onclick="labors.splice(${i},1);renderTablesAndReport()">✕</button></td></tr>`).join("");
+      document.getElementById("paintBody").innerHTML = paints.map((x, i) => `<tr><td>${x.des}</td><td>${fmt(x.price)}</td><td><button type="button" class="btn" style="padding:2px 6px" onclick="paints.splice(${i},1);renderTablesAndReport()">✕</button></td></tr>`).join("");
+
+      document.getElementById("photoCountTag").textContent = photos.length + " photo(s)";
+      document.getElementById("photoGallery").innerHTML = photos.map((ph, i) => `<div class="photo-card"><img src="${ph.data}"><button type="button" onclick="photos.splice(${i},1);renderTablesAndReport()">✕</button></div>`).join("");
+
+      document.getElementById("s_parts").textContent = fmt(c.partsHT);
+      document.getElementById("s_labor").textContent = fmt(c.laborHT);
+      document.getElementById("s_paint").textContent = fmt(c.paintHT);
+      document.getElementById("s_brut").textContent = fmt(c.brut);
+      document.getElementById("s_vet").textContent = "- " + fmt(c.vet);
+      document.getElementById("s_tva").textContent = fmt(c.tva);
+      document.getElementById("s_net").textContent = fmt(c.net);
+
+      document.getElementById("f_tranche").value = c.tranche;
+      document.getElementById("h_base").textContent = fmt(c.base);
+      document.getElementById("h_dep").textContent = fmt(c.dep);
+      document.getElementById("h_nbPh").textContent = photos.length;
+      document.getElementById("h_ph").textContent = fmt(c.phFee);
+      document.getElementById("h_ht").textContent = fmt(c.honHT);
+      document.getElementById("h_ttc").textContent = fmt(c.honTTC);
+
+      const g = id => document.getElementById(id).value || "";
+      const veh = (g("f_brand") + " " + g("f_model")).trim() || "—";
+      const inWords = nombreEnLettresFR(c.net);
+      document.getElementById("reportPreview").innerHTML = `
+        <div class="report-head">
+          <div>
+            <h3>RAPPORT D'EXPERTISE AUTOMOBILE</h3>
+            <div style="font-size:12px;color:#475569"><strong>${cabinetName}</strong> · Dossier N° ${g("f_caseNo")||"—"}</div>
+          </div>
+          <img src="/logo_expauto.png" alt="Logo" style="height:44px">
+        </div>
+        <p><strong>Compagnie :</strong> ${g("f_insurer")} (${g("f_agency")||"Agence"}) &nbsp;|&nbsp; <strong>N° Sinistre :</strong> ${g("f_claimNo")||"—"}<br>
+        <strong>N° Police :</strong> ${g("f_policy")||"—"} &nbsp;|&nbsp; <strong>Date sinistre :</strong> ${g("f_accDate")||"—"} &nbsp;|&nbsp; <strong>Date expertise :</strong> ${g("f_expDate")||"—"}<br>
+        <strong>Assuré :</strong> ${g("f_insured")||"—"} &nbsp;|&nbsp; <strong>Tiers :</strong> ${g("f_third")||"—"} &nbsp;|&nbsp; <strong>Tél :</strong> ${g("f_phone")||"—"}</p>
+        <h4>Identification du Véhicule</h4>
+        <p><strong>Marque / Modèle :</strong> ${veh} &nbsp;|&nbsp; <strong>Immatriculation :</strong> ${g("f_plate")||"—"} &nbsp;|&nbsp; <strong>Châssis (VIN) :</strong> ${g("f_vin")||"—"}<br>
+        <strong>Genre :</strong> ${g("f_genre")} &nbsp;|&nbsp; <strong>Énergie :</strong> ${g("f_energy")} &nbsp;|&nbsp; <strong>Puissance :</strong> ${g("f_cv")} CV &nbsp;|&nbsp; <strong>Kilométrage :</strong> ${g("f_km")||"—"} km</p>
+        <h4>1. Dommages constatés (${g("f_shock")})</h4>
+        <p>${g("f_damages") || "Voir détail des réparations ci-dessous."}</p>
+        ${parts.length ? `<h4>2. Pièces & Fournitures (Vétusté ${Math.round(c.vetRate*100)}%)</h4><table><thead><tr><th>Désignation</th><th>Réf.</th><th>Qté</th><th>P.U.</th><th>Total</th></tr></thead><tbody>${parts.map(p=>`<tr><td>${p.des}</td><td>${p.ref||"—"}</td><td>${p.qty}</td><td>${fmt(p.pu)}</td><td>${fmt(p.qty*p.pu)}</td></tr>`).join("")}</tbody></table>` : ""}
+        ${labors.length ? `<h4>3. Main-d'œuvre</h4><table><thead><tr><th>Opération</th><th>Heures</th><th>Taux/h</th><th>Total</th></tr></thead><tbody>${labors.map(m=>`<tr><td>${m.des}</td><td>${m.hrs} h</td><td>${fmt(m.rate)}</td><td>${fmt(m.hrs*m.rate)}</td></tr>`).join("")}</tbody></table>` : ""}
+        ${paints.length ? `<h4>4. Peinture & Forfaits</h4><table><thead><tr><th>Désignation</th><th>Montant</th></tr></thead><tbody>${paints.map(x=>`<tr><td>${x.des}</td><td>${fmt(x.price)}</td></tr>`).join("")}</tbody></table>` : ""}
+        <h4>Récapitulatif Financier des Dommages</h4>
+        <p>Total Brut HT : <strong>${fmt(c.brut)}</strong> &nbsp;|&nbsp; Vétusté déduite : <strong>- ${fmt(c.vet)}</strong> &nbsp;|&nbsp; TVA : <strong>${fmt(c.tva)}</strong><br>
+        <span style="font-size:14.5px;color:#065f46;font-weight:800">NET À INDEMNISER : ${fmt(c.net)}</span><br>
+        <em>Arrêté le présent rapport à la somme de : <strong>${inWords}</strong>.</em></p>
+        <h4>Note d'Honoraires de l'Expert (Calcul séparé)</h4>
+        <p>Base barème (${c.tranche}) : <strong>${fmt(c.base)}</strong> · Déplacement : <strong>${fmt(c.dep)}</strong> · Photos & Dossier : <strong>${fmt(c.phFee)}</strong><br>
+        Total Honoraires HT : <strong>${fmt(c.honHT)}</strong> · <strong>Total Honoraires TTC (19 %) : ${fmt(c.honTTC)}</strong></p>
+        ${g("f_obs") ? `<h4>Observations de l'expert</h4><p>${g("f_obs")}</p>` : ""}
+        ${photos.length ? `<h4>Planche Photographique (${photos.length} photo(s))</h4><div class="report-photos">${photos.map(ph=>`<img src="${ph.data}">`).join("")}</div>` : ""}
+      `;
+    }
+
+    function switchMainTab(name) {
+      document.querySelectorAll("[data-main-tab]").forEach(b => b.classList.toggle("active", b.dataset.mainTab === name));
+      document.getElementById("viewDash").hidden = name !== "dash";
+      document.getElementById("viewList").hidden = name !== "list";
+      document.getElementById("viewDetail").hidden = name !== "detail";
+    }
+    function switchSubTab(name) {
+      document.querySelectorAll("[data-sub-tab]").forEach(b => b.classList.toggle("active", b.dataset.subTab === name));
+      document.getElementById("subInfo").hidden = name !== "info";
+      document.getElementById("subExp").hidden = name !== "exp";
+    }
+
+    function collectPayload() {
+      const fields = {};
+      ["f_insurer","f_agency","f_caseNo","f_claimNo","f_policy","f_accDate","f_expDate","f_place","f_insured","f_third","f_phone","f_address","f_brand","f_model","f_plate","f_vin","f_genre","f_energy","f_cv","f_km","f_venale","f_shock","f_vetuste","f_damages","f_kmDep","f_obs"].forEach(id => fields[id] = document.getElementById(id).value);
+      fields.f_applyTva = document.getElementById("f_applyTva").checked;
+      return { fields, parts, labors, paints, photos };
+    }
+
+    function applyPayload(d) {
+      currentId = d ? d.id : "";
+      let p = {};
+      try { p = d && d.payload_json ? JSON.parse(d.payload_json) : {}; } catch {}
+      const f = p.fields || {};
+      const set = (id, def) => { const el = document.getElementById(id); if (el) el.value = f[id] !== undefined ? f[id] : def; };
+      set("f_insurer", d?.insurer || "SAA");
+      set("f_agency", "");
+      set("f_caseNo", "EXP-" + new Date().getFullYear() + "-" + String(dossiers.length + 1).padStart(3, "0"));
+      set("f_claimNo", d?.claim_no || "");
+      set("f_policy", "");
+      set("f_accDate", "");
+      set("f_expDate", new Date().toISOString().slice(0, 10));
+      set("f_place", "");
+      set("f_insured", "");
+      set("f_third", "");
+      set("f_phone", "");
+      set("f_address", "");
+      set("f_brand", d?.vehicle || "");
+      set("f_model", "");
+      set("f_plate", d?.plate || "");
+      set("f_vin", d?.vin || "");
+      set("f_genre", "VP (Voiture Particulière)");
+      set("f_energy", "Essence");
+      set("f_cv", "6");
+      set("f_km", "");
+      set("f_venale", "");
+      set("f_shock", "Choc Avant");
+      set("f_vetuste", d?.vetuste_pct ?? 20);
+      set("f_damages", "");
+      set("f_kmDep", "15");
+      set("f_obs", "");
+      document.getElementById("f_applyTva").checked = !!f.f_applyTva;
+      parts = Array.isArray(p.parts) ? p.parts : [];
+      labors = Array.isArray(p.labors) ? p.labors : [];
+      paints = Array.isArray(p.paints) ? p.paints : [];
+      photos = Array.isArray(p.photos) ? p.photos : [];
+      document.getElementById("delBtn").hidden = !currentId || IS_DEMO;
+      document.getElementById("saveStatus").textContent = "";
+      renderTablesAndReport();
+    }
+
+    function openNewDossier() {
+      applyPayload(null);
+      switchMainTab("detail");
+      switchSubTab("info");
+    }
+
+    function renderDossierLists() {
+      document.getElementById("countCases").textContent = dossiers.length;
+      document.getElementById("kpiCount").textContent = dossiers.length;
+      const totNet = dossiers.reduce((s, d) => s + (Number(d.total_net)||0), 0);
+      let totHon = 0;
+      dossiers.forEach(d => { try { const p = JSON.parse(d.payload_json||"{}"); if (p.honTTC) totHon += Number(p.honTTC); } catch {} });
+      document.getElementById("kpiNet").textContent = fmt(totNet);
+      document.getElementById("kpiHon").textContent = fmt(totHon);
+
+      const q = (document.getElementById("searchCases")?.value || "").trim().toLowerCase();
+      const filtered = dossiers.filter(d => !q || JSON.stringify(d).toLowerCase().includes(q));
+      const rowHTML = list => list.length ? list.map(d => {
+        let insured = "";
+        try { insured = JSON.parse(d.payload_json||"{}").fields?.f_insured || ""; } catch {}
+        return `<div class="dossier-row" onclick='openExisting(${JSON.stringify(d.id)})'><div><strong>${d.claim_no || "Sans N°"}</strong> · ${d.plate || "Sans immat."}<div style="font-size:12px;color:var(--muted)">${d.insurer} · ${d.vehicle} ${insured ? "· Assuré : " + insured : ""}</div></div><strong style="color:#6ee7b7">${fmt(d.total_net)}</strong></div>`;
+      }).join("") : '<p style="color:var(--muted);font-size:13px">Aucun dossier trouvé.</p>';
+      document.getElementById("dashRecentList").innerHTML = rowHTML(dossiers.slice(0, 6));
+      document.getElementById("allCasesList").innerHTML = rowHTML(filtered);
+    }
+
+    window.openExisting = id => {
+      const d = dossiers.find(x => x.id === id);
+      if (!d) return;
+      applyPayload(d);
+      switchMainTab("detail");
+    };
+
+    async function sha256Hex(buf) {
+      const h = await crypto.subtle.digest("SHA-256", buf);
+      return Array.from(new Uint8Array(h)).map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    document.getElementById("photoInput").onchange = async e => {
+      const files = Array.from(e.target.files || []);
+      let dupes = 0;
+      for (const file of files) {
+        const buf = await file.arrayBuffer();
+        const hash = await sha256Hex(buf);
+        if (photos.some(p => p.hash === hash)) { dupes++; continue; }
+        const dataUrl = await new Promise(res => {
+          const img = new Image();
+          img.onload = () => {
+            const c = document.createElement("canvas");
+            const scale = Math.min(1, 900 / Math.max(img.width, img.height));
+            c.width = img.width * scale; c.height = img.height * scale;
+            c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+            res(c.toDataURL("image/jpeg", 0.78));
+          };
+          img.src = URL.createObjectURL(file);
+        });
+        photos.push({ hash, data: dataUrl });
+      }
+      document.getElementById("photoNotice").textContent = dupes > 0 ? `⚠️ ${dupes} photo(s) en doublon ignorée(s) automatiquement.` : "";
+      e.target.value = "";
+      renderTablesAndReport();
+    };
+
+    document.getElementById("addPartBtn").onclick = () => {
+      const des = document.getElementById("p_des").value.trim(), pu = Number(document.getElementById("p_pu").value);
+      if (!des || pu <= 0) return;
+      parts.push({ des, ref: document.getElementById("p_ref").value.trim(), qty: Number(document.getElementById("p_qty").value)||1, pu });
+      document.getElementById("p_des").value = ""; document.getElementById("p_ref").value = ""; document.getElementById("p_pu").value = "";
+      renderTablesAndReport();
+    };
+    document.getElementById("addLaborBtn").onclick = () => {
+      const des = document.getElementById("m_des").value.trim(), hrs = Number(document.getElementById("m_hrs").value), rate = Number(document.getElementById("m_rate").value);
+      if (!des || hrs <= 0) return;
+      labors.push({ des, hrs, rate });
+      document.getElementById("m_des").value = "";
+      renderTablesAndReport();
+    };
+    document.getElementById("addPaintBtn").onclick = () => {
+      const des = document.getElementById("c_des").value.trim(), price = Number(document.getElementById("c_price").value);
+      if (!des || price <= 0) return;
+      paints.push({ des, price });
+      document.getElementById("c_des").value = ""; document.getElementById("c_price").value = "";
+      renderTablesAndReport();
+    };
+
+    document.getElementById("wordBtn").onclick = () => {
+      const html = "<html><head><meta charset='utf-8'></head><body>" + document.getElementById("reportPreview").innerHTML + "</body></html>";
+      const blob = new Blob([html], { type: "application/msword" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "Rapport_Expertise_" + (document.getElementById("f_claimNo").value || "DZ") + ".doc";
+      a.click();
+    };
+
     async function api(url, opts = {}) {
       const r = await fetch(url, { credentials: "same-origin", headers: { "Content-Type": "application/json" }, ...opts });
       const d = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(d.error || "Erreur serveur");
       return d;
     }
-    function calcTotals() {
-      const v = Math.max(0, Math.min(80, Number(document.getElementById("vetuste").value) || 0)) / 100;
-      let brut = 0, vet = 0;
-      items.forEach(it => { brut += Number(it.price)||0; if (it.type === "piece") vet += (Number(it.price)||0) * v; });
-      return { brut: Math.round(brut), vet: Math.round(vet), net: Math.round(brut - vet), v };
-    }
-    function renderEditor() {
-      const { brut, vet, net, v } = calcTotals();
-      document.getElementById("itemsBody").innerHTML = items.map((it, i) => `<tr><td>${it.label}</td><td>${it.type==="piece"?"Pièce":"M.O."}</td><td>${fmt(it.price)}</td><td><button type="button" class="btn" style="padding:2px 7px" onclick="items.splice(${i},1);renderEditor()">✕</button></td></tr>`).join("");
-      document.getElementById("totBrut").textContent = fmt(brut);
-      document.getElementById("totVet").textContent = "- " + fmt(vet);
-      document.getElementById("totNet").textContent = fmt(net);
-      document.getElementById("reportPreview").innerHTML = `
-        <h3>RAPPORT D'EXPERTISE — ${document.getElementById("claimNo").value || "Nouveau dossier"}</h3>
-        <p><strong>Cabinet :</strong> ${cabinetName}<br><strong>Compagnie :</strong> ${document.getElementById("insurer").value}<br>
-        <strong>Véhicule :</strong> ${document.getElementById("vehicle").value} | <strong>Immat. :</strong> ${document.getElementById("plate").value}<br>
-        <strong>Châssis (VIN) :</strong> ${document.getElementById("vin").value} | <strong>Vétusté :</strong> ${Math.round(v*100)}%</p>
-        <table><thead><tr><th>Désignation</th><th>Nature</th><th>Montant</th></tr></thead>
-        <tbody>${items.map(it => `<tr><td>${it.label}</td><td>${it.type==="piece"?"Pièce":"Main-d'œuvre"}</td><td>${fmt(it.price)}</td></tr>`).join("")}</tbody></table>
-        <p style="margin-top:10px"><strong>Total Brut :</strong> ${fmt(brut)}<br><strong>Vétusté :</strong> - ${fmt(vet)}<br><strong style="font-size:15px;color:#065f46">NET À INDEMNISER : ${fmt(net)}</strong></p>
-      `;
-    }
-    function loadDossier(d) {
-      currentId = d ? d.id : "";
-      document.getElementById("claimNo").value = d ? d.claim_no : "SIN-" + new Date().getFullYear() + "-" + String(dossiers.length + 1).padStart(3, "0");
-      document.getElementById("insurer").value = d ? d.insurer : "SAA";
-      document.getElementById("plate").value = d ? d.plate : "";
-      document.getElementById("vehicle").value = d ? d.vehicle : "";
-      document.getElementById("vin").value = d ? d.vin : "";
-      document.getElementById("vetuste").value = d ? d.vetuste_pct : 20;
-      try { items = d ? JSON.parse(d.items_json || "[]") : []; } catch { items = []; }
-      document.getElementById("delDossierBtn").hidden = !currentId;
-      document.getElementById("saveMsg").textContent = "";
-      renderList();
-      renderEditor();
-    }
-    function renderList() {
-      const box = document.getElementById("dossierList");
-      if (!dossiers.length) { box.innerHTML = '<p style="color:var(--muted);font-size:13px">Aucun dossier enregistré. Cliquez sur + Nouveau.</p>'; return; }
-      box.innerHTML = dossiers.map(d => `<div class="dossier-item ${d.id===currentId?"active":""}" onclick='loadDossier(${JSON.stringify(d).replace(/'/g,"&#39;")})'><strong>${d.claim_no}</strong> — ${d.plate || "Sans immat."}<div style="font-size:12px;color:var(--muted)">${d.insurer} · ${d.vehicle} · <strong>${fmt(d.total_net)}</strong></div></div>`).join("");
-    }
-    async function initSession() {
+
+    document.getElementById("saveBtn").onclick = async () => {
+      const c = computeAll();
+      const pay = collectPayload();
+      pay.honTTC = c.honTTC;
+      const body = {
+        id: currentId,
+        claim_no: document.getElementById("f_claimNo").value.trim() || document.getElementById("f_caseNo").value.trim(),
+        insurer: document.getElementById("f_insurer").value,
+        plate: document.getElementById("f_plate").value.trim(),
+        vehicle: (document.getElementById("f_brand").value + " " + document.getElementById("f_model").value).trim(),
+        vin: document.getElementById("f_vin").value.trim(),
+        vetuste_pct: Number(document.getElementById("f_vetuste").value) || 0,
+        items_json: "[]",
+        total_brut: Math.round(c.brut),
+        total_net: c.net,
+        payload_json: JSON.stringify(pay)
+      };
+      if (IS_DEMO) {
+        body.id = body.id || ("demo-" + Date.now());
+        const idx = dossiers.findIndex(x => x.id === body.id);
+        if (idx >= 0) dossiers[idx] = body; else dossiers.unshift(body);
+        currentId = body.id;
+        renderDossierLists();
+        document.getElementById("saveStatus").textContent = "✅ Enregistré dans cette session de démonstration !";
+        return;
+      }
+      const saved = await api("/api/expert-auto/dossiers", { method: "POST", body: JSON.stringify(body) });
+      const res = await api("/api/expert-auto/dossiers");
+      dossiers = res.dossiers || [];
+      currentId = saved.id;
+      document.getElementById("delBtn").hidden = false;
+      renderDossierLists();
+      document.getElementById("saveStatus").textContent = "✅ Dossier complet sauvegardé dans le cloud Neon !";
+    };
+
+    document.getElementById("delBtn").onclick = async () => {
+      if (!currentId || !confirm("Supprimer définitivement ce dossier ?")) return;
+      await api("/api/expert-auto/dossiers?id=" + encodeURIComponent(currentId), { method: "DELETE" });
+      const res = await api("/api/expert-auto/dossiers");
+      dossiers = res.dossiers || [];
+      renderDossierLists();
+      switchMainTab("list");
+    };
+
+    document.querySelectorAll("[data-main-tab]").forEach(b => b.onclick = () => switchMainTab(b.dataset.mainTab));
+    document.querySelectorAll("[data-sub-tab]").forEach(b => b.onclick = () => switchSubTab(b.dataset.subTab));
+    document.getElementById("btnNewMain").onclick = openNewDossier;
+    document.getElementById("searchCases").oninput = renderDossierLists;
+    document.querySelectorAll("#subInfo input,#subInfo select,#subExp input,#subExp select,#subExp textarea").forEach(el => {
+      if (!el.id.startsWith("p_") && !el.id.startsWith("m_") && !el.id.startsWith("c_") && el.id !== "photoInput") {
+        el.addEventListener("input", renderTablesAndReport);
+      }
+    });
+
+    async function boot() {
+      if (IS_DEMO) {
+        document.getElementById("loginView").hidden = true;
+        document.getElementById("appView").hidden = false;
+        const sb = document.getElementById("subBadge"); sb.hidden = false; sb.textContent = "DÉMO INTERACTIVE COMPLÈTE";
+        dossiers = [{
+          id: "demo-1", claim_no: "SIN-2026-16-0842", insurer: "SAA", plate: "14829 118 16", vehicle: "Renault Symbol 1.6", vin: "VF1LSRB0H54982130", vetuste_pct: 20, total_brut: 94500, total_net: 79300,
+          payload_json: JSON.stringify({
+            fields: { f_insurer:"SAA", f_agency:"Alger Centre", f_caseNo:"EXP-2026-001", f_claimNo:"SIN-2026-16-0842", f_insured:"Benali Mohamed", f_phone:"0550 12 34 56", f_brand:"Renault", f_model:"Symbol 1.6 MPI", f_plate:"14829 118 16", f_vin:"VF1LSRB0H54982130", f_vetuste:20, f_damages:"Choc avant gauche avec déformation pare-chocs, optique et traverse.", f_kmDep:25 },
+            parts: [{ des:"Pare-chocs avant complet", ref:"620229431R", qty:1, pu:38000 }, { des:"Optique phare avant gauche", ref:"260604512R", qty:1, pu:24000 }, { des:"Traverse avant", ref:"752103981R", qty:1, pu:14000 }],
+            labors: [{ des:"Tôlerie redressage avant", hrs:4, rate:1500 }],
+            paints: [{ des:"Peinture métallisée pare-chocs + aile", price:12500 }],
+            photos: []
+          })
+        }];
+        renderDossierLists();
+        applyPayload(dossiers[0]);
+        switchMainTab("detail");
+        return;
+      }
       try {
         const me = await api("/api/expert-auto/me");
         cabinetName = me.cabinet_name;
@@ -172,47 +654,24 @@
         document.getElementById("appView").hidden = false;
         const res = await api("/api/expert-auto/dossiers");
         dossiers = res.dossiers || [];
-        loadDossier(dossiers[0] || null);
+        renderDossierLists();
+        if (dossiers.length) applyPayload(dossiers[0]); else openNewDossier();
       } catch {
         document.getElementById("loginView").hidden = false;
         document.getElementById("appView").hidden = true;
       }
     }
+
     document.getElementById("loginForm").onsubmit = async e => {
       e.preventDefault();
       document.getElementById("loginErr").textContent = "";
       try {
         await api("/api/expert-auto/login", { method: "POST", body: JSON.stringify({ email: document.getElementById("loginEmail").value, password: document.getElementById("loginPass").value }) });
-        await initSession();
+        await boot();
       } catch (err) { document.getElementById("loginErr").textContent = err.message; }
     };
     document.getElementById("logoutBtn").onclick = async () => { await api("/api/expert-auto/logout", { method: "POST" }); location.reload(); };
-    document.getElementById("newDossierBtn").onclick = () => loadDossier(null);
-    document.getElementById("addItemBtn").onclick = () => {
-      const l = document.getElementById("newLabel").value.trim(), p = Number(document.getElementById("newPrice").value);
-      if (!l || p <= 0) return;
-      items.push({ label: l, type: document.getElementById("newType").value, price: p });
-      document.getElementById("newLabel").value = ""; document.getElementById("newPrice").value = "";
-      renderEditor();
-    };
-    document.getElementById("saveDossierBtn").onclick = async () => {
-      const { brut, net } = calcTotals();
-      const body = { id: currentId, claim_no: document.getElementById("claimNo").value.trim(), insurer: document.getElementById("insurer").value, plate: document.getElementById("plate").value.trim(), vehicle: document.getElementById("vehicle").value.trim(), vin: document.getElementById("vin").value.trim(), vetuste_pct: Number(document.getElementById("vetuste").value)||0, items_json: JSON.stringify(items), total_brut: brut, total_net: net };
-      const saved = await api("/api/expert-auto/dossiers", { method: "POST", body: JSON.stringify(body) });
-      const res = await api("/api/expert-auto/dossiers");
-      dossiers = res.dossiers || [];
-      loadDossier(dossiers.find(x => x.id === saved.id) || dossiers[0]);
-      document.getElementById("saveMsg").textContent = "✅ Dossier enregistré dans le cloud Neon !";
-    };
-    document.getElementById("delDossierBtn").onclick = async () => {
-      if (!currentId || !confirm("Supprimer ce dossier ?")) return;
-      await api("/api/expert-auto/dossiers?id=" + encodeURIComponent(currentId), { method: "DELETE" });
-      const res = await api("/api/expert-auto/dossiers");
-      dossiers = res.dossiers || [];
-      loadDossier(dossiers[0] || null);
-    };
-    ["insurer","claimNo","plate","vehicle","vin","vetuste"].forEach(id => document.getElementById(id).addEventListener("input", renderEditor));
-    initSession();
+    boot();
   </script>
 </body>
 </html>
