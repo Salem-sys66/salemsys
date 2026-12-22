@@ -840,7 +840,7 @@ func (a *application) handleAdminActivateSoftware(w http.ResponseWriter, r *http
 
 	fxURL := strings.TrimRight(strings.TrimSpace(os.Getenv("FLEXYCORE_API_URL")), "/")
 	if fxURL == "" {
-		fxURL = "https://onrender.com"
+		fxURL = "https://flexy-core.onrender.com"
 	}
 	secret := strings.TrimSpace(os.Getenv("FLEXYCORE_SYNC_SECRET"))
 	payload, _ := json.Marshal(map[string]string{
