@@ -684,7 +684,7 @@
         const res = await api("/api/expert-auto/dossiers");
         dossiers = res.dossiers || [];
         renderDossierLists();
-        if (dossiers.length) applyPayload(dossiers[0]); else openNewDossier();
+        try { if (dossiers.length) applyPayload(dossiers[0]); else openNewDossier(); } catch(e) { console.error(e); openNewDossier(); }
       } catch {
         document.getElementById("loginView").hidden = false;
         document.getElementById("appView").hidden = true;
