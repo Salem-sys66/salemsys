@@ -172,7 +172,7 @@
             <div class="group-box">
               <div class="group-title">Véhicule</div>
               <div class="g2">
-                <div><label>Immatriculation * (12345-126-16)</label><input id="f_plate" maxlength="12" placeholder="12345-126-16" oninput="let d=this.value.replace(/\D/g,'').slice(0,10);this.value=d.length autocomplete="off">8?d.slice(0,5)+'-'+d.slice(5,8)+'-'+d.slice(8):d.length>5?d.slice(0,5)+'-'+d.slice(5):d;"></div>
+                <div><label>Immatriculation * (12345-126-16)</label><input id="f_plate" maxlength="12" placeholder="12345-126-16" autocomplete="off"></div>
                 <div><label>N° de Série</label><input id="f_vin" placeholder="N° de Série (VIN)" autocomplete="off"></div>
                 <div><label>Genre</label><input id="f_genre" placeholder="Ex. VP / VU" autocomplete="off"></div>
                 <div><label>Marque</label><input id="f_brand" placeholder="Ex. Renault" autocomplete="off"></div>
@@ -189,7 +189,7 @@
               <div class="g2">
                 <div><label>Compagnie d'assurance</label><select id="f_insurer"><option value="">— Choisir une compagnie —</option><option>SAA (Société Algérienne des Assurances)</option><option>CAAR (Compagnie Algérienne d'Assurance et de Réassurance)</option><option>CAAT (Compagnie Algérienne des Assurances de Transport)</option><option>CASH Assurances</option><option>CIAR (Compagnie Internationale d'Assurance et de Réassurance)</option><option>Alliance Assurances</option><option>TRUST Algérie Assurances</option><option>GAM Assurances</option><option>AXA Assurances Algérie</option><option>Macir Vie</option><option>Cardif El Djazair</option><option>Salama Assurances Algérie</option><option>2A (Algérienne des Assurances)</option></select></div>
                 <div><label>Code Agence</label><input id="f_agency" placeholder="Code Agence" autocomplete="off"></div>
-                <div><label>Date Sinistre</label><input id="f_accDate" type="text" maxlength="10" placeholder="jj/mm/aaaa" oninput="let d=this.value.replace(/\D/g,'').slice(0,8);this.value=d.length autocomplete="off">4?d.slice(0,2)+'/'+d.slice(2,4)+'/'+d.slice(4):d.length>2?d.slice(0,2)+'/'+d.slice(2):d;"></div>
+                <div><label>Date Sinistre</label><input id="f_accDate" maxlength="10" placeholder="jj/mm/aaaa" autocomplete="off"></div>
                 <div><label>Lieu</label><input id="f_place" placeholder="Lieu du sinistre" autocomplete="off"></div>
                 <div><label>N° Police</label><input id="f_policy" placeholder="N° Police" autocomplete="off"></div>
                 <div><label>N° Dossier</label><input id="f_claimNo" placeholder="N° Dossier" autocomplete="off"></div>
@@ -681,11 +681,11 @@
       document.getElementById("loginErr").textContent = "";
       try {
         await api("/api/expert-auto/login", { method: "POST", body: JSON.stringify({ email: document.getElementById("loginEmail").value, password: document.getElementById("loginPass").value }) });
-        await boot();
+        await document.getElementById("f_plate").addEventListener("input",function(){const d=this.value.replace(/\D/g,"").slice(0,10);this.value=d.length>8?d.slice(0,5)+"-"+d.slice(5,8)+"-"+d.slice(8):d.length>5?d.slice(0,5)+"-"+d.slice(5):d;});document.getElementById("f_accDate").addEventListener("input",function(){const d=this.value.replace(/\D/g,"").slice(0,8);this.value=d.length>4?d.slice(0,2)+"/"+d.slice(2,4)+"/"+d.slice(4):d.length>2?d.slice(0,2)+"/"+d.slice(2):d;});boot();
       } catch (err) { document.getElementById("loginErr").textContent = err.message; }
     };
     document.getElementById("logoutBtn").onclick = async () => { await api("/api/expert-auto/logout", { method: "POST" }); location.reload(); };
-    boot();
+    document.getElementById("f_plate").addEventListener("input",function(){const d=this.value.replace(/\D/g,"").slice(0,10);this.value=d.length>8?d.slice(0,5)+"-"+d.slice(5,8)+"-"+d.slice(8):d.length>5?d.slice(0,5)+"-"+d.slice(5):d;});document.getElementById("f_accDate").addEventListener("input",function(){const d=this.value.replace(/\D/g,"").slice(0,8);this.value=d.length>4?d.slice(0,2)+"/"+d.slice(2,4)+"/"+d.slice(4):d.length>2?d.slice(0,2)+"/"+d.slice(2):d;});boot();
   </script>
 </body>
 </html>
