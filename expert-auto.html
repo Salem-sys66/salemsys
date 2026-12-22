@@ -696,7 +696,7 @@
       document.getElementById("loginErr").textContent = "";
       try {
         await api("/api/expert-auto/login", { method: "POST", body: JSON.stringify({ email: document.getElementById("loginEmail").value, password: document.getElementById("loginPass").value }) });
-        await document.getElementById("f_plate").addEventListener("input",function(){const d=this.value.replace(/\D/g,"").slice(0,10);this.value=d.length>8?d.slice(0,5)+"-"+d.slice(5,8)+"-"+d.slice(8):d.length>5?d.slice(0,5)+"-"+d.slice(5):d;});document.getElementById("f_accDate").addEventListener("input",function(){const d=this.value.replace(/\D/g,"").slice(0,8);this.value=d.length>4?d.slice(0,2)+"/"+d.slice(2,4)+"/"+d.slice(4):d.length>2?d.slice(0,2)+"/"+d.slice(2):d;});boot();
+        await boot();
       } catch (err) { document.getElementById("loginErr").textContent = err.message; }
     };
     document.getElementById("logoutBtn").onclick = async () => { await api("/api/expert-auto/logout", { method: "POST" }); location.reload(); };
