@@ -397,7 +397,7 @@
       document.getElementById("h_ht").textContent = fmt(c.honHT);
       document.getElementById("h_ttc").textContent = fmt(c.honTTC);
 
-      const g = id => document.getElementById(id).value || "";
+      const g = id => document.getElementById(id)?.value || "";
       const veh = (g("f_brand") + " " + g("f_model")).trim() || "—";
       const inWords = nombreEnLettresFR(c.net);
       document.getElementById("reportPreview").innerHTML = `
@@ -409,11 +409,11 @@
           <img src="/logo_expauto.png" alt="Logo" style="height:44px">
         </div>
         <p><strong>Compagnie :</strong> ${g("f_insurer")} (${g("f_agency")||"Agence"}) &nbsp;|&nbsp; <strong>N° Sinistre :</strong> ${g("f_claimNo")||"—"}<br>
-        <strong>N° Police :</strong> ${g("f_policy")||"—"} &nbsp;|&nbsp; <strong>Date sinistre :</strong> ${g("f_accDate")||"—"} &nbsp;|&nbsp; <strong>Date expertise :</strong> ${g("f_expDate")||"—"}<br>
-        <strong>Assuré :</strong> ${g("f_insured")||"—"} &nbsp;|&nbsp; <strong>Tiers :</strong> ${g("f_third")||"—"} &nbsp;|&nbsp; <strong>Tél :</strong> ${g("f_phone")||"—"}</p>
+        <strong>N° Police :</strong> ${g("f_policy")||"—"} &nbsp;|&nbsp; <strong>Date sinistre :</strong> ${g("f_accDate")||"—"} &nbsp;|&nbsp; <strong>Statut :</strong> ${g("f_status")||"Nouveau"}<br>
+        <strong>Assuré :</strong> ${g("f_insured")||"—"} &nbsp;|&nbsp; <strong>Tiers :</strong> ${g("f_third")||"—"} &nbsp;|&nbsp; <strong>Lieu :</strong> ${g("f_place")||"—"}</p>
         <h4>Identification du Véhicule</h4>
         <p><strong>Marque / Modèle :</strong> ${veh} &nbsp;|&nbsp; <strong>Immatriculation :</strong> ${g("f_plate")||"—"} &nbsp;|&nbsp; <strong>Châssis (VIN) :</strong> ${g("f_vin")||"—"}<br>
-        <strong>Genre :</strong> ${g("f_genre")} &nbsp;|&nbsp; <strong>Énergie :</strong> ${g("f_energy")} &nbsp;|&nbsp; <strong>Puissance :</strong> ${g("f_cv")} CV &nbsp;|&nbsp; <strong>Kilométrage :</strong> ${g("f_km")||"—"} km</p>
+        <strong>Genre :</strong> ${g("f_genre")} &nbsp;|&nbsp; <strong>Énergie :</strong> ${g("f_energy")} &nbsp;|&nbsp; <strong>Année :</strong> ${g("f_year")||"—"} &nbsp;|&nbsp; <strong>Couleur :</strong> ${g("f_color")||"—"} &nbsp;|&nbsp; <strong>Carrosserie :</strong> ${g("f_body")||"—"} &nbsp;|&nbsp; <strong>État :</strong> ${g("f_state")||"—"}</p>
         <h4>1. Dommages constatés (${g("f_shock")})</h4>
         <p>${g("f_damages") || "Voir détail des réparations ci-dessous."}</p>
         ${parts.length ? `<h4>2. Pièces & Fournitures (Vétusté ${Math.round(c.vetRate*100)}%)</h4><table><thead><tr><th>Désignation</th><th>Réf.</th><th>Qté</th><th>P.U.</th><th>Total</th></tr></thead><tbody>${parts.map(p=>`<tr><td>${p.des}</td><td>${p.ref||"—"}</td><td>${p.qty}</td><td>${fmt(p.pu)}</td><td>${fmt(p.qty*p.pu)}</td></tr>`).join("")}</tbody></table>` : ""}
@@ -445,7 +445,7 @@
 
     function collectPayload() {
       const fields = {};
-      ["f_insurer","f_agency","f_caseNo","f_status","f_claimNo","f_policy","f_accDate","f_place","f_insured","f_third","f_brand","f_model","f_plate","f_vin","f_genre","f_year","f_color","f_energy","f_body","f_state","f_shock","f_vetuste","f_damages","f_kmDep","f_obs"].forEach(id => fields[id] = document.getElementById(id).value);
+      ["f_insurer","f_agency","f_caseNo","f_status","f_claimNo","f_policy","f_accDate","f_place","f_insured","f_third","f_brand","f_model","f_plate","f_vin","f_genre","f_year","f_color","f_energy","f_body","f_state","f_shock","f_vetuste","f_damages","f_kmDep","f_obs"].forEach(id => fields[id] = (document.getElementById(id)?.value || ""));
       fields.f_applyTva = document.getElementById("f_applyTva").checked;
       return { fields, parts, labors, paints, photos };
     }
@@ -462,21 +462,21 @@
       set("f_claimNo", d?.claim_no || "");
       set("f_policy", "");
       set("f_accDate", "");
-      set("f_expDate", new Date().toISOString().slice(0, 10));
+      
       set("f_place", "");
       set("f_insured", "");
       set("f_third", "");
-      set("f_phone", "");
-      set("f_address", "");
+      set("f_status", "Nouveau");
+      set("f_year", ""); set("f_color", ""); set("f_body", ""); set("f_state", "");
       set("f_brand", d?.vehicle || "");
       set("f_model", "");
       set("f_plate", d?.plate || "");
       set("f_vin", d?.vin || "");
       set("f_genre", "VP (Voiture Particulière)");
       set("f_energy", "Essence");
-      set("f_cv", "6");
-      set("f_km", "");
-      set("f_venale", "");
+      
+      
+      
       set("f_shock", "Choc Avant");
       set("f_vetuste", d?.vetuste_pct ?? 20);
       set("f_damages", "");
