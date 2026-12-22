@@ -616,7 +616,7 @@
         if (idx >= 0) dossiers[idx] = body; else dossiers.unshift(body);
         currentId = body.id;
         renderDossierLists();
-        document.getElementById("saveStatus").textContent = "✅ Enregistré dans cette session de démonstration !"; } finally { sb.disabled = false; }
+        document.getElementById("saveStatus").textContent = "✅ Enregistré dans cette session de démonstration !";
         return;
       }
       const saved = await api("/api/expert-auto/dossiers", { method: "POST", body: JSON.stringify(body) });
