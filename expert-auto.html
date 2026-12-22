@@ -389,7 +389,7 @@
       el("laborBody").innerHTML = labors.map((m,i)=>`<tr><td>${m.des}</td><td>${m.hrs} h</td><td>${fmt(m.rate)}</td><td>${fmt(m.hrs*m.rate)}</td><td><button type="button" class="btn" style="padding:2px 6px" onclick="labors.splice(${i},1);renderAll()">✕</button></td></tr>`).join("");
       el("paintBody").innerHTML = paints.map((x,i)=>`<tr><td>${x.des}</td><td>${fmt(x.price)}</td><td><button type="button" class="btn" style="padding:2px 6px" onclick="paints.splice(${i},1);renderAll()">✕</button></td></tr>`).join("");
       el("photoCountTag").textContent = photos.length + " photo(s)";
-      el("photoGallery").innerHTML = photos.map((ph,i)=>`<div class="photo-card"><img src="${ph.data}"><button type="button" onclick="photos.splice(${i},1);el("f_totalPhotos").value=photos.length;renderAll()">✕</button></div>`).join("");
+      el("photoGallery").innerHTML = photos.map((ph,i)=>`<div class="photo-card"><img src="${ph.data}"><button type="button" data-del-photo="${i}" style="z-index:5">✕</button></div>`).join("");
       el("s_parts").textContent = fmt(c.partsHT); el("s_labor").textContent = fmt(c.laborHT); el("s_paint").textContent = fmt(c.paintHT);
       el("s_brut").textContent = fmt(c.brut); el("s_vet").textContent = "- " + fmt(c.vet); el("s_netHT").textContent = fmt(c.netHT);
       el("s_tva").textContent = fmt(c.tva); el("s_net").textContent = fmt(c.net); el("s_words").textContent = enLettres(c.net);
@@ -595,7 +595,7 @@
       el("addPartBtn").onclick = () => { const des = val("p_des").trim(), pu = Number(val("p_pu")); if (!des || pu <= 0) return; parts.push({ des, ref: val("p_ref").trim(), qty: Math.max(0, Math.round(Number(val("p_qty"))||0)), pu }); el("p_des").value=""; el("p_ref").value=""; el("p_pu").value="0"; renderAll(); };
       el("addLaborBtn").onclick = () => { const des = val("m_des").trim(), hrs = Number(val("m_hrs")), rate = Number(val("m_rate")); if (!des || hrs <= 0) return; labors.push({ des, hrs, rate }); el("m_des").value=""; renderAll(); };
       el("addPaintBtn").onclick = () => { const des = val("c_des").trim(), price = Number(val("c_price")); if (!des || price <= 0) return; paints.push({ des, price }); el("c_des").value=""; el("c_price").value="0"; renderAll(); };
-      el("photoInput").onchange = async e => {
+      el("photoGallery").onclick = e => { const b = e.target.closest("[data-del-photo]"); if (!b) return; photos.splice(Number(b.dataset.delPhoto), 1); el("f_totalPhotos").value = photos.length; renderAll(); }; el("photoInput").onchange = async e => {
         let dupes = 0;
         for (const f of Array.from(e.target.files || [])) {
           const sig = f.name + "_" + f.size + "_" + f.lastModified;
