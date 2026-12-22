@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Expert Automobile Algérie — Espace Cabinet | SalemSys</title>
+  <link rel="icon" href="/salemsys-logo.svg" type="image/svg+xml">
+  <style>
+    :root { --bg:#070612; --card:#100e2a; --line:rgba(255,255,255,.14); --text:#f8fafc; --muted:#94a3b8; --accent:#2563eb; --green:#10b981; --red:#ef4444; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:radial-gradient(circle at top,#171342,#070612 65%); color:var(--text); min-height:100vh; }
+    .topbar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; padding:14px 24px; border-bottom:1px solid var(--line); background:rgba(7,6,18,.92); position:sticky; top:0; z-index:20; }
+    .brand { display:flex; align-items:center; gap:10px; font-weight:800; font-size:17px; }
+    .badge { background:rgba(16,185,129,.16); color:#6ee7b7; border:1px solid rgba(16,185,129,.4); padding:4px 10px; border-radius:999px; font-size:12px; font-weight:700; }
+    .btn { padding:9px 14px; border-radius:10px; border:1px solid var(--line); background:rgba(255,255,255,.07); color:#fff; font-weight:700; text-decoration:none; cursor:pointer; font-size:13.5px; }
+    .btn.primary { background:linear-gradient(135deg,#6848d6,#2563eb); border:none; }
+    .btn.green { background:linear-gradient(135deg,#059669,#10b981); border:none; }
+    .btn.danger { border-color:rgba(239,68,68,.5); color:#fca5a5; }
+    .login-box { max-width:420px; margin:70px auto; background:var(--card); border:1px solid var(--line); border-radius:18px; padding:28px; }
+    .field { margin-bottom:14px; }
+    label { display:block; font-size:12.5px; color:var(--muted); margin-bottom:5px; font-weight:600; }
+    input,select { width:100%; padding:10px 12px; border-radius:10px; border:1px solid var(--line); background:#09081c; color:#fff; font-size:14px; }
+    .app-grid { max-width:1260px; margin:20px auto; padding:0 18px 48px; display:grid; grid-template-columns:300px 1fr 1fr; gap:18px; }
+    @media(max-width:1080px){ .app-grid{ grid-template-columns:1fr; } }
+    .panel { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:18px; }
+    .dossier-item { padding:11px; border:1px solid var(--line); border-radius:11px; margin-bottom:8px; cursor:pointer; background:rgba(255,255,255,.03); }
+    .dossier-item.active { border-color:#60a5fa; background:rgba(37,99,235,.16); }
+    .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+    table { width:100%; border-collapse:collapse; margin-top:10px; font-size:13px; }
+    th,td { padding:8px 6px; border-bottom:1px solid var(--line); text-align:left; }
+    .totals { margin-top:12px; padding:12px; border-radius:12px; background:rgba(255,255,255,.04); display:grid; gap:6px; font-size:14px; }
+    .report { background:#ffffff; color:#0f172a; border-radius:12px; padding:18px; font-size:12.5px; line-height:1.5; }
+    .report h3 { color:#1e3a8a; border-bottom:2px solid #1e3a8a; padding-bottom:5px; margin-top:0; }
+    .report table th { color:#334155; border-bottom:1px solid #cbd5e1; }
+    .report table td { border-bottom:1px solid #e2e8f0; }
+    .err { color:#fca5a5; font-size:13px; margin-top:8px; }
+    .ok { color:#6ee7b7; font-size:13px; margin-top:8px; }
+    @media print { .topbar,.no-print{ display:none !important; } body{ background:#fff; } .app-grid{ display:block; margin:0; padding:0; } .panel{ border:none; padding:0; } }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <img src="/salemsys-logo.svg" alt="SalemSys" style="height:30px">
+      <span id="brandTitle">Expert Automobile Algérie</span>
+      <span class="badge" id="subBadge" hidden>Abonnement actif</span>
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <a href="/demo-expert-auto" class="btn">🚗 Démo publique</a>
+      <a href="/" class="btn">← Portail SalemSys</a>
+      <button type="button" class="btn danger" id="logoutBtn" hidden>Déconnexion</button>
+    </div>
+  </header>
+
+  <section class="login-box" id="loginView">
+    <h2 style="margin-top:0">Connexion Espace Cabinet</h2>
+    <p style="color:var(--muted);font-size:13.5px">Connectez-vous avec l'identifiant et le mot de passe choisis lors de votre inscription sur SalemSys.</p>
+    <form id="loginForm">
+      <div class="field"><label for="loginEmail">Identifiant ou adresse e-mail</label><input id="loginEmail" required autocomplete="username"></div>
+      <div class="field"><label for="loginPass">Mot de passe</label><input id="loginPass" type="password" required autocomplete="current-password"></div>
+      <button type="submit" class="btn primary" style="width:100%">Se connecter</button>
+      <div class="err" id="loginErr"></div>
+    </form>
+    <p style="margin-top:16px;font-size:13px;color:var(--muted);text-align:center">Pas encore abonné ? <a href="/#contact" style="color:#93c5fd">Activer un compte sur SalemSys</a></p>
+  </section>
+
+  <main class="app-grid" id="appView" hidden>
+    <section class="panel no-print">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <h3 style="margin:0">Mes Dossiers</h3>
+        <button type="button" class="btn primary" id="newDossierBtn">+ Nouveau</button>
+      </div>
+      <div id="dossierList"></div>
+    </section>
+
+    <section class="panel no-print">
+      <h3 style="margin-top:0">Édition du Dossier Sinistre</h3>
+      <div class="grid2">
+        <div><label>Compagnie d'assurance</label><select id="insurer"><option>SAA</option><option>CAAT</option><option>CAAR</option><option>Alliance Assurances</option><option>Trust Algeria</option><option>GAM Assurances</option><option>CIAR</option></select></div>
+        <div><label>N° Sinistre</label><input id="claimNo" placeholder="SIN-2026-001"></div>
+        <div><label>Immatriculation (DZ)</label><input id="plate" placeholder="14829 118 16"></div>
+        <div><label>Véhicule</label><input id="vehicle" placeholder="Renault Symbol 1.6"></div>
+        <div><label>N° Châssis (VIN)</label><input id="vin" placeholder="VF1..."></div>
+        <div><label>Vétusté (%)</label><input id="vetuste" type="number" min="0" max="80" value="20"></div>
+      </div>
+      <table><thead><tr><th>Désignation</th><th>Type</th><th>Montant (DA)</th><th></th></tr></thead><tbody id="itemsBody"></tbody></table>
+      <div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap">
+        <input id="newLabel" placeholder="Pièce ou main-d'œuvre" style="flex:2;min-width:130px">
+        <select id="newType" style="flex:1;min-width:105px"><option value="piece">Pièce</option><option value="mo">Main-d'œuvre</option></select>
+        <input id="newPrice" type="number" placeholder="DA" style="width:100px">
+        <button type="button" class="btn primary" id="addItemBtn">+</button>
+      </div>
+      <div class="totals">
+        <div style="display:flex;justify-content:space-between"><span>Total Brut :</span><strong id="totBrut">0 DA</strong></div>
+        <div style="display:flex;justify-content:space-between"><span>Vétusté déduite :</span><strong id="totVet" style="color:#fbbf24">- 0 DA</strong></div>
+        <div style="display:flex;justify-content:space-between;font-size:16px;color:#6ee7b7"><span>Net à indemniser :</span><strong id="totNet">0 DA</strong></div>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
+        <button type="button" class="btn green" id="saveDossierBtn">💾 Enregistrer dans le cloud</button>
+        <button type="button" class="btn danger" id="delDossierBtn" hidden>🗑️ Supprimer</button>
+      </div>
+      <div class="ok" id="saveMsg"></div>
+    </section>
+
+    <section class="panel">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px" class="no-print">
+        <h3 style="margin:0">Rapport Officiel</h3>
+        <button type="button" class="btn" onclick="window.print()">🖨️ Imprimer / PDF</button>
+      </div>
+      <div class="report" id="reportPreview"></div>
+    </section>
+  </main>
+
+  <script>
+    let dossiers = [], currentId = "", items = [], cabinetName = "";
+    const fmt = n => Math.round(n).toLocaleString("fr-DZ") + " DA";
+    async function api(url, opts = {}) {
+      const r = await fetch(url, { credentials: "same-origin", headers: { "Content-Type": "application/json" }, ...opts });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(d.error || "Erreur serveur");
+      return d;
+    }
+    function calcTotals() {
+      const v = Math.max(0, Math.min(80, Number(document.getElementById("vetuste").value) || 0)) / 100;
+      let brut = 0, vet = 0;
+      items.forEach(it => { brut += Number(it.price)||0; if (it.type === "piece") vet += (Number(it.price)||0) * v; });
+      return { brut: Math.round(brut), vet: Math.round(vet), net: Math.round(brut - vet), v };
+    }
+    function renderEditor() {
+      const { brut, vet, net, v } = calcTotals();
+      document.getElementById("itemsBody").innerHTML = items.map((it, i) => `<tr><td>${it.label}</td><td>${it.type==="piece"?"Pièce":"M.O."}</td><td>${fmt(it.price)}</td><td><button type="button" class="btn" style="padding:2px 7px" onclick="items.splice(${i},1);renderEditor()">✕</button></td></tr>`).join("");
+      document.getElementById("totBrut").textContent = fmt(brut);
+      document.getElementById("totVet").textContent = "- " + fmt(vet);
+      document.getElementById("totNet").textContent = fmt(net);
+      document.getElementById("reportPreview").innerHTML = `
+        <h3>RAPPORT D'EXPERTISE — ${document.getElementById("claimNo").value || "Nouveau dossier"}</h3>
+        <p><strong>Cabinet :</strong> ${cabinetName}<br><strong>Compagnie :</strong> ${document.getElementById("insurer").value}<br>
+        <strong>Véhicule :</strong> ${document.getElementById("vehicle").value} | <strong>Immat. :</strong> ${document.getElementById("plate").value}<br>
+        <strong>Châssis (VIN) :</strong> ${document.getElementById("vin").value} | <strong>Vétusté :</strong> ${Math.round(v*100)}%</p>
+        <table><thead><tr><th>Désignation</th><th>Nature</th><th>Montant</th></tr></thead>
+        <tbody>${items.map(it => `<tr><td>${it.label}</td><td>${it.type==="piece"?"Pièce":"Main-d'œuvre"}</td><td>${fmt(it.price)}</td></tr>`).join("")}</tbody></table>
+        <p style="margin-top:10px"><strong>Total Brut :</strong> ${fmt(brut)}<br><strong>Vétusté :</strong> - ${fmt(vet)}<br><strong style="font-size:15px;color:#065f46">NET À INDEMNISER : ${fmt(net)}</strong></p>
+      `;
+    }
+    function loadDossier(d) {
+      currentId = d ? d.id : "";
+      document.getElementById("claimNo").value = d ? d.claim_no : "SIN-" + new Date().getFullYear() + "-" + String(dossiers.length + 1).padStart(3, "0");
+      document.getElementById("insurer").value = d ? d.insurer : "SAA";
+      document.getElementById("plate").value = d ? d.plate : "";
+      document.getElementById("vehicle").value = d ? d.vehicle : "";
+      document.getElementById("vin").value = d ? d.vin : "";
+      document.getElementById("vetuste").value = d ? d.vetuste_pct : 20;
+      try { items = d ? JSON.parse(d.items_json || "[]") : []; } catch { items = []; }
+      document.getElementById("delDossierBtn").hidden = !currentId;
+      document.getElementById("saveMsg").textContent = "";
+      renderList();
+      renderEditor();
+    }
+    function renderList() {
+      const box = document.getElementById("dossierList");
+      if (!dossiers.length) { box.innerHTML = '<p style="color:var(--muted);font-size:13px">Aucun dossier enregistré. Cliquez sur + Nouveau.</p>'; return; }
+      box.innerHTML = dossiers.map(d => `<div class="dossier-item ${d.id===currentId?"active":""}" onclick='loadDossier(${JSON.stringify(d).replace(/'/g,"&#39;")})'><strong>${d.claim_no}</strong> — ${d.plate || "Sans immat."}<div style="font-size:12px;color:var(--muted)">${d.insurer} · ${d.vehicle} · <strong>${fmt(d.total_net)}</strong></div></div>`).join("");
+    }
+    async function initSession() {
+      try {
+        const me = await api("/api/expert-auto/me");
+        cabinetName = me.cabinet_name;
+        document.getElementById("brandTitle").textContent = "Expert Auto — " + cabinetName;
+        const sb = document.getElementById("subBadge"); sb.hidden = false; sb.textContent = "Actif jusqu'au " + me.expires_at.slice(0, 10);
+        document.getElementById("logoutBtn").hidden = false;
+        document.getElementById("loginView").hidden = true;
+        document.getElementById("appView").hidden = false;
+        const res = await api("/api/expert-auto/dossiers");
+        dossiers = res.dossiers || [];
+        loadDossier(dossiers[0] || null);
+      } catch {
+        document.getElementById("loginView").hidden = false;
+        document.getElementById("appView").hidden = true;
+      }
+    }
+    document.getElementById("loginForm").onsubmit = async e => {
+      e.preventDefault();
+      document.getElementById("loginErr").textContent = "";
+      try {
+        await api("/api/expert-auto/login", { method: "POST", body: JSON.stringify({ email: document.getElementById("loginEmail").value, password: document.getElementById("loginPass").value }) });
+        await initSession();
+      } catch (err) { document.getElementById("loginErr").textContent = err.message; }
+    };
+    document.getElementById("logoutBtn").onclick = async () => { await api("/api/expert-auto/logout", { method: "POST" }); location.reload(); };
+    document.getElementById("newDossierBtn").onclick = () => loadDossier(null);
+    document.getElementById("addItemBtn").onclick = () => {
+      const l = document.getElementById("newLabel").value.trim(), p = Number(document.getElementById("newPrice").value);
+      if (!l || p <= 0) return;
+      items.push({ label: l, type: document.getElementById("newType").value, price: p });
+      document.getElementById("newLabel").value = ""; document.getElementById("newPrice").value = "";
+      renderEditor();
+    };
+    document.getElementById("saveDossierBtn").onclick = async () => {
+      const { brut, net } = calcTotals();
+      const body = { id: currentId, claim_no: document.getElementById("claimNo").value.trim(), insurer: document.getElementById("insurer").value, plate: document.getElementById("plate").value.trim(), vehicle: document.getElementById("vehicle").value.trim(), vin: document.getElementById("vin").value.trim(), vetuste_pct: Number(document.getElementById("vetuste").value)||0, items_json: JSON.stringify(items), total_brut: brut, total_net: net };
+      const saved = await api("/api/expert-auto/dossiers", { method: "POST", body: JSON.stringify(body) });
+      const res = await api("/api/expert-auto/dossiers");
+      dossiers = res.dossiers || [];
+      loadDossier(dossiers.find(x => x.id === saved.id) || dossiers[0]);
+      document.getElementById("saveMsg").textContent = "✅ Dossier enregistré dans le cloud Neon !";
+    };
+    document.getElementById("delDossierBtn").onclick = async () => {
+      if (!currentId || !confirm("Supprimer ce dossier ?")) return;
+      await api("/api/expert-auto/dossiers?id=" + encodeURIComponent(currentId), { method: "DELETE" });
+      const res = await api("/api/expert-auto/dossiers");
+      dossiers = res.dossiers || [];
+      loadDossier(dossiers[0] || null);
+    };
+    ["insurer","claimNo","plate","vehicle","vin","vetuste"].forEach(id => document.getElementById(id).addEventListener("input", renderEditor));
+    initSession();
+  </script>
+</body>
+</html>

@@ -3,7 +3,10 @@ package main
 import (
 	"context"
 	"crypto/rand"
+	"crypto/hmac"
+	"crypto/sha256"
 	"crypto/subtle"
+	"encoding/base64"
 	"database/sql"
 	"embed"
 	"encoding/hex"
@@ -32,6 +35,9 @@ const expertAutoSoftware = "Expert Automobile Algérie"
 
 //go:embed demo-expert-auto.html
 var demoExpertAutoHTML []byte
+
+//go:embed expert-auto.html
+var expertAutoAppHTML []byte
 
 type application struct {
 	db                      *sql.DB
@@ -206,7 +212,7 @@ func main() {
 	mux.HandleFunc("/admin", app.servePage("admin.html"))
 	mux.HandleFunc("/salemsys-logo.svg", app.serveLogo)
 	mux.HandleFunc("/api/public/requests", app.handlePublicRequest)
-	mux.HandleFunc("/demo-expert-auto", func(w http.ResponseWriter, r *http.Request) { w.Header().Set("Content-Type", "text/html; charset=utf-8"); _, _ = w.Write(demoExpertAutoHTML) }); mux.HandleFunc("/api/public/catalog", app.handleCatalog); mux.HandleFunc("/api/public/expert-auto/check", app.handleExpertAutoCheck)
+	mux.HandleFunc("/expert-auto", func(w http.ResponseWriter, r *http.Request) { w.Header().Set("Content-Type", "text/html; charset=utf-8"); _, _ = w.Write(expertAutoAppHTML) }); mux.HandleFunc("/api/expert-auto/login", app.handleExpertAutoLogin); mux.HandleFunc("/api/expert-auto/logout", app.handleExpertAutoLogout); mux.HandleFunc("/api/expert-auto/me", app.handleExpertAutoMe); mux.HandleFunc("/api/expert-auto/dossiers", app.handleExpertAutoDossiers); mux.Handle("/api/admin/expert-auto/accounts", app.requireAdmin(http.HandlerFunc(app.handleAdminExpertAutoAccounts))); mux.HandleFunc("/demo-expert-auto", func(w http.ResponseWriter, r *http.Request) { w.Header().Set("Content-Type", "text/html; charset=utf-8"); _, _ = w.Write(demoExpertAutoHTML) }); mux.HandleFunc("/api/public/catalog", app.handleCatalog); mux.HandleFunc("/api/public/expert-auto/check", app.handleExpertAutoCheck)
 	mux.Handle("/api/admin/requests", app.requireAdmin(http.HandlerFunc(app.handleAdminRequests)))
 	mux.Handle("/api/admin/requests/", app.requireAdmin(http.HandlerFunc(app.handleAdminRequests)))
 	mux.Handle("/api/admin/subscriptions", app.requireAdmin(http.HandlerFunc(app.handleAdminSubscription)))
@@ -390,7 +396,7 @@ func createSchema(ctx context.Context, db *sql.DB) error {
 		return err
 	}
 	_, err = db.ExecContext(ctx, `
-		ALTER TABLE salemsys_inquiries ADD COLUMN IF NOT EXISTS proof_data TEXT NOT NULL DEFAULT ''; ALTER TABLE salemsys_inquiries ALTER COLUMN status SET DEFAULT 'in_progress'; CREATE TABLE IF NOT EXISTS expert_auto_licenses (device_code TEXT PRIMARY KEY, client_name TEXT NOT NULL DEFAULT '', period TEXT NOT NULL DEFAULT 'monthly', expires_at TIMESTAMPTZ NOT NULL, updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()); CREATE INDEX IF NOT EXISTS salemsys_inquiries_created_at_idx
+		ALTER TABLE salemsys_inquiries ADD COLUMN IF NOT EXISTS proof_data TEXT NOT NULL DEFAULT ''; ALTER TABLE salemsys_inquiries ALTER COLUMN status SET DEFAULT 'in_progress'; CREATE TABLE IF NOT EXISTS expert_auto_accounts (id TEXT PRIMARY KEY, cabinet_name TEXT NOT NULL, email TEXT UNIQUE NOT NULL, phone TEXT NOT NULL DEFAULT '', password_hash TEXT NOT NULL, period TEXT NOT NULL DEFAULT 'monthly', expires_at TIMESTAMPTZ NOT NULL, created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()); CREATE TABLE IF NOT EXISTS expert_auto_dossiers (id TEXT PRIMARY KEY, account_id TEXT NOT NULL, claim_no TEXT NOT NULL, insurer TEXT NOT NULL, plate TEXT NOT NULL, vehicle TEXT NOT NULL, vin TEXT NOT NULL DEFAULT '', vetuste_pct INT NOT NULL DEFAULT 0, items_json TEXT NOT NULL DEFAULT '[]', total_brut BIGINT NOT NULL DEFAULT 0, total_net BIGINT NOT NULL DEFAULT 0, updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()); CREATE INDEX IF NOT EXISTS salemsys_inquiries_created_at_idx
 		ON salemsys_inquiries (created_at DESC)
 	`)
 	if err != nil {
@@ -840,7 +846,7 @@ func (a *application) handleAdminActivateSoftware(w http.ResponseWriter, r *http
 		return
 	}
 
-	if item.Software == expertAutoSoftware { devCode := ""; firstLine := strings.SplitN(item.Message, "\n", 2)[0]; for _, part := range strings.Split(firstLine, "|") { p := strings.TrimSpace(part); if strings.HasPrefix(p, "Code appareil:") { devCode = strings.ToLower(strings.TrimSpace(strings.TrimPrefix(p, "Code appareil:"))) } }; if !validDeviceCode(devCode) { writeJSON(w, 400, map[string]string{"error": "Code appareil (64 caracteres) absent ou invalide dans la demande."}); return }; per := "monthly"; if item.Period == "annual" { per = "annual" }; res, err := a.grantExpertAutoNeon(ctx, devCode, item.Name, per); if err != nil { writeJSON(w, 500, map[string]string{"error": "Erreur activation Expert Auto: " + err.Error()}); return }; _, _ = tx.ExecContext(ctx, `UPDATE salemsys_inquiries SET status='resolved' WHERE id=`, item.ID); _ = tx.Commit(); writeJSON(w, 200, map[string]any{"ok": true, "message": "Licence Expert Auto activée jusqu'au " + res.ExpiresAt[:10] + " !"}); return }; fxURL := strings.TrimRight(strings.TrimSpace(os.Getenv("FLEXYCORE_API_URL")), "/")
+	if item.Software == expertAutoSoftware { phone, pass := "", "ExpertAuto2026!"; firstLine := strings.SplitN(item.Message, "\n", 2)[0]; for _, part := range strings.Split(firstLine, "|") { p := strings.TrimSpace(part); if strings.HasPrefix(p, "Tel:") { phone = strings.TrimSpace(strings.TrimPrefix(p, "Tel:")) } else if strings.HasPrefix(p, "Mot de passe:") { if v := strings.TrimSpace(strings.TrimPrefix(p, "Mot de passe:")); len(v) >= 8 { pass = v } } }; per := "monthly"; iv := "1 month"; if item.Period == "annual" { per = "annual"; iv = "1 year" }; exp, err := a.upsertExpertAutoAccount(ctx, item.Name, item.Email, phone, pass, per, iv); if err != nil { writeJSON(w, 500, map[string]string{"error": "Erreur creation compte Expert Auto: " + err.Error()}); return }; _, _ = tx.ExecContext(ctx, `UPDATE salemsys_inquiries SET status='resolved' WHERE id=`, item.ID); _ = tx.Commit(); writeJSON(w, 200, map[string]any{"ok": true, "message": "Compte Expert Auto activé jusqu'au " + exp.Format("2006-01-02") + " !"}); return }; fxURL := strings.TrimRight(strings.TrimSpace(os.Getenv("FLEXYCORE_API_URL")), "/")
 	if fxURL == "" {
 		fxURL = "https://flexy-core.onrender.com"
 	}
@@ -877,3 +883,138 @@ func (a *application) handleAdminActivateSoftware(w http.ResponseWriter, r *http
 
 func (a *application) grantExpertAutoNeon(ctx context.Context, deviceCode, clientName, period string) (subscriptionGrantResponse, error) { code := strings.ToLower(strings.TrimSpace(deviceCode)); iv := "1 month"; if period == "annual" { iv = "1 year" }; var exp time.Time; q := `INSERT INTO expert_auto_licenses(device_code, client_name, period, expires_at, updated_at) VALUES(, , , NOW() + ()::interval, NOW()) ON CONFLICT (device_code) DO UPDATE SET client_name = CASE WHEN EXCLUDED.client_name <> '' THEN EXCLUDED.client_name ELSE expert_auto_licenses.client_name END, period = EXCLUDED.period, expires_at = GREATEST(NOW(), expert_auto_licenses.expires_at) + ()::interval, updated_at = NOW() RETURNING expires_at`; err := a.db.QueryRowContext(ctx, q, code, strings.TrimSpace(clientName), period, iv).Scan(&exp); if err != nil { return subscriptionGrantResponse{}, err }; return subscriptionGrantResponse{Status: "active", Period: period, ExpiresAt: exp.UTC().Format(time.RFC3339)}, nil }
 func (a *application) handleExpertAutoCheck(w http.ResponseWriter, r *http.Request) { if r.Method != http.MethodPost { methodNotAllowed(w, http.MethodPost); return }; var in struct { DeviceCode string `json:"device_code"` }; if err := json.NewDecoder(r.Body).Decode(&in); err != nil { writeJSON(w, 400, map[string]any{"active": false, "error": "JSON invalide"}); return }; code := strings.ToLower(strings.TrimSpace(in.DeviceCode)); if !validDeviceCode(code) { writeJSON(w, 400, map[string]any{"active": false, "error": "Code appareil invalide"}); return }; ctx, cancel := context.WithTimeout(r.Context(), 5*time.Second); defer cancel(); var period string; var exp time.Time; err := a.db.QueryRowContext(ctx, `SELECT period, expires_at FROM expert_auto_licenses WHERE device_code=`, code).Scan(&period, &exp); if err != nil { writeJSON(w, 200, map[string]any{"active": false}); return }; active := exp.After(time.Now()); writeJSON(w, 200, map[string]any{"active": active, "period": period, "expires_at": exp.UTC().Format(time.RFC3339)}) }
+
+func hashEaPassword(pass string) string {
+salt := make([]byte, 16)
+_, _ = rand.Read(salt)
+sum := sha256.Sum256(append(salt, []byte(pass)...))
+return hex.EncodeToString(salt) + ":" + hex.EncodeToString(sum[:])
+}
+
+func checkEaPassword(stored, pass string) bool {
+parts := strings.SplitN(stored, ":", 2)
+if len(parts) != 2 { return false }
+salt, err := hex.DecodeString(parts[0])
+if err != nil { return false }
+sum := sha256.Sum256(append(salt, []byte(pass)...))
+return subtle.ConstantTimeCompare([]byte(hex.EncodeToString(sum[:])), []byte(parts[1])) == 1
+}
+
+func (a *application) eaSign(val string) string {
+mac := hmac.New(sha256.New, []byte(a.adminPassword))
+_, _ = mac.Write([]byte(val))
+return base64.RawURLEncoding.EncodeToString(mac.Sum(nil))
+}
+
+func (a *application) eaSessionAccountID(r *http.Request) string {
+c, err := r.Cookie("ea_session")
+if err != nil { return "" }
+parts := strings.SplitN(c.Value, ".", 2)
+if len(parts) != 2 || subtle.ConstantTimeCompare([]byte(a.eaSign(parts[0])), []byte(parts[1])) != 1 { return "" }
+return parts[0]
+}
+
+func (a *application) upsertExpertAutoAccount(ctx context.Context, cabinet, email, phone, pass, period, interval string) (time.Time, error) {
+var idBytes [12]byte
+_, _ = rand.Read(idBytes[:])
+id := hex.EncodeToString(idBytes[:])
+ph := hashEaPassword(pass)
+var exp time.Time
+q := "INSERT INTO expert_auto_accounts(id,cabinet_name,email,phone,password_hash,period,expires_at) VALUES(,,lower(),,,,NOW()+()::interval) ON CONFLICT (email) DO UPDATE SET cabinet_name=EXCLUDED.cabinet_name, phone=CASE WHEN EXCLUDED.phone<>'' THEN EXCLUDED.phone ELSE expert_auto_accounts.phone END, password_hash=EXCLUDED.password_hash, period=EXCLUDED.period, expires_at=GREATEST(NOW(),expert_auto_accounts.expires_at)+()::interval RETURNING expires_at"
+err := a.db.QueryRowContext(ctx, q, id, strings.TrimSpace(cabinet), strings.TrimSpace(email), strings.TrimSpace(phone), ph, period, interval).Scan(&exp)
+return exp, err
+}
+
+func (a *application) handleExpertAutoLogin(w http.ResponseWriter, r *http.Request) {
+if r.Method != http.MethodPost { methodNotAllowed(w, http.MethodPost); return }
+var in struct { Email string `json:"email"`; Password string `json:"password"` }
+if err := json.NewDecoder(r.Body).Decode(&in); err != nil { writeJSON(w, 400, map[string]string{"error": "Requête invalide"}); return }
+var id, ph string
+var exp time.Time
+err := a.db.QueryRowContext(r.Context(), "SELECT id, password_hash, expires_at FROM expert_auto_accounts WHERE lower(email)=lower()", strings.TrimSpace(in.Email)).Scan(&id, &ph, &exp)
+if err != nil || !checkEaPassword(ph, in.Password) { writeJSON(w, 401, map[string]string{"error": "Identifiant ou mot de passe incorrect."}); return }
+if !exp.After(time.Now()) { writeJSON(w, 403, map[string]string{"error": "Votre abonnement Expert Auto est expiré ou suspendu."}); return }
+http.SetCookie(w, &http.Cookie{Name: "ea_session", Value: id + "." + a.eaSign(id), Path: "/", HttpOnly: true, SameSite: http.SameSiteLaxMode, MaxAge: 86400 * 30})
+writeJSON(w, 200, map[string]string{"status": "ok"})
+}
+
+func (a *application) handleExpertAutoLogout(w http.ResponseWriter, r *http.Request) {
+http.SetCookie(w, &http.Cookie{Name: "ea_session", Value: "", Path: "/", HttpOnly: true, MaxAge: -1})
+writeJSON(w, 200, map[string]string{"status": "ok"})
+}
+
+func (a *application) handleExpertAutoMe(w http.ResponseWriter, r *http.Request) {
+id := a.eaSessionAccountID(r)
+if id == "" { writeJSON(w, 401, map[string]string{"error": "Non connecté"}); return }
+var cab, email, per string
+var exp time.Time
+err := a.db.QueryRowContext(r.Context(), "SELECT cabinet_name, email, period, expires_at FROM expert_auto_accounts WHERE id=", id).Scan(&cab, &email, &per, &exp)
+if err != nil || !exp.After(time.Now()) { writeJSON(w, 401, map[string]string{"error": "Session expirée"}); return }
+writeJSON(w, 200, map[string]any{"cabinet_name": cab, "email": email, "period": per, "expires_at": exp.UTC().Format(time.RFC3339)})
+}
+
+func (a *application) handleExpertAutoDossiers(w http.ResponseWriter, r *http.Request) {
+accID := a.eaSessionAccountID(r)
+if accID == "" { writeJSON(w, 401, map[string]string{"error": "Non connecté"}); return }
+switch r.Method {
+case http.MethodGet:
+rows, err := a.db.QueryContext(r.Context(), "SELECT id,claim_no,insurer,plate,vehicle,vin,vetuste_pct,items_json,total_brut,total_net FROM expert_auto_dossiers WHERE account_id= ORDER BY updated_at DESC", accID)
+if err != nil { writeJSON(w, 500, map[string]string{"error": "Erreur lecture dossiers"}); return }
+defer rows.Close()
+list := []map[string]any{}
+for rows.Next() {
+var id, cn, ins, pl, veh, vin, ij string
+var vp int
+var tb, tn int64
+if rows.Scan(&id, &cn, &ins, &pl, &veh, &vin, &vp, &ij, &tb, &tn) == nil {
+list = append(list, map[string]any{"id": id, "claim_no": cn, "insurer": ins, "plate": pl, "vehicle": veh, "vin": vin, "vetuste_pct": vp, "items_json": ij, "total_brut": tb, "total_net": tn})
+}
+}
+writeJSON(w, 200, map[string]any{"dossiers": list})
+case http.MethodPost:
+var in struct { ID string `json:"id"`; ClaimNo string `json:"claim_no"`; Insurer string `json:"insurer"`; Plate string `json:"plate"`; Vehicle string `json:"vehicle"`; Vin string `json:"vin"`; VetustePct int `json:"vetuste_pct"`; ItemsJSON string `json:"items_json"`; TotalBrut int64 `json:"total_brut"`; TotalNet int64 `json:"total_net"` }
+if err := json.NewDecoder(r.Body).Decode(&in); err != nil { writeJSON(w, 400, map[string]string{"error": "Données invalides"}); return }
+if strings.TrimSpace(in.ID) == "" {
+var b [12]byte; _, _ = rand.Read(b[:]); in.ID = hex.EncodeToString(b[:])
+}
+_, err := a.db.ExecContext(r.Context(), "INSERT INTO expert_auto_dossiers(id,account_id,claim_no,insurer,plate,vehicle,vin,vetuste_pct,items_json,total_brut,total_net,updated_at) VALUES(,,,,,,,,,,,NOW()) ON CONFLICT (id) DO UPDATE SET claim_no=EXCLUDED.claim_no,insurer=EXCLUDED.insurer,plate=EXCLUDED.plate,vehicle=EXCLUDED.vehicle,vin=EXCLUDED.vin,vetuste_pct=EXCLUDED.vetuste_pct,items_json=EXCLUDED.items_json,total_brut=EXCLUDED.total_brut,total_net=EXCLUDED.total_net,updated_at=NOW() WHERE expert_auto_dossiers.account_id=", in.ID, accID, in.ClaimNo, in.Insurer, in.Plate, in.Vehicle, in.Vin, in.VetustePct, in.ItemsJSON, in.TotalBrut, in.TotalNet)
+if err != nil { writeJSON(w, 500, map[string]string{"error": "Erreur sauvegarde dossier"}); return }
+writeJSON(w, 200, map[string]string{"id": in.ID})
+case http.MethodDelete:
+id := strings.TrimSpace(r.URL.Query().Get("id"))
+_, _ = a.db.ExecContext(r.Context(), "DELETE FROM expert_auto_dossiers WHERE id= AND account_id=", id, accID)
+writeJSON(w, 200, map[string]string{"status": "ok"})
+default:
+methodNotAllowed(w, "GET, POST, DELETE")
+}
+}
+
+func (a *application) handleAdminExpertAutoAccounts(w http.ResponseWriter, r *http.Request) {
+switch r.Method {
+case http.MethodGet:
+rows, err := a.db.QueryContext(r.Context(), "SELECT id,cabinet_name,email,phone,period,expires_at FROM expert_auto_accounts ORDER BY created_at DESC")
+if err != nil { writeJSON(w, 500, map[string]string{"error": "Erreur lecture cabinets"}); return }
+defer rows.Close()
+out := []map[string]any{}
+for rows.Next() {
+var id, cab, em, ph, per string; var exp time.Time
+if rows.Scan(&id, &cab, &em, &ph, &per, &exp) == nil {
+out = append(out, map[string]any{"id": id, "cabinet_name": cab, "email": em, "phone": ph, "period": per, "expires_at": exp.UTC().Format(time.RFC3339), "expired": !exp.After(time.Now())})
+}
+}
+writeJSON(w, 200, map[string]any{"accounts": out})
+case http.MethodPost:
+var in struct { ID string `json:"id"`; Action string `json:"action"` }
+if err := json.NewDecoder(r.Body).Decode(&in); err != nil { writeJSON(w, 400, map[string]string{"error": "Requête invalide"}); return }
+switch in.Action {
+case "monthly": _, _ = a.db.ExecContext(r.Context(), "UPDATE expert_auto_accounts SET period='monthly', expires_at=GREATEST(NOW(),expires_at)+INTERVAL '1 month' WHERE id=", in.ID)
+case "annual": _, _ = a.db.ExecContext(r.Context(), "UPDATE expert_auto_accounts SET period='annual', expires_at=GREATEST(NOW(),expires_at)+INTERVAL '1 year' WHERE id=", in.ID)
+case "minus_month": _, _ = a.db.ExecContext(r.Context(), "UPDATE expert_auto_accounts SET expires_at=GREATEST(NOW(),expires_at-INTERVAL '1 month') WHERE id=", in.ID)
+case "suspend": _, _ = a.db.ExecContext(r.Context(), "UPDATE expert_auto_accounts SET expires_at=NOW()-INTERVAL '1 minute' WHERE id=", in.ID)
+case "delete": _, _ = a.db.ExecContext(r.Context(), "DELETE FROM expert_auto_dossiers WHERE account_id=", in.ID); _, _ = a.db.ExecContext(r.Context(), "DELETE FROM expert_auto_accounts WHERE id=", in.ID)
+}
+writeJSON(w, 200, map[string]string{"status": "ok"})
+default:
+methodNotAllowed(w, "GET, POST")
+}
+}
