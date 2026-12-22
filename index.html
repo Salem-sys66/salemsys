@@ -465,7 +465,7 @@
       const isSubscription = document.getElementById('typeSelect').value === 'subscription';
       const periodGroup = document.getElementById('periodGroup');
       const periodSelect = document.getElementById('periodSelect');
-      periodGroup.hidden = !isSubscription; const isEA = document.getElementById("softSelect").value === "Expert Automobile Algérie" && isSubscription; const dcg = document.getElementById("deviceCodeGroup"); const dci = document.getElementById("clientDeviceCode"); const passInput = document.getElementById("clientPass"); if (dcg && dci) { dcg.hidden = !isEA; dci.required = isEA; if (!isEA) dci.value = ""; } if (passInput && passInput.parentElement) { passInput.parentElement.hidden = isEA; passInput.required = !isEA; if (isEA) passInput.value = ""; }
+      periodGroup.hidden = !isSubscription; const isEA = document.getElementById("softSelect").value === "Expert Automobile Algérie" && isSubscription; const dcg = document.getElementById("deviceCodeGroup"); const dci = document.getElementById("clientDeviceCode"); const passInput = document.getElementById("clientPass"); if (dcg && dci) { dcg.hidden = !isEA; dci.required = isEA; if (!isEA) dci.value = ""; } if (passInput && passInput.parentElement) { passInput.parentElement.hidden = isEA; passInput.parentElement.style.display = isEA ? "none" : ""; passInput.required = !isEA; if (isEA) passInput.value = ""; }
       periodSelect.required = isSubscription;
       if (!isSubscription) periodSelect.value = '';
       else if (!periodSelect.value) periodSelect.value = 'monthly';
