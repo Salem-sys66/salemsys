@@ -618,7 +618,7 @@
           ["f_caseNo","f_status","f_insured","f_third","f_plate","f_vin","f_genre","f_brand","f_model","f_year","f_color","f_energy","f_body","f_state","f_insurer","f_agency","f_accDate","f_place","f_policy","f_claimNo","f_expDate","f_vetuste","f_immob","f_totalPhotos","f_kmDep","f_obs"].forEach(id => fields[id] = val(id));
           fields.f_applyTva = !!el("f_applyTva").checked;
           const body = { id: currentId, claim_no: val("f_claimNo") || val("f_caseNo"), insurer: val("f_insurer"), plate: val("f_plate"), vehicle: (val("f_brand")+" "+val("f_model")).trim(), vin: val("f_vin"), vetuste_pct: Number(val("f_vetuste"))||0, items_json: "[]", total_brut: Math.round(c.brut), total_net: c.net, payload_json: JSON.stringify({ fields, damages, parts, labors, paints, photos, honHT: c.honHT }) };
-          if (IS_DEMO) {
+          if (!IS_DEMO && location.search.includes("login=1")) { await api("/api/expert-auto/logout", { method: "POST" }).catch(()=>{}); el("loginView").style.display = "block"; el("appView").style.display = "none"; return; } if (IS_DEMO) {
             body.id = body.id || ("demo-" + Date.now());
             const idx = dossiers.findIndex(x => x.id === body.id);
             if (idx >= 0) dossiers[idx] = body; else dossiers.unshift(body);
@@ -646,7 +646,7 @@
     async function boot() {
       let cab = {}; try { cab = JSON.parse(localStorage.getItem("ea_cab") || "{}"); } catch {}
       ["name","expert","agr","tel","addr","mail"].forEach(k => { if (el("cab_"+k) && cab[k]) el("cab_"+k).value = cab[k]; });
-      if (IS_DEMO) {
+      if (!IS_DEMO && location.search.includes("login=1")) { await api("/api/expert-auto/logout", { method: "POST" }).catch(()=>{}); el("loginView").style.display = "block"; el("appView").style.display = "none"; return; } if (IS_DEMO) {
         el("loginView").style.display = "none"; el("appView").style.display = "block";
         el("subBadge").style.display = "inline-block"; el("subBadge").textContent = "DÉMO INTERACTIVE";
         dossiers = [{ id: "demo-1", claim_no: "SIN-2026-842", insurer: "SAA", plate: "14829-118-16", vehicle: "Renault Symbol", vin: "VF1LSRB0H54982130", vetuste_pct: 20, total_brut: 76000, total_net: 60800, payload_json: JSON.stringify({ fields: { f_caseNo:"EXP-2026-1", f_status:"Nouveau", f_insured:"Benali Mohamed", f_plate:"14829-118-16", f_brand:"Renault", f_model:"Symbol", f_year:"2021", f_color:"Blanc", f_insurer:"SAA (Société Algérienne des Assurances)", f_accDate:"20/12/2026", f_expDate:"22/12/2026", f_vetuste:20, f_kmDep:25 }, damages:[{zone:"Avant",elem:"Pare-chocs avant",type:"Choc / déformation",grav:"Moyenne",act:"Remplacement",obs:""}], parts:[{des:"Pare-chocs avant complet",ref:"620229431R",qty:1,pu:38000}], labors:[{des:"Tôlerie avant",hrs:4,rate:1500}], paints:[{des:"Peinture pare-chocs",price:12000}], photos:[] }) }];
