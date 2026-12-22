@@ -44,7 +44,7 @@
     .shell th, .shell td { padding:8px 7px; border-bottom:1px solid var(--line); text-align:left; }
     .shell th { color:var(--muted); font-size:11.5px; text-transform:uppercase; }
     tbody tr.clickable:hover { background:rgba(37,99,235,.18); cursor:pointer; }
-    .photo-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(115px,1fr)); gap:10px; margin-top:10px; }
+    .photo-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(115px,1fr)); gap:10px; margin-top:6px; }
     .photo-card { border:1px solid var(--line); border-radius:10px; overflow:hidden; background:#09081c; position:relative; }
     .photo-card img { width:100%; height:86px; object-fit:cover; display:block; }
     .photo-card button { position:absolute; top:4px; right:4px; background:rgba(239,68,68,.95); border:none; color:#fff; border-radius:6px; padding:3px 7px; cursor:pointer; font-size:12px; font-weight:800; }
@@ -53,26 +53,26 @@
     .sum-row.big { font-size:16px; font-weight:800; color:#6ee7b7; border-top:1px solid var(--line); padding-top:7px; }
     .report { background:#ffffff; color:#0f172a; border-radius:12px; padding:20px; font-family:Arial,Helvetica,sans-serif; font-size:11.5px; line-height:1.38; }
     .pdf-page { background:#fff; color:#0f172a; }
-    .pdf-page + .pdf-page { margin-top:10px; padding-top:20px; border-top:2px dashed #94a3b8; }
+    .pdf-page + .pdf-page { margin-top:6px; padding-top:20px; border-top:2px dashed #94a3b8; }
     .pdf-top { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:8px; }
     .pdf-logo-box { background:#0d3b7a; padding:6px 12px; border-radius:4px; display:inline-flex; align-items:center; }
     .pdf-cab { text-align:right; font-weight:700; font-size:11px; color:#0f172a; text-transform:uppercase; }
     .pdf-title { text-align:center; color:#1e3a8a; font-size:15px; font-weight:800; margin:6px 0 10px; letter-spacing:.3px; }
     .pdf-meta { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:10px; font-size:11.5px; }
-    .pdf-sec { color:#1e3a8a; font-weight:800; font-size:10.5px; margin:6px 0 2px; text-transform:uppercase; }
-    .pdf-tbl { width:100%; border-collapse:collapse; margin:0 0 4px; font-size:10.2px; }
-    .pdf-tbl th { background:#e2e8f0; color:#0f172a; border:1px solid #cbd5e1; padding:2.5px 6px; font-weight:700; text-transform:none; }
-    .pdf-tbl td { border:1px solid #cbd5e1; padding:2.5px 6px; color:#0f172a; }
+    .pdf-sec { color:#1e3a8a; font-weight:800; font-size:10px; margin:4px 0 1px; text-transform:uppercase; }
+    .pdf-tbl { width:100%; border-collapse:collapse; margin:0 0 3px; font-size:9.8px; }
+    .pdf-tbl th { background:#e2e8f0; color:#0f172a; border:1px solid #cbd5e1; padding:1.8px 5px; font-weight:700; text-transform:none; }
+    .pdf-tbl td { border:1px solid #cbd5e1; padding:1.8px 5px; color:#0f172a; }
     .pdf-tbl td.lbl { width:34%; background:#f8fafc; color:#1e293b; }
     .pdf-tbl td.num, .pdf-tbl th.num { text-align:right; }
     .pdf-tbl tr.tot-hi td { background:#dbeafe; font-weight:800; color:#0f172a; }
-    .pdf-photos-grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:10px; }
+    .pdf-photos-grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:6px; }
     .pdf-photo-item { text-align:center; }
     .pdf-photo-item img { width:100%; max-height:210px; object-fit:cover; border:1px solid #cbd5e1; }
     .pdf-photo-item div { font-size:11px; color:#0f172a; margin-top:3px; }
-    .pdf-sign { text-align:right; font-weight:700; font-size:11px; margin-top:10px; color:#0f172a; }
+    .pdf-sign { text-align:right; font-weight:700; font-size:11px; margin-top:6px; color:#0f172a; }
     @media print {
-      @page { size: A4 portrait; margin: 7mm 10mm; }
+      @page { size: A4 portrait; margin: 5mm 9mm; }
       .topbar,.no-print{ display:none !important; }
       body{ background:#fff !important; }
       .shell,.work-grid{ display:block; margin:0; padding:0; max-width:none; }
@@ -415,7 +415,7 @@
 
       const domLines = damages.length ? `<br><strong>Dommages constatés :</strong><br>` + damages.map(d => `- ${d.zone} | ${d.elem} (${d.type})${d.obs ? " : " + d.obs : ""}`).join("<br>") : "";
       const obsBlock = `
-        <p style="margin:5px 0;font-size:10.5px;line-height:1.3"><strong>Observations de l'expert :</strong><br>
+        <p style="margin:4px 0;font-size:10px;line-height:1.25"><strong>Observations de l'expert :</strong><br>
         ${val("f_obs") ? val("f_obs").replace(/\n/g,"<br>") + "<br>" : ""}
         Vu les constatations consignées au dossier, les dommages matériels relevés sont imputables au sinistre déclaré et sont conformes au choc décrit.<br>
         <strong>Véhicule :</strong> ${marqueType}${domLines}<br>
