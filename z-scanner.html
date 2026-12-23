@@ -80,17 +80,22 @@
         <strong id="liveCandidate" style="font-family:monospace;color:#fbbf24"></strong>
       </div>
 
-      <div class="row">
-        <input id="manualCode" placeholder="Saisie manuelle (14 ou 16 chiffres)..." maxlength="19" style="flex:2;font-family:monospace">
+      <div class="row" style="margin-top:8px">
+        <button type="button" class="btn blue" id="btConnectBtn">&#x1F4E1; Imprimante BT</button>
+        <label class="btn" style="display:flex;align-items:center;justify-content:center;gap:6px;margin:0;cursor:pointer">
+          <input type="checkbox" id="autoPrintTpe" style="width:auto;margin:0"> Auto-TPE au scan
+        </label>
+      </div>
+      <div class="row">        <input id="manualCode" placeholder="Saisie manuelle (14 ou 16 chiffres)..." maxlength="19" style="flex:2;font-family:monospace">
         <button type="button" class="btn green" id="addManualBtn" style="flex:1">+ Ajouter</button>
       </div>
     </section>
 
     <section class="card">
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px">
-        <h3 style="margin:0">Cartes scannées (<span id="cardCount">0</span>)</h3>
+        <h3 style="margin:0">Cartes (<span id="cardCount">0</span>) · <span id="totalDa" style="color:#6ee7b7">0 DA</span></h3>
         <div style="display:flex;gap:6px">
-          <button type="button" class="btn gold" id="exportTxtBtn">&#x1F4BE; Export TXT</button>
+          <button type="button" class="btn gold" id="exportTxtBtn">TXT</button><button type="button" class="btn green" id="exportCsvBtn">CSV</button>
           <button type="button" class="btn" id="printAllBtn">&#x1F5A8; Ticket Kiosque</button>
           <button type="button" class="btn red" id="clearBtn">&#x1F5D1;</button>
         </div>
@@ -105,6 +110,50 @@
   <script>
     if (localStorage.getItem("zs_ver") !== "v11") { localStorage.setItem("zs_ver", "v11"); Promise.all([navigator.serviceWorker?.getRegistrations().then(rs => Promise.all(rs.map(r => r.unregister()))), window.caches?.keys().then(ks => Promise.all(ks.map(k => caches.delete(k))))]).then(() => location.reload()); } if (localStorage.getItem("zs_ver") !== "v11") { localStorage.setItem("zs_ver", "v11"); Promise.all([navigator.serviceWorker?.getRegistrations().then(rs => Promise.all(rs.map(r => r.unregister()))), window.caches?.keys().then(ks => Promise.all(ks.map(k => caches.delete(k))))]).then(() => location.reload()); } if ("serviceWorker" in navigator) navigator.serviceWorker.register("/z-scanner-sw.js").catch(() => {});
     let cards = JSON.parse(localStorage.getItem("zscanner_cards") || "[]");
+        let btChar = null;
+    async function escPosPrint(lines) {
+      if (!btChar) return false;
+      try {
+        const enc = new TextEncoder();
+        const init = new Uint8Array([0x1B, 0x40, 0x1B, 0x61, 0x01]);
+        const cut = new Uint8Array([0x0A, 0x0A, 0x0A, 0x1D, 0x56, 0x41, 0x03]);
+        await btChar.writeValue(init);
+        const body = enc.encode(lines.join("\n") + "\n");
+        for (let i = 0; i < body.length; i += 100) {
+          await btChar.writeValue(body.slice(i, i + 100));
+        }
+        await btChar.writeValue(cut);
+        return true;
+      } catch { return false; }
+    }
+
+    el("btConnectBtn").onclick = async () => {
+      if (!navigator.bluetooth) { el("ocrStatus").textContent = "Bluetooth direct non supporté : utilisez Ticket Kiosque (TPE Android)."; return; }
+      try {
+        el("ocrStatus").textContent = "Recherche imprimante thermique Bluetooth...";
+        const dev = await navigator.bluetooth.requestDevice({ acceptAllDevices: true, optionalServices: ["000018f0-0000-1000-8000-00805f9b34fb", "49535343-fe7d-4ae5-8fa9-9fafd205e455"] });
+        const srv = await dev.gatt.connect();
+        const svcs = await srv.getPrimaryServices();
+        for (const s of svcs) {
+          const chars = await s.getCharacteristics();
+          const w = chars.find(c => c.properties.write || c.properties.writeWithoutResponse);
+          if (w) { btChar = w; break; }
+        }
+        if (btChar) {
+          el("btConnectBtn").textContent = "✅ BT : " + (dev.name || "Imprimante");
+          el("ocrStatus").textContent = "Imprimante TPE Bluetooth connectée !";
+        }
+      } catch (e) { el("ocrStatus").textContent = "Bluetooth : " + (e?.message || "annulé"); }
+    };
+
+    el("exportCsvBtn").onclick = () => {
+      if (!cards.length) return;
+      const csv = "Code;Chiffres;Montant;Heure\r\n" + cards.map(c => `"${c.code}";${c.digits};"${c.amount}";"${c.at}"`).join("\r\n");
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+      a.download = "Idoom_ZScanner_" + new Date().toISOString().slice(0,10) + ".csv";
+      a.click();
+    };
     let stream = null, worker = null, scanning = false, lastRead = "", torchOn = false;
     const el = id => document.getElementById(id);
 
@@ -138,7 +187,7 @@
       cards.unshift(item);
       saveLocal();
       beep(); const ll = el("laserLine"); if (ll) { ll.classList.add("hit"); setTimeout(() => ll.classList.remove("hit"), 350); }
-      el("ocrStatus").textContent = "✅ Validé (" + clean.length + " chiffres) : " + fmtCode(clean);
+      el("ocrStatus").textContent = "✅ Validé (" + clean.length + " chiffres) : " + fmtCode(clean); if (el("autoPrintTpe")?.checked) { printOne(0); }
       fetch("/api/z-scanner/cards", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ code: clean, operator: "Idoom " + item.amount, digits: clean.length }) }).catch(() => {});
       return true;
     }
@@ -252,16 +301,16 @@
       else el("ocrStatus").textContent = "Entrez exactement 14 ou 16 chiffres.";
     };
 
-    window.printOne = idx => {
+    window.printOne = async idx => {
       const c = cards[idx]; if (!c) return;
       el("ticketArea").innerHTML = `<div style="text-align:center;font-weight:bold;border-bottom:1px dashed #000;padding-bottom:4px">Z-SCANNER • RECHARGE IDOOM</div><p>Montant : <strong>${c.amount}</strong><br>Format : ${c.digits} chiffres<br>Heure : ${c.at}</p><div style="font-size:15px;font-weight:bold;letter-spacing:1px;border:1px solid #000;padding:6px;text-align:center">${fmtCode(c.code)}</div><p style="font-size:10px;text-align:center;margin-top:6px">Composez *150*CODE# ou espace client AT</p>`;
-      window.print();
+      const okBt = await escPosPrint(["Z-SCANNER • RECHARGE IDOOM", "----------------------------", "Montant : " + c.amount, "Format  : " + c.digits + " chiffres", "Heure   : " + c.at, "", "CODE : " + fmtCode(c.code), "", "Composez *150*CODE#"]); if (!okBt) window.print();
     };
 
     el("printAllBtn").onclick = () => {
       if (!cards.length) return;
       el("ticketArea").innerHTML = `<div style="text-align:center;font-weight:bold;border-bottom:1px dashed #000;padding-bottom:4px">LOT RECHARGES IDOOM (${cards.length})</div>` + cards.map((c,i) => `<div style="margin:6px 0;border-bottom:1px dotted #000;padding-bottom:4px">#${i+1} (${c.amount})<br><strong>${fmtCode(c.code)}</strong></div>`).join("");
-      window.print();
+      const okBt = await escPosPrint(["Z-SCANNER • RECHARGE IDOOM", "----------------------------", "Montant : " + c.amount, "Format  : " + c.digits + " chiffres", "Heure   : " + c.at, "", "CODE : " + fmtCode(c.code), "", "Composez *150*CODE#"]); if (!okBt) window.print();
     };
 
     el("exportTxtBtn").onclick = () => {
@@ -276,7 +325,7 @@
     el("clearBtn").onclick = () => { if (cards.length && confirm("Vider la liste des cartes scannées ?")) { cards = []; saveLocal(); } };
 
     function renderList() {
-      el("cardCount").textContent = cards.length;
+      el("cardCount").textContent = cards.length; const totDa = cards.reduce((s, x) => s + (parseInt((x.amount||"").replace(/\D/g,""), 10) || 0), 0); el("totalDa").textContent = totDa.toLocaleString("fr-FR") + " DA";
       el("cardsList").innerHTML = cards.length ? cards.map((c, i) => `
         <div class="code-item">
           <div><div class="code-val">${fmtCode(c.code)}</div><small style="color:#94a3b8">${c.digits} chiffres · ${c.amount} · ${c.at}</small></div>
