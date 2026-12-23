@@ -164,7 +164,7 @@
         activeRec = rec;
         rec.lang = "fr-FR";
         rec.continuous = false;
-        rec.interimResults = true;
+        rec.interimResults = false;
         el("voiceSearchBtn").textContent = "🔴 Stop";
         rec.onspeechstart = () => { el("ocrStatus").textContent = "🎙️ Voix détectée, continuez..."; };
         rec.onresult = e => {
