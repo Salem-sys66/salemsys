@@ -144,8 +144,8 @@
     }
 
     function preprocessROI(sourceEl, sw, sh) {
-      const rx = Math.round(sw * 0.05), ry = Math.round(sh * 0.18), rw = Math.round(sw * 0.90), rh = Math.round(sh * 0.64);
-      const scale = Math.min(2.2, 1100 / rw);
+      const rx = Math.round(sw * 0.06), ry = Math.round(sh * 0.30), rw = Math.round(sw * 0.88), rh = Math.round(sh * 0.40);
+      const scale = Math.min(1.8, 720 / rw);
       const c = el("procCanvas");
       c.width = Math.round(rw * scale); c.height = Math.round(rh * scale);
       const ctx = c.getContext("2d");
@@ -179,10 +179,6 @@
         if (mode === "16" && cand.length === 16) return cand;
         if (mode === "both" && (cand.length === 16 || cand.length === 14)) return cand;
       }
-      for (const cand of lines) {
-        const m = mode === "14" ? cand.match(/\d{14}/) : mode === "16" ? cand.match(/\d{16}/) : (cand.match(/\d{16}/) || cand.match(/\d{14}/));
-        if (m) return m[0];
-      }
       return "";
     }
 
@@ -204,7 +200,7 @@
           }
         } catch (err) { el("ocrStatus").textContent = "Erreur OCR : " + (err?.message || err); scanning = false; }
       }
-      setTimeout(scanLoop, 320);
+      setTimeout(scanLoop, 140);
     }
 
     el("startBtn").onclick = async () => {
