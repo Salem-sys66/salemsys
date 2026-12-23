@@ -75,13 +75,13 @@
         <div class="btn-grid4">
           <button type="button" class="btn green" id="startBtn">&#x1F4F7; Caméra</button>
           <button type="button" class="btn" onclick="el('camBox').classList.toggle('fs'); if (el('camBox').classList.contains('fs') && !scanning) el('startBtn').click();">&#x26F6; Plein écran</button>
-          <button type="button" class="btn" id="torchBtn">&#x1F526; Torche</button>
+          <button type="button" class="btn" id="torchBtn">&#x1F526; Torche</button><select id="camSelect" style="padding:6px;font-size:11.5px;display:none"></select>
           <label class="btn blue" style="margin:0;cursor:pointer">&#x1F4F8; Photo<input type="file" id="photoInput" accept="image/*" capture="environment" hidden></label>
         </div>
         <div class="status-bar" id="ocrStatus">Prêt. Appuyez sur Caméra ou Plein écran.</div>
         <div class="manual-row">
           <input id="manualCode" placeholder="Saisie manuelle (14 ou 16 chiffres)" inputmode="numeric" maxlength="19" style="flex:1">
-          <select id="manualAmt" style="width:92px"><option>2000 DA</option><option>1000 DA</option><option>500 DA</option><option>3000 DA</option><option>5000 DA</option></select>
+          <select id="manualAmt" style="width:92px"><option>500 DA</option><option>1000 DA</option><option selected>2000 DA</option><option>3000 DA</option><option>5000 DA</option></select>
           <button type="button" class="btn green" id="addManualBtn" style="padding:7px 12px">+ Ajouter</button>
         </div>
       </div>
@@ -216,6 +216,17 @@
       a.download = "Idoom_ZScanner_" + new Date().toISOString().slice(0,10) + ".csv";
       a.click();
     };
+        async function fillCameras() {
+      try {
+        const devs = await navigator.mediaDevices.enumerateDevices();
+        const vids = devs.filter(d => d.kind === "videoinput");
+        const sel = el("camSelect");
+        if (vids.length > 1 && sel) {
+          sel.style.display = "block";
+          sel.innerHTML = vids.map((v, i) => `<option value="${v.deviceId}">${v.label || ("Caméra " + (i + 1))}</option>`).join("");
+        }
+      } catch {}
+    }
     let stream = null, worker = null, scanning = false, lastRead = "", torchOn = false;
     
 
@@ -346,7 +357,7 @@
         return;
       }
       try {
-        el("ocrStatus").textContent = "Demande d'accès caméra..."; try { stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" }, width: { ideal: 1920 }, height: { ideal: 1080 }, advanced: [{ focusMode: "continuous" }] }, audio: false }); } catch { stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false }); }
+        el("ocrStatus").textContent = "Demande d'accès caméra..."; try { stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" } }, audio: false }); } catch { stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false }); }
         el("video").srcObject = stream;
         scanning = true;
         el("startBtn").textContent = "⏹ Arrêter Caméra";
