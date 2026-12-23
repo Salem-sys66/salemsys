@@ -2,118 +2,117 @@
 <html lang="fr">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-  <title>Z-Scanner — Cartes Idoom 14 & 16 Chiffres</title>
-  <link rel="manifest" href="/z-scanner-manifest.json">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
   <meta name="theme-color" content="#0d3b7a">
-  <script src="/ocr/tesseract.min.js"></script>
+  <link rel="manifest" href="/z-scanner-manifest.json">
+  <title>Z-Scanner — Cartes Idoom DZ Pro</title>
   <style>
-    :root { --bg:#070612; --card:#100e2a; --line:rgba(255,255,255,.15); --text:#f8fafc; --muted:#94a3b8; --green:#10b981; --blue:#2563eb; --gold:#f59e0b; --red:#ef4444; }
+    :root { --bg:#070612; --card:#101528; --line:rgba(255,255,255,.14); --txt:#f8fafc; --muted:#94a3b8; --green:#10b981; --blue:#38bdf8; --gold:#f59e0b; --red:#ef4444; }
     * { box-sizing:border-box; }
-    body { margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:radial-gradient(circle at top,#171342,#070612 70%); color:var(--text); min-height:100vh; }
-    .top { display:flex; justify-content:space-between; align-items:center; padding:12px 16px; background:rgba(7,6,18,.95); border-bottom:1px solid var(--line); position:sticky; top:0; z-index:20; }
-    .logo { font-weight:900; font-size:18px; display:flex; align-items:center; gap:8px; }
-    .pill { font-size:11.5px; padding:4px 10px; border-radius:999px; background:rgba(16,185,129,.18); color:#6ee7b7; border:1px solid rgba(16,185,129,.4); font-weight:700; }
-    .wrap { max-width:760px; margin:14px auto; padding:0 12px 50px; }
-    .card { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:14px; margin-bottom:14px; }
-    .cam-box.fs { position:fixed; inset:0; z-index:999; aspect-ratio:auto; border-radius:0; } .fs-exit { display:none; position:absolute; top:14px; right:14px; z-index:10; background:rgba(7,6,18,.85); color:#fff; border:1px solid rgba(255,255,255,.3); padding:8px 14px; border-radius:999px; font-weight:800; } .cam-box.fs .fs-exit { display:block; } .fs-hud { display:none; position:absolute; top:14px; left:14px; right:108px; z-index:10; background:rgba(7,6,18,.85); color:#6ee7b7; border:1px solid rgba(16,185,129,.45); padding:8px 12px; border-radius:12px; font-size:12.5px; font-weight:700; } .cam-box.fs .fs-hud { display:block; } .cam-box { position:relative; width:100%; border-radius:12px; overflow:hidden; background:#000; aspect-ratio:16/10; }
+    html, body { margin:0; height:100dvh; overflow:hidden; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:radial-gradient(circle at top,#141d3a,#070612 72%); color:var(--txt); }
+    .app-shell { display:flex; flex-direction:column; height:100dvh; max-width:1360px; margin:0 auto; padding:6px 10px; gap:6px; }
+    .hdr { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-shrink:0; }
+    .brand { display:flex; align-items:center; gap:8px; font-weight:800; font-size:17px; }
+    .brand img { width:28px; height:28px; border-radius:8px; }
+    .pill { font-size:11px; padding:3px 9px; border-radius:999px; border:1px solid var(--line); background:rgba(255,255,255,.06); color:#6ee7b7; white-space:nowrap; }
+    .workspace { display:grid; grid-template-columns:1fr; gap:8px; flex:1; min-height:0; overflow:hidden; }
+    @media (min-width: 820px) { .workspace { grid-template-columns: 1.45fr 0.75fr; } }
+    .panel { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:8px; display:flex; flex-direction:column; min-height:0; overflow:hidden; }
+    .cam-box { position:relative; width:100%; flex:1; min-height:170px; background:#000; border-radius:11px; overflow:hidden; border:1px solid rgba(56,189,248,.35); }
+    .cam-box.fs { position:fixed; inset:0; z-index:999; border-radius:0; min-height:100dvh; }
+    .fs-exit { display:none; position:absolute; top:14px; right:14px; z-index:10; background:rgba(7,6,18,.88); color:#fff; border:1px solid rgba(255,255,255,.3); padding:8px 14px; border-radius:999px; font-weight:800; }
+    .cam-box.fs .fs-exit { display:block; }
+    .fs-hud { display:none; position:absolute; top:14px; left:14px; right:108px; z-index:10; background:rgba(7,6,18,.88); color:#6ee7b7; border:1px solid rgba(16,185,129,.45); padding:8px 12px; border-radius:12px; font-size:12.5px; font-weight:700; }
+    .cam-box.fs .fs-hud { display:block; }
     video { width:100%; height:100%; object-fit:cover; display:block; }
-        .scan-overlay { position:absolute; inset:0; pointer-events:none; overflow:hidden; }
-    .laser-line { position:absolute; left:12%; right:12%; top:22%; height:3px; background:linear-gradient(90deg,transparent,#10b981,#6ee7b7,#10b981,transparent); box-shadow:0 0 14px #10b981, 0 0 28px #10b981; border-radius:999px; animation:sweep 1.8s ease-in-out infinite alternate; }
+    .scan-overlay { position:absolute; inset:0; pointer-events:none; overflow:hidden; }
+    .laser-line { position:absolute; left:12%; right:12%; top:24%; height:3px; background:linear-gradient(90deg,transparent,#10b981,#6ee7b7,#10b981,transparent); box-shadow:0 0 14px #10b981, 0 0 28px #10b981; border-radius:999px; animation:sweep 1.8s ease-in-out infinite alternate; }
     .laser-line.hit { background:#34d399; height:5px; box-shadow:0 0 24px #34d399; }
-    .scan-hint { position:absolute; bottom:10px; left:50%; transform:translateX(-50%); background:rgba(7,6,18,.72); color:#6ee7b7; border:1px solid rgba(16,185,129,.45); font-size:11.5px; font-weight:700; padding:3px 12px; border-radius:999px; white-space:nowrap; }
+    .scan-hint { position:absolute; bottom:8px; left:50%; transform:translateX(-50%); background:rgba(7,6,18,.75); color:#6ee7b7; border:1px solid rgba(16,185,129,.45); font-size:11px; font-weight:700; padding:2px 10px; border-radius:999px; white-space:nowrap; }
     @keyframes sweep { 0% { top:24%; } 100% { top:74%; } }
-    .row { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
-    .btn { padding:10px 14px; border-radius:10px; border:1px solid var(--line); background:rgba(255,255,255,.08); color:#fff; font-weight:700; cursor:pointer; font-size:13.5px; flex:1; text-align:center; }
-    .btn.green { background:linear-gradient(135deg,#059669,#10b981); border:none; }
-    .btn.blue { background:linear-gradient(135deg,#4f46e5,#2563eb); border:none; }
-    .btn.gold { background:linear-gradient(135deg,#d97706,#f59e0b); border:none; color:#09081c; }
-    .btn.red { border-color:rgba(239,68,68,.5); color:#fca5a5; }
-    select,input { padding:10px 12px; border-radius:10px; border:1px solid var(--line); background:#09081c; color:#fff; font-size:14px; }
-    .status-bar { margin-top:10px; padding:10px 12px; border-radius:10px; background:rgba(255,255,255,.05); font-size:13px; display:flex; justify-content:space-between; align-items:center; gap:8px; }
-    .cards-scroll { max-height:285px; overflow-y:auto; padding-right:2px; } .code-item { display:flex; justify-content:space-between; align-items:center; gap:6px; padding:7px 10px; border:1px solid var(--line); border-radius:9px; margin-bottom:6px; background:rgba(255,255,255,.03); }
-    .code-val { font-family:ui-monospace,Consolas,monospace; font-size:16px; font-weight:800; letter-spacing:1px; color:#6ee7b7; }
-    .ticket { display:none; }
+    .btn-grid4 { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin-top:6px; flex-shrink:0; }
+    .btn-grid3 { display:grid; grid-template-columns:repeat(3,1fr); gap:5px; flex-shrink:0; }
+    .btn { border:1px solid var(--line); background:rgba(255,255,255,.07); color:var(--txt); padding:8px 6px; border-radius:9px; font-weight:700; font-size:12px; cursor:pointer; text-align:center; white-space:nowrap; }
+    .btn.green { background:linear-gradient(135deg,#059669,#10b981); border:none; color:#04130d; }
+    .btn.blue { background:rgba(56,189,248,.16); border-color:rgba(56,189,248,.4); color:#7dd3fc; }
+    .btn.gold { background:rgba(245,158,11,.16); border-color:rgba(245,158,11,.45); color:#fcd34d; }
+    .btn.red { background:rgba(239,68,68,.15); border-color:rgba(239,68,68,.4); color:#fca5a5; }
+    input, select { background:#090d1a; border:1px solid var(--line); color:var(--txt); padding:7px 9px; border-radius:9px; font-size:12.5px; }
+    .status-bar { font-size:11.5px; color:#cbd5e1; margin-top:5px; padding:5px 8px; border-radius:8px; background:rgba(255,255,255,.04); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; flex-shrink:0; }
+    .manual-row { display:flex; gap:5px; margin-top:6px; flex-shrink:0; }
+    .side-title { font-size:11.5px; font-weight:800; color:#94a3b8; text-transform:uppercase; letter-spacing:.04em; margin-bottom:5px; display:flex; justify-content:space-between; align-items:center; flex-shrink:0; }
+    .cards-scroll { flex:1; min-height:60px; overflow-y:auto; padding-right:2px; margin-top:6px; }
+    .code-item { display:flex; justify-content:space-between; align-items:center; gap:5px; padding:6px 8px; border:1px solid var(--line); border-radius:8px; margin-bottom:5px; background:rgba(255,255,255,.03); }
+    .code-val { font-family:ui-monospace,Consolas,monospace; font-size:13.5px; font-weight:800; letter-spacing:.04em; color:#6ee7b7; }
+    .bottom-bar { display:flex; gap:6px; align-items:center; background:var(--card); border:1px solid var(--line); border-radius:12px; padding:6px 8px; flex-shrink:0; }
+    #ticketArea { display:none; }
     @media print {
       body * { visibility:hidden; }
-      .ticket, .ticket * { visibility:visible; }
-      .ticket { display:block; position:fixed; left:0; top:0; width:72mm; font-family:monospace; color:#000; background:#fff; padding:4mm; font-size:12px; }
+      #ticketArea, #ticketArea * { visibility:visible; }
+      #ticketArea { display:block; position:fixed; left:0; top:0; width:58mm; color:#000; background:#fff; font-family:monospace; font-size:12px; padding:4px; }
     }
   </style>
 </head>
 <body>
-  <header class="top">
-    <div class="logo"><span><img src="/salemsys-logo.svg" alt="ZS" style="width:30px;height:30px;border-radius:8px;vertical-align:middle;margin-right:6px"> Z-Scanner</span><span class="pill">IDOOM 14 & 16</span></div>
-    <span class="pill" id="netBadge">Hors-ligne prêt</span>
-  </header>
+  <div class="app-shell">
+    <div class="hdr">
+      <div class="brand"><img src="/salemsys-logo.svg" alt="ZS"> <span>Z-Scanner</span> <span class="pill">IDOOM 14 &amp; 16</span></div>
+      <div style="display:flex;align-items:center;gap:6px">
+        <select id="digitMode" style="padding:4px 8px;font-size:11.5px"><option value="both">14 &amp; 16 chiffres</option><option value="14">14 chiffres</option><option value="16">16 chiffres</option></select>
+        <span class="pill" id="netBadge">Prêt</span>
+      </div>
+    </div>
 
-  <main class="wrap">
-    <section class="card">
-      <div class="row" style="margin-top:0;margin-bottom:10px">
-        <select id="digitMode" style="flex:2">
-          <option value="both">Format : Idoom 14 et 16 chiffres (Auto)</option>
-          <option value="14">Format : Idoom 14 chiffres uniquement</option>
-          <option value="16">Format : Idoom 16 chiffres uniquement</option>
-        </select>
-        <select id="valDa" style="flex:1">
-          <option value="500 DA">500 DA</option>
-          <option value="1000 DA">1 000 DA</option>
-          <option value="1500 DA">1 500 DA</option>
-          <option value="2000 DA" selected>2 000 DA</option>
-          <option value="3000 DA">3 000 DA</option>
-        </select>
-      </div>
-
-      <div class="cam-box" id="camBox"><div class="fs-hud" id="fsHud">Prêt</div><button type="button" class="fs-exit" onclick="el('camBox').classList.remove('fs')">✕ Quitter</button>
-        <video id="video" autoplay playsinline muted></video>
-        <div class="scan-overlay"><div class="laser-line" id="laserLine"></div><div class="scan-hint">Balayage actif • Passez la carte Idoom devant la caméra</div></div>
-      </div>
-
-            <div class="btn-grid4">
-        <button type="button" class="btn green" id="startBtn">&#x1F4F7; Caméra</button>
-        <button type="button" class="btn" onclick="el('camBox').classList.toggle('fs'); if (el('camBox').classList.contains('fs') && !scanning) el('startBtn').click();">&#x26F6; Plein écran</button>
-        <button type="button" class="btn" id="torchBtn">&#x1F526; Torche</button>
-        <label class="btn blue" style="margin:0;cursor:pointer">&#x1F4F8; Photo<input type="file" id="photoInput" accept="image/*" capture="environment" hidden></label>
-      </div>
-      <div class="status-bar" id="ocrStatus">Prêt. Cliquez sur Caméra ou Plein écran.</div>
-      <div class="btn-grid4">
-        <button type="button" class="btn blue" id="btConnectBtn">&#x1F4E1; Impr. BT</button>
-        <label class="btn" style="display:flex;align-items:center;justify-content:center;gap:4px;margin:0;cursor:pointer"><input type="checkbox" id="autoPrintTpe" style="width:auto;margin:0"> Auto-TPE</label>
-        <button type="button" class="btn gold" id="exportTxtBtn">&#x1F4BE; TXT</button>
-        <button type="button" class="btn green" id="exportCsvBtn">&#x1F4CA; CSV</button>
-      </div>
-
-      <div class="status-bar">
-        <span id="ocrStatus">Prêt. Cliquez sur Démarrer Caméra.</span>
-        <strong id="liveCandidate" style="font-family:monospace;color:#fbbf24"></strong>
-      </div>
-
-      <div class="row" style="margin-top:8px">
-        <button type="button" class="btn blue" id="btConnectBtn">&#x1F4E1; Imprimante BT</button>
-        <label class="btn" style="display:flex;align-items:center;justify-content:center;gap:6px;margin:0;cursor:pointer">
-          <input type="checkbox" id="autoPrintTpe" style="width:auto;margin:0"> Auto-TPE au scan
-        </label>
-      </div>
-      <div class="row">        <input id="manualCode" placeholder="Saisie manuelle (14 ou 16 chiffres)..." maxlength="19" style="flex:2;font-family:monospace">
-        <button type="button" class="btn green" id="addManualBtn" style="flex:1">+ Ajouter</button>
-      </div>
-    </section>
-
-    <section class="card">
-      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px">
-        <h3 style="margin:0">Cartes (<span id="cardCount">0</span>) · <span id="totalDa" style="color:#6ee7b7">0 DA</span></h3>
-        <div style="display:flex;gap:6px">
-          <button type="button" class="btn" id="printAllBtn">&#x1F5A8; Ticket Kiosque</button>
-          <button type="button" class="btn red" id="clearBtn">&#x1F5D1;</button>
+    <div class="workspace">
+      <div class="panel">
+        <div class="cam-box" id="camBox">
+          <div class="fs-hud" id="fsHud">Prêt</div>
+          <button type="button" class="fs-exit" onclick="el('camBox').classList.remove('fs')">✕ Quitter</button>
+          <video id="video" playsinline muted></video>
+          <canvas id="procCanvas" hidden></canvas>
+          <div class="scan-overlay"><div class="laser-line" id="laserLine"></div><div class="scan-hint">Balayage actif • Passez la carte Idoom devant la caméra</div></div>
+        </div>
+        <div class="btn-grid4">
+          <button type="button" class="btn green" id="startBtn">&#x1F4F7; Caméra</button>
+          <button type="button" class="btn" onclick="el('camBox').classList.toggle('fs'); if (el('camBox').classList.contains('fs') && !scanning) el('startBtn').click();">&#x26F6; Plein écran</button>
+          <button type="button" class="btn" id="torchBtn">&#x1F526; Torche</button>
+          <label class="btn blue" style="margin:0;cursor:pointer">&#x1F4F8; Photo<input type="file" id="photoInput" accept="image/*" capture="environment" hidden></label>
+        </div>
+        <div class="status-bar" id="ocrStatus">Prêt. Appuyez sur Caméra ou Plein écran.</div>
+        <div class="manual-row">
+          <input id="manualCode" placeholder="Saisie manuelle (14 ou 16 chiffres)" inputmode="numeric" maxlength="19" style="flex:1">
+          <select id="manualAmt" style="width:92px"><option>2000 DA</option><option>1000 DA</option><option>500 DA</option><option>3000 DA</option><option>5000 DA</option></select>
+          <button type="button" class="btn green" id="addManualBtn" style="padding:7px 12px">+ Ajouter</button>
         </div>
       </div>
-      <div style="display:flex;gap:6px;margin-bottom:8px"><input id="searchCard" placeholder="&#x1F50D; Rechercher ou dicter un numéro..." oninput="renderList()" style="flex:1;padding:8px 10px;font-size:13px"><button type="button" class="btn blue" id="voiceSearchBtn" style="flex:0 0 auto;padding:8px 12px" title="Recherche vocale">&#x1F399;&#xFE0F;</button><button type="button" class="btn" onclick="el('searchCard').value='';renderList();" style="flex:0 0 auto;padding:8px 10px" title="Tout afficher">✕</button></div><div id="cardsList" class="cards-scroll"></div>
-    </section>
-  </main>
 
-  <div class="ticket" id="ticketArea"></div>
-  <canvas id="procCanvas" hidden></canvas>
+      <div class="panel">
+        <div class="side-title"><span>Impression &amp; Export TPE</span><span id="liveCandidate" style="font-family:monospace;color:#7dd3fc">—</span></div>
+        <div class="btn-grid3" style="margin-bottom:5px">
+          <button type="button" class="btn blue" id="btConnectBtn">&#x1F4E1; Impr. BT</button>
+          <label class="btn" style="display:flex;align-items:center;justify-content:center;gap:4px;margin:0;cursor:pointer"><input type="checkbox" id="autoPrintTpe" style="width:auto;margin:0"> Auto-TPE</label>
+          <button type="button" class="btn gold" id="printAllBtn">&#x1F5A8;&#xFE0F; Ticket</button>
+        </div>
+        <div class="btn-grid3" style="margin-bottom:8px">
+          <button type="button" class="btn gold" id="exportTxtBtn">&#x1F4BE; TXT</button>
+          <button type="button" class="btn green" id="exportCsvBtn">&#x1F4CA; CSV</button>
+          <button type="button" class="btn red" id="clearAllBtn">&#x1F5D1;&#xFE0F; Vider</button>
+        </div>
+        <div class="side-title" style="border-top:1px solid var(--line);padding-top:6px;margin-bottom:0">
+          <span>Cartes (<span id="cardCount">0</span>)</span>
+          <span id="totalDa" style="color:#6ee7b7;font-size:12.5px">0 DA</span>
+        </div>
+        <div id="cardsList" class="cards-scroll"></div>
+      </div>
+    </div>
 
+    <div class="bottom-bar">
+      <input id="searchCard" placeholder="&#x1F50D; Rechercher ou dicter un numéro..." oninput="renderList()" style="flex:1;padding:8px 10px;font-size:13px">
+      <button type="button" class="btn blue" id="voiceSearchBtn" style="padding:8px 14px;font-size:13px" title="Recherche vocale">&#x1F399;&#xFE0F; Dictée</button>
+      <button type="button" class="btn" onclick="el('searchCard').value='';renderList();" style="padding:8px 11px" title="Tout afficher">✕</button>
+    </div>
+  </div>
+  <div id="ticketArea"></div>
   <script>
     if (localStorage.getItem("zs_ver") !== "v11") { localStorage.setItem("zs_ver", "v11"); Promise.all([navigator.serviceWorker?.getRegistrations().then(rs => Promise.all(rs.map(r => r.unregister()))), window.caches?.keys().then(ks => Promise.all(ks.map(k => caches.delete(k))))]).then(() => location.reload()); } if (localStorage.getItem("zs_ver") !== "v11") { localStorage.setItem("zs_ver", "v11"); Promise.all([navigator.serviceWorker?.getRegistrations().then(rs => Promise.all(rs.map(r => r.unregister()))), window.caches?.keys().then(ks => Promise.all(ks.map(k => caches.delete(k))))]).then(() => location.reload()); } if ("serviceWorker" in navigator) navigator.serviceWorker.register("/z-scanner-sw.js").catch(() => {});
     let cards = JSON.parse(localStorage.getItem("zscanner_cards") || "[]");
