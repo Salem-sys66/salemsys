@@ -100,7 +100,7 @@
           <button type="button" class="btn red" id="clearBtn">&#x1F5D1;</button>
         </div>
       </div>
-      <input id="searchCard" placeholder="&#x1F50D; Rechercher parmi les cartes scannées..." oninput="renderList()" style="width:100%;margin-bottom:8px;padding:8px 10px;font-size:13px"><div id="cardsList" class="cards-scroll"></div>
+      <div style="display:flex;gap:6px;margin-bottom:8px"><input id="searchCard" placeholder="&#x1F50D; Rechercher ou dicter un numéro..." oninput="renderList()" style="flex:1;padding:8px 10px;font-size:13px"><button type="button" class="btn blue" id="voiceSearchBtn" style="flex:0 0 auto;padding:8px 12px" title="Recherche vocale">&#x1F399;&#xFE0F;</button></div><div id="cardsList" class="cards-scroll"></div>
     </section>
   </main>
 
@@ -146,6 +146,27 @@
       } catch (e) { el("ocrStatus").textContent = "Bluetooth : " + (e?.message || "annulé"); }
     };
 
+        el("voiceSearchBtn").onclick = () => {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) { el("ocrStatus").textContent = "Recherche vocale non supportée sur ce navigateur."; return; }
+      const rec = new SR();
+      rec.lang = "fr-FR";
+      rec.interimResults = false;
+      rec.maxAlternatives = 1;
+      el("voiceSearchBtn").textContent = "🔴...";
+      el("ocrStatus").textContent = "🎙️ Dictez les chiffres à rechercher...";
+      rec.onresult = e => {
+        const spoken = e.results[0][0].transcript || "";
+        const digits = spoken.replace(/\D/g, "");
+        el("searchCard").value = digits || spoken.trim();
+        renderList();
+        const cnt = el("cardsList").querySelectorAll(".code-item").length;
+        el("ocrStatus").textContent = "🎙️ « " + (digits || spoken) + " » → " + cnt + " résultat(s)";
+      };
+      rec.onerror = () => { el("ocrStatus").textContent = "🎙️ Micro non entendu, réessayez."; };
+      rec.onend = () => { el("voiceSearchBtn").textContent = "🎙️"; };
+      rec.start();
+    };
     el("exportCsvBtn").onclick = () => {
       if (!cards.length) return;
       const csv = "Code;Chiffres;Montant;Heure\r\n" + cards.map(c => `"${c.code}";${c.digits};"${c.amount}";"${c.at}"`).join("\r\n");
@@ -157,6 +178,18 @@
     let stream = null, worker = null, scanning = false, lastRead = "", torchOn = false;
     
 
+        function dupBeep() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = "sawtooth"; o.frequency.setValueAtTime(360, ctx.currentTime);
+        o.frequency.setValueAtTime(260, ctx.currentTime + 0.11);
+        g.gain.value = 0.14;
+        o.connect(g); g.connect(ctx.destination); o.start();
+        setTimeout(() => { o.stop(); ctx.close(); }, 230);
+      } catch {}
+      if (navigator.vibrate) navigator.vibrate([60, 50, 60]);
+    }
     function beep() {
       try {
         const ctx = new (window.AudioContext || window.webkitAudioContext)();
@@ -179,7 +212,7 @@
       const clean = (rawDigits || "").replace(/\D/g, "");
       const okLen = mode === "14" ? clean.length === 14 : mode === "16" ? clean.length === 16 : (clean.length === 14 || clean.length === 16);
       if (!okLen) return false;
-      if (cards.some(x => x.code === clean)) {
+      const dupIdx = cards.findIndex(x => x.code === clean); if (dupIdx !== -1) { dupBeep(); el("ocrStatus").textContent = "🔁 Déjà enregistrée (#" + (cards.length - dupIdx) + ") : " + fmtCode(clean); return true; } if (false) {
         el("ocrStatus").textContent = "⚠️ Doublon ignoré : " + fmtCode(clean);
         return true;
       }
@@ -255,7 +288,7 @@
             return;
           }
           el("liveCandidate").textContent = cand ? fmtCode(cand) : "";
-          if (cand && cand === lastRead) { sameCount++; } else { lastRead = cand; sameCount = cand ? 1 : 0; } if (cand && sameCount >= 3) {
+          if (cand && cards.some(x => x.code === cand)) { if (lastRead !== "DUP_" + cand) { acceptCode(cand, "DUP"); lastRead = "DUP_" + cand; sameCount = 0; } setTimeout(scanLoop, 140); return; } if (cand && cand === lastRead) { sameCount++; } else { lastRead = cand; sameCount = cand ? 1 : 0; } if (cand && sameCount >= 3) {
             acceptCode(cand, "CAM");
             lastRead = ""; sameCount = 0; }
         } catch (err) { el("ocrStatus").textContent = "Erreur OCR : " + (err?.message || err); scanning = false; }
