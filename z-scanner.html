@@ -6,7 +6,7 @@
   <title>Z-Scanner — Cartes Idoom 14 & 16 Chiffres</title>
   <link rel="manifest" href="/z-scanner-manifest.json">
   <meta name="theme-color" content="#0d3b7a">
-  <script src="https://jsdelivr.net"></script>
+  <script src="https://unpkg.com"></script>
   <style>
     :root { --bg:#070612; --card:#100e2a; --line:rgba(255,255,255,.15); --text:#f8fafc; --muted:#94a3b8; --green:#10b981; --blue:#2563eb; --gold:#f59e0b; --red:#ef4444; }
     * { box-sizing:border-box; }
@@ -288,7 +288,6 @@
         </div>`).join("") : '<p style="color:#94a3b8;font-size:13px">Aucune carte scannée pour le moment.</p>';
     }
     renderList();
-    go run main.go
-  </script>
+    </script>
 </body>
 </html>
