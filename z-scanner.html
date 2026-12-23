@@ -31,7 +31,7 @@
     .btn.red { border-color:rgba(239,68,68,.5); color:#fca5a5; }
     select,input { padding:10px 12px; border-radius:10px; border:1px solid var(--line); background:#09081c; color:#fff; font-size:14px; }
     .status-bar { margin-top:10px; padding:10px 12px; border-radius:10px; background:rgba(255,255,255,.05); font-size:13px; display:flex; justify-content:space-between; align-items:center; gap:8px; }
-    .code-item { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:10px 12px; border:1px solid var(--line); border-radius:11px; margin-bottom:8px; background:rgba(255,255,255,.03); }
+    .cards-scroll { max-height:285px; overflow-y:auto; padding-right:2px; } .code-item { display:flex; justify-content:space-between; align-items:center; gap:6px; padding:7px 10px; border:1px solid var(--line); border-radius:9px; margin-bottom:6px; background:rgba(255,255,255,.03); }
     .code-val { font-family:ui-monospace,Consolas,monospace; font-size:16px; font-weight:800; letter-spacing:1px; color:#6ee7b7; }
     .ticket { display:none; }
     @media print {
@@ -100,7 +100,7 @@
           <button type="button" class="btn red" id="clearBtn">&#x1F5D1;</button>
         </div>
       </div>
-      <div id="cardsList"></div>
+      <input id="searchCard" placeholder="&#x1F50D; Rechercher parmi les cartes scannées..." oninput="renderList()" style="width:100%;margin-bottom:8px;padding:8px 10px;font-size:13px"><div id="cardsList" class="cards-scroll"></div>
     </section>
   </main>
 
@@ -321,16 +321,20 @@
     el("clearBtn").onclick = () => { if (cards.length && confirm("Vider la liste des cartes scannées ?")) { cards = []; saveLocal(); } };
 
     function renderList() {
-      el("cardCount").textContent = cards.length; const totDa = cards.reduce((s, x) => s + (parseInt((x.amount||"").replace(/\D/g,""), 10) || 0), 0); el("totalDa").textContent = totDa.toLocaleString("fr-FR") + " DA";
-      el("cardsList").innerHTML = cards.length ? cards.map((c, i) => `
+      el("cardCount").textContent = cards.length;
+      const totDa = cards.reduce((s, x) => s + (parseInt((x.amount||"").replace(/\D/g,""), 10) || 0), 0);
+      el("totalDa").textContent = totDa.toLocaleString("fr-FR") + " DA";
+      const q = (el("searchCard")?.value || "").replace(/\s+/g, "");
+      const shown = cards.map((c, idx) => ({ c, idx })).filter(({ c }) => !q || c.code.includes(q) || c.amount.toLowerCase().includes(q.toLowerCase()));
+      el("cardsList").innerHTML = shown.length ? shown.map(({ c, idx }) => `
         <div class="code-item">
-          <div><div class="code-val">${fmtCode(c.code)}</div><small style="color:#94a3b8">${c.digits} chiffres · ${c.amount} · ${c.at}</small></div>
-          <div style="display:flex;gap:6px">
-            <button type="button" class="btn" style="padding:6px 10px" onclick="navigator.clipboard?.writeText('${c.code}')">&#x1F4CB;</button>
-            <button type="button" class="btn gold" style="padding:6px 10px" onclick="printOne(${i})">&#x1F5A8;</button>
-            <button type="button" class="btn red" style="padding:6px 10px" onclick="cards.splice(${i},1);saveLocal()">✕</button>
+          <div style="min-width:0"><div class="code-val" style="font-size:14.5px"><span style="color:#94a3b8;font-size:11px">#${cards.length - idx}</span> ${fmtCode(c.code)}</div><small style="color:#94a3b8;font-size:11px">${c.digits}ch · ${c.amount} · ${c.at}</small></div>
+          <div style="display:flex;gap:4px;flex-shrink:0">
+            <button type="button" class="btn" style="padding:5px 8px;font-size:12px" onclick="navigator.clipboard?.writeText('${c.code}')">&#x1F4CB;</button>
+            <button type="button" class="btn gold" style="padding:5px 8px;font-size:12px" onclick="printOne(${idx})">&#x1F5A8;</button>
+            <button type="button" class="btn red" style="padding:5px 8px;font-size:12px" onclick="cards.splice(${idx},1);saveLocal()">✕</button>
           </div>
-        </div>`).join("") : '<p style="color:#94a3b8;font-size:13px">Aucune carte scannée pour le moment.</p>';
+        </div>`).join("") : '<p style="color:#94a3b8;font-size:13px;margin:6px 0">Aucune carte correspondante.</p>';
     }
     renderList();
     </script>
