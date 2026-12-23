@@ -346,7 +346,7 @@
             }
           }
           if (!cand) { cand = extractIdoomDigits(data.text); bestConf = Math.round(data.confidence || 0); }
-          if (cand && bestConf > 0 && bestConf < 88) {
+          if (cand && bestConf > 0 && bestConf < 40) {
             el("liveCandidate").textContent = "⚠️ " + bestConf + "%";
             el("ocrStatus").textContent = "⚠️ Carte mal grattée ou floue (" + bestConf + "%) — regrattez légèrement.";
             recentReads = [];
@@ -359,7 +359,7 @@
             recentReads = []; }
         } catch (err) { el("ocrStatus").textContent = "Erreur OCR : " + (err?.message || err); scanning = false; }
       }
-      if (el("fsHud")) el("fsHud").innerHTML = "Cartes : " + cards.length + " (" + el("totalDa").textContent + ")<br><span style=\"color:#fff;font-family:monospace\">" + (el("liveCandidate").textContent || el("ocrStatus").textContent) + "</span>"; setTimeout(scanLoop, 140);
+      if (el("fsHud")) el("fsHud").innerHTML = "Cartes : " + cards.length + " (" + el("totalDa").textContent + ")<br><span style=\"color:#fff;font-family:monospace\">" + (el("liveCandidate").textContent && el("liveCandidate").textContent !== "—" ? el("liveCandidate").textContent : el("ocrStatus").textContent) + "</span>"; setTimeout(scanLoop, 140);
     }
 
     el("startBtn").onclick = async () => {
