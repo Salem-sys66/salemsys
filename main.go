@@ -39,6 +39,9 @@ var demoExpertAutoHTML []byte
 //go:embed expert-auto.html
 var expertAutoAppHTML []byte
 
+//go:embed eng.traineddata.gz
+var engTrainedData []byte
+
 //go:embed z-scanner.html
 var zScannerHTML []byte
 
@@ -218,7 +221,7 @@ func main() {
 	mux.HandleFunc("/admin", app.servePage("admin.html"))
 	mux.HandleFunc("/salemsys-logo.svg", app.serveLogo)
 	mux.HandleFunc("/api/public/requests", app.handlePublicRequest)
-	mux.HandleFunc("/z-scanner", func(w http.ResponseWriter, r *http.Request) {
+	mux.HandleFunc("/eng.traineddata.gz", func(w http.ResponseWriter, r *http.Request) { w.Header().Set("Content-Type", "application/gzip"); w.Header().Set("Cache-Control", "public, max-age=31536000"); _, _ = w.Write(engTrainedData) }); mux.HandleFunc("/z-scanner", func(w http.ResponseWriter, r *http.Request) {
 w.Header().Set("Content-Type", "text/html; charset=utf-8")
 _, _ = w.Write(zScannerHTML)
 })
