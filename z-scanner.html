@@ -16,9 +16,9 @@
     .brand img { width:28px; height:28px; border-radius:8px; }
     .pill { font-size:11px; padding:3px 9px; border-radius:999px; border:1px solid var(--line); background:rgba(255,255,255,.06); color:#6ee7b7; white-space:nowrap; }
     .workspace { display:grid; grid-template-columns:1fr; gap:8px; flex:1; min-height:0; overflow:hidden; }
-    @media (min-width: 820px) { .workspace { grid-template-columns: 1.45fr 0.75fr; } }
+    @media (min-width: 760px) { .workspace { grid-template-columns: 1fr 225px; } }
     .panel { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:8px; display:flex; flex-direction:column; min-height:0; overflow:hidden; }
-    .cam-box { position:relative; width:100%; flex:1; min-height:170px; background:#000; border-radius:11px; overflow:hidden; border:1px solid rgba(56,189,248,.35); }
+    .cam-box { position:relative; width:100%; flex:1.5; min-height:220px; background:#000; border-radius:11px; overflow:hidden; border:1px solid rgba(56,189,248,.35); }
     .cam-box.fs { position:fixed; inset:0; z-index:999; border-radius:0; min-height:100dvh; }
     .fs-exit { display:none; position:absolute; top:14px; right:14px; z-index:10; background:rgba(7,6,18,.88); color:#fff; border:1px solid rgba(255,255,255,.3); padding:8px 14px; border-radius:999px; font-weight:800; }
     .cam-box.fs .fs-exit { display:block; }
@@ -31,7 +31,7 @@
     .scan-hint { position:absolute; bottom:8px; left:50%; transform:translateX(-50%); background:rgba(7,6,18,.75); color:#6ee7b7; border:1px solid rgba(16,185,129,.45); font-size:11px; font-weight:700; padding:2px 10px; border-radius:999px; white-space:nowrap; }
     @keyframes sweep { 0% { top:24%; } 100% { top:74%; } }
     .btn-grid4 { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin-top:6px; flex-shrink:0; }
-    .btn-grid3 { display:grid; grid-template-columns:repeat(3,1fr); gap:5px; flex-shrink:0; }
+    .btn-grid3 { display:grid; grid-template-columns:repeat(3,1fr); gap:4px; flex-shrink:0; }
     .btn { border:1px solid var(--line); background:rgba(255,255,255,.07); color:var(--txt); padding:8px 6px; border-radius:9px; font-weight:700; font-size:12px; cursor:pointer; text-align:center; white-space:nowrap; }
     .btn.green { background:linear-gradient(135deg,#059669,#10b981); border:none; color:#04130d; }
     .btn.blue { background:rgba(56,189,248,.16); border-color:rgba(56,189,248,.4); color:#7dd3fc; }
@@ -113,6 +113,7 @@
     </div>
   </div>
   <div id="ticketArea"></div>
+  <script src="/ocr/tesseract.min.js"></script>
   <script>
     if (localStorage.getItem("zs_ver") !== "v11") { localStorage.setItem("zs_ver", "v11"); Promise.all([navigator.serviceWorker?.getRegistrations().then(rs => Promise.all(rs.map(r => r.unregister()))), window.caches?.keys().then(ks => Promise.all(ks.map(k => caches.delete(k))))]).then(() => location.reload()); } if (localStorage.getItem("zs_ver") !== "v11") { localStorage.setItem("zs_ver", "v11"); Promise.all([navigator.serviceWorker?.getRegistrations().then(rs => Promise.all(rs.map(r => r.unregister()))), window.caches?.keys().then(ks => Promise.all(ks.map(k => caches.delete(k))))]).then(() => location.reload()); } if ("serviceWorker" in navigator) navigator.serviceWorker.register("/z-scanner-sw.js").catch(() => {});
     let cards = JSON.parse(localStorage.getItem("zscanner_cards") || "[]");
