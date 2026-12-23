@@ -43,7 +43,7 @@
 </head>
 <body>
   <header class="top">
-    <div class="logo"><span>&#x26A1; Z-Scanner</span><span class="pill">IDOOM 14 & 16</span></div>
+    <div class="logo"><span><img src="/salemsys-logo.svg" alt="ZS" style="width:30px;height:30px;border-radius:8px;vertical-align:middle;margin-right:6px"> Z-Scanner</span><span class="pill">IDOOM 14 & 16</span></div>
     <span class="pill" id="netBadge">Hors-ligne prêt</span>
   </header>
 
@@ -69,10 +69,18 @@
         <div class="scan-overlay"><div class="laser-line" id="laserLine"></div><div class="scan-hint">Balayage actif • Passez la carte Idoom devant la caméra</div></div>
       </div>
 
-      <div class="row">
-        <button type="button" class="btn green" id="startBtn">&#x1F4F7; Démarrer Caméra</button>
-        <button type="button" class="btn" onclick="el('camBox').classList.toggle('fs'); if (el('camBox').classList.contains('fs') && !scanning) el('startBtn').click();">&#x26F6; Plein écran</button><button type="button" class="btn" id="torchBtn">&#x1F526; Torche</button>
-        <label class="btn blue" style="margin:0">&#x1F5BC; Photo<input type="file" id="fileInput" accept="image/*" hidden></label>
+            <div class="btn-grid4">
+        <button type="button" class="btn green" id="startBtn">&#x1F4F7; Caméra</button>
+        <button type="button" class="btn" onclick="el('camBox').classList.toggle('fs'); if (el('camBox').classList.contains('fs') && !scanning) el('startBtn').click();">&#x26F6; Plein écran</button>
+        <button type="button" class="btn" id="torchBtn">&#x1F526; Torche</button>
+        <label class="btn blue" style="margin:0;cursor:pointer">&#x1F4F8; Photo<input type="file" id="photoInput" accept="image/*" capture="environment" hidden></label>
+      </div>
+      <div class="status-bar" id="ocrStatus">Prêt. Cliquez sur Caméra ou Plein écran.</div>
+      <div class="btn-grid4">
+        <button type="button" class="btn blue" id="btConnectBtn">&#x1F4E1; Impr. BT</button>
+        <label class="btn" style="display:flex;align-items:center;justify-content:center;gap:4px;margin:0;cursor:pointer"><input type="checkbox" id="autoPrintTpe" style="width:auto;margin:0"> Auto-TPE</label>
+        <button type="button" class="btn gold" id="exportTxtBtn">&#x1F4BE; TXT</button>
+        <button type="button" class="btn green" id="exportCsvBtn">&#x1F4CA; CSV</button>
       </div>
 
       <div class="status-bar">
@@ -95,7 +103,6 @@
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px">
         <h3 style="margin:0">Cartes (<span id="cardCount">0</span>) · <span id="totalDa" style="color:#6ee7b7">0 DA</span></h3>
         <div style="display:flex;gap:6px">
-          <button type="button" class="btn gold" id="exportTxtBtn">TXT</button><button type="button" class="btn green" id="exportCsvBtn">CSV</button>
           <button type="button" class="btn" id="printAllBtn">&#x1F5A8; Ticket Kiosque</button>
           <button type="button" class="btn red" id="clearBtn">&#x1F5D1;</button>
         </div>
