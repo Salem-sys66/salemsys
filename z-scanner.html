@@ -19,7 +19,7 @@
     .cam-box { position:relative; width:100%; border-radius:12px; overflow:hidden; background:#000; aspect-ratio:16/10; }
     video { width:100%; height:100%; object-fit:cover; display:block; }
         .scan-overlay { position:absolute; inset:0; pointer-events:none; overflow:hidden; }
-    .laser-line { position:absolute; left:6%; right:6%; top:22%; height:3px; background:linear-gradient(90deg,transparent,#10b981,#6ee7b7,#10b981,transparent); box-shadow:0 0 14px #10b981, 0 0 28px #10b981; border-radius:999px; animation:sweep 1.8s ease-in-out infinite alternate; }
+    .laser-line { position:absolute; left:12%; right:12%; top:22%; height:3px; background:linear-gradient(90deg,transparent,#10b981,#6ee7b7,#10b981,transparent); box-shadow:0 0 14px #10b981, 0 0 28px #10b981; border-radius:999px; animation:sweep 1.8s ease-in-out infinite alternate; }
     .laser-line.hit { background:#34d399; height:5px; box-shadow:0 0 24px #34d399; }
     .scan-hint { position:absolute; bottom:10px; left:50%; transform:translateX(-50%); background:rgba(7,6,18,.72); color:#6ee7b7; border:1px solid rgba(16,185,129,.45); font-size:11.5px; font-weight:700; padding:3px 12px; border-radius:999px; white-space:nowrap; }
     @keyframes sweep { 0% { top:22%; } 100% { top:76%; } }
@@ -193,7 +193,7 @@
     }
 
     function preprocessROI(sourceEl, sw, sh) {
-      const rx = Math.round(sw * 0.06), ry = Math.round(sh * 0.30), rw = Math.round(sw * 0.88), rh = Math.round(sh * 0.40);
+      const rx = Math.round(sw * 0.12), ry = Math.round(sh * 0.35), rw = Math.round(sw * 0.76), rh = Math.round(sh * 0.30);
       const scale = Math.min(1.8, 720 / rw);
       const c = el("procCanvas");
       c.width = Math.round(rw * scale); c.height = Math.round(rh * scale);
