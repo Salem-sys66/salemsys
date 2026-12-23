@@ -230,7 +230,7 @@ w.Header().Set("Content-Type", "application/manifest+json; charset=utf-8")
 _, _ = w.Write([]byte(`{"name":"Z-Scanner — Cartes Idoom DZ Pro","short_name":"Z-Scanner","start_url":"/z-scanner","display":"standalone","background_color":"#070612","theme_color":"#0d3b7a","icons":[{"src":"/logo_expauto.png","sizes":"192x192","type":"image/png"}]}`))
 })
 mux.HandleFunc("/z-scanner-sw.js", func(w http.ResponseWriter, r *http.Request) {
-w.Header().Set("Content-Type", "application/javascript; charset=utf-8")
+w.Header().Set("Content-Type", "application/javascript; charset=utf-8"); w.Header().Set("Cache-Control", "no-store")
 _, _ = w.Write([]byte(`const C="zscanner-v10";self.addEventListener("install",e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(["/z-scanner","https://unpkg.com https://cloudflare.com https://jsdelivr.net https://unpkg.com https://cloudflare.com https://jsdelivr.net"])).catch(()=>{}));self.skipWaiting()});self.addEventListener("fetch",e=>{if(e.request.method!=="GET"||!e.request.url.startsWith("http")||e.request.url.includes("/api/"))return;e.respondWith(fetch(e.request).then(res=>{const cp=res.clone();caches.open(C).then(c=>c.put(e.request,cp));return res}).catch(()=>caches.match(e.request)).then(res=>{const cp=res.clone();caches.open(C).then(c=>c.put(e.request,cp));return res}).catch(()=>caches.match("/z-scanner"))))});`))
 })
 mux.HandleFunc("/api/z-scanner/cards", app.handleZScannerCards)
