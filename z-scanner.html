@@ -346,7 +346,7 @@
             }
           }
           if (!cand) { cand = extractIdoomDigits(data.text); bestConf = Math.round(data.confidence || 0); }
-          if (cand && bestConf > 0 && bestConf < 45) {
+          if (cand && bestConf > 0 && bestConf < 25) {
             el("liveCandidate").textContent = "⚠️ " + bestConf + "%";
             el("ocrStatus").textContent = "⚠️ Carte mal grattée ou floue (" + bestConf + "%) — regrattez légèrement.";
             lastRead = ""; sameCount = 0;
