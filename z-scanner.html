@@ -332,7 +332,7 @@
             if (okLen && (ln.confidence || 0) >= bestConf) { cand = digits; bestConf = Math.round(ln.confidence || 0); }
           }
           if (!cand) { cand = extractIdoomDigits(data.text); bestConf = Math.round(data.confidence || 0); }
-          if (cand && bestConf > 0 && bestConf < 88) {
+          if (cand && bestConf > 0 && bestConf < 45) {
             el("liveCandidate").textContent = "⚠️ " + bestConf + "%";
             el("ocrStatus").textContent = "⚠️ Carte mal grattée ou floue (" + bestConf + "%) — regrattez légèrement.";
             lastRead = "";
