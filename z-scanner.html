@@ -163,7 +163,7 @@
         const cnt = el("cardsList").querySelectorAll(".code-item").length;
         el("ocrStatus").textContent = "🎙️ « " + (digits || spoken) + " » → " + cnt + " résultat(s)";
       };
-      rec.onerror = () => { el("ocrStatus").textContent = "🎙️ Micro non entendu, réessayez."; };
+      rec.onerror = e => { el("ocrStatus").textContent = "🎙️ Micro : " + (e?.error || "non entendu"); };
       rec.onend = () => { el("voiceSearchBtn").textContent = "🎙️"; };
       rec.start();
     };
