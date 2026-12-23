@@ -326,16 +326,30 @@
           const { data } = await w.recognize(canvas);
           let cand = "", bestConf = 0;
           const mode = el("digitMode").value;
-          for (const ln of (data.lines || [])) {
-            const digits = (ln.text || "").replace(/\D/g, "");
-            const okLen = mode === "14" ? digits.length === 14 : mode === "16" ? digits.length === 16 : (digits.length === 16 || digits.length === 14);
-            if (okLen && (ln.confidence || 0) >= bestConf) { cand = digits; bestConf = Math.round(ln.confidence || 0); }
+          const words = (data.words || []).map(wd => ({ d: (wd.text || "").replace(/\D/g, ""), c: wd.confidence || 0, y: (wd.bbox?.y0 || 0), x: (wd.bbox?.x0 || 0) })).filter(wd => wd.d.length >= 1 && wd.d.length <= 6);
+          words.sort((a, b) => (Math.abs(a.y - b.y) < 28 ? a.x - b.x : a.y - b.y));
+          const rows = [];
+          for (const wd of words) {
+            const last = rows[rows.length - 1];
+            if (last && Math.abs(wd.y - last.y) < 28) { last.d += wd.d; last.c = Math.min(last.c, wd.c); }
+            else rows.push({ d: wd.d, c: wd.c, y: wd.y });
+          }
+          for (const r of rows) {
+            const okLen = mode === "14" ? r.d.length === 14 : mode === "16" ? r.d.length === 16 : (r.d.length === 16 || r.d.length === 14);
+            if (okLen && r.c >= bestConf) { cand = r.d; bestConf = Math.round(r.c); }
+          }
+          if (!cand) {
+            for (const ln of (data.lines || [])) {
+              const digits = (ln.text || "").replace(/\D/g, "");
+              const okLen = mode === "14" ? digits.length === 14 : mode === "16" ? digits.length === 16 : (digits.length === 16 || digits.length === 14);
+              if (okLen && (ln.confidence || 0) >= bestConf) { cand = digits; bestConf = Math.round(ln.confidence || 0); }
+            }
           }
           if (!cand) { cand = extractIdoomDigits(data.text); bestConf = Math.round(data.confidence || 0); }
           if (cand && bestConf > 0 && bestConf < 45) {
             el("liveCandidate").textContent = "⚠️ " + bestConf + "%";
             el("ocrStatus").textContent = "⚠️ Carte mal grattée ou floue (" + bestConf + "%) — regrattez légèrement.";
-            lastRead = "";
+            lastRead = ""; sameCount = 0;
             setTimeout(scanLoop, 160);
             return;
           }
