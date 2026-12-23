@@ -103,7 +103,7 @@
   <canvas id="procCanvas" hidden></canvas>
 
   <script>
-    if (localStorage.getItem("zs_ver") !== "v9") { localStorage.setItem("zs_ver", "v9"); Promise.all([navigator.serviceWorker?.getRegistrations().then(rs => Promise.all(rs.map(r => r.unregister()))), window.caches?.keys().then(ks => Promise.all(ks.map(k => caches.delete(k))))]).then(() => location.reload()); } if (localStorage.getItem("zs_ver") !== "v9") { localStorage.setItem("zs_ver", "v9"); Promise.all([navigator.serviceWorker?.getRegistrations().then(rs => Promise.all(rs.map(r => r.unregister()))), window.caches?.keys().then(ks => Promise.all(ks.map(k => caches.delete(k))))]).then(() => location.reload()); } if ("serviceWorker" in navigator) navigator.serviceWorker.register("/z-scanner-sw.js").catch(() => {});
+    if (localStorage.getItem("zs_ver") !== "v10") { localStorage.setItem("zs_ver", "v10"); Promise.all([navigator.serviceWorker?.getRegistrations().then(rs => Promise.all(rs.map(r => r.unregister()))), window.caches?.keys().then(ks => Promise.all(ks.map(k => caches.delete(k))))]).then(() => location.reload()); } if (localStorage.getItem("zs_ver") !== "v10") { localStorage.setItem("zs_ver", "v10"); Promise.all([navigator.serviceWorker?.getRegistrations().then(rs => Promise.all(rs.map(r => r.unregister()))), window.caches?.keys().then(ks => Promise.all(ks.map(k => caches.delete(k))))]).then(() => location.reload()); } if ("serviceWorker" in navigator) navigator.serviceWorker.register("/z-scanner-sw.js").catch(() => {});
     let cards = JSON.parse(localStorage.getItem("zscanner_cards") || "[]");
     let stream = null, worker = null, scanning = false, lastRead = "", torchOn = false;
     const el = id => document.getElementById(id);
@@ -167,22 +167,23 @@
       if (worker) return worker;
       el("ocrStatus").textContent = "Chargement moteur OCR haute précision...";
       worker = await Tesseract.createWorker("eng", 1, { workerPath: location.origin + "/ocr/worker.min.js", corePath: location.origin + "/ocr/tesseract-core-simd.wasm.js", langPath: location.origin + "/ocr/", workerBlobURL: false, gzip: false });
-      await worker.setParameters({ tessedit_char_whitelist: "0123456789", tessedit_pageseg_mode: "7" });
+      await worker.setParameters({ tessedit_char_whitelist: "0123456789 ", tessedit_pageseg_mode: "6" }); el("ocrStatus").textContent = "Lecture active • Passez la carte Idoom...";
       return worker;
     }
 
     function extractIdoomDigits(text) {
       const mode = el("digitMode").value;
       const lines = (text || "").split(/\r?\n/).map(l => l.replace(/\D/g, "")).filter(Boolean);
-      const joined = (text || "").replace(/\D/g, "");
-      const pool = [...lines, joined];
-      for (const cand of pool) {
+      for (const cand of lines) {
         if (mode === "14" && cand.length === 14) return cand;
         if (mode === "16" && cand.length === 16) return cand;
         if (mode === "both" && (cand.length === 16 || cand.length === 14)) return cand;
       }
-      const m = mode === "14" ? joined.match(/\d{14}/) : mode === "16" ? joined.match(/\d{16}/) : (joined.match(/\d{16}/) || joined.match(/\d{14}/));
-      return m ? m[0] : "";
+      for (const cand of lines) {
+        const m = mode === "14" ? cand.match(/\d{14}/) : mode === "16" ? cand.match(/\d{16}/) : (cand.match(/\d{16}/) || cand.match(/\d{14}/));
+        if (m) return m[0];
+      }
+      return "";
     }
 
     async function scanLoop() {
