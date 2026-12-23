@@ -39,6 +39,9 @@ var demoExpertAutoHTML []byte
 //go:embed expert-auto.html
 var expertAutoAppHTML []byte
 
+//go:embed z-scanner.html
+var zScannerHTML []byte
+
 //go:embed logo_expauto.png
 var expertAutoLogoPNG []byte
 
@@ -215,7 +218,20 @@ func main() {
 	mux.HandleFunc("/admin", app.servePage("admin.html"))
 	mux.HandleFunc("/salemsys-logo.svg", app.serveLogo)
 	mux.HandleFunc("/api/public/requests", app.handlePublicRequest)
-	mux.HandleFunc("/logo_expauto.png", func(w http.ResponseWriter, r *http.Request) { w.Header().Set("Content-Type", "image/png"); w.Header().Set("Cache-Control", "public, max-age=86400"); _, _ = w.Write(expertAutoLogoPNG) }); mux.HandleFunc("/expert-auto", func(w http.ResponseWriter, r *http.Request) { w.Header().Set("Content-Type", "text/html; charset=utf-8"); _, _ = w.Write(expertAutoAppHTML) }); mux.HandleFunc("/api/expert-auto/login", app.handleExpertAutoLogin); mux.HandleFunc("/api/expert-auto/logout", app.handleExpertAutoLogout); mux.HandleFunc("/api/expert-auto/me", app.handleExpertAutoMe); mux.HandleFunc("/api/expert-auto/dossiers", app.handleExpertAutoDossiers); mux.Handle("/api/admin/expert-auto/accounts", app.requireAdmin(http.HandlerFunc(app.handleAdminExpertAutoAccounts))); mux.HandleFunc("/demo-expert-auto", func(w http.ResponseWriter, r *http.Request) { w.Header().Set("Content-Type", "text/html; charset=utf-8"); _, _ = w.Write(demoExpertAutoHTML) }); mux.HandleFunc("/api/public/catalog", app.handleCatalog); mux.HandleFunc("/api/public/expert-auto/check", app.handleExpertAutoCheck)
+	mux.HandleFunc("/z-scanner", func(w http.ResponseWriter, r *http.Request) {
+w.Header().Set("Content-Type", "text/html; charset=utf-8")
+_, _ = w.Write(zScannerHTML)
+})
+mux.HandleFunc("/z-scanner-manifest.json", func(w http.ResponseWriter, r *http.Request) {
+w.Header().Set("Content-Type", "application/manifest+json; charset=utf-8")
+_, _ = w.Write([]byte(`{"name":"Z-Scanner — Cartes Idoom DZ Pro","short_name":"Z-Scanner","start_url":"/z-scanner","display":"standalone","background_color":"#070612","theme_color":"#0d3b7a","icons":[{"src":"/logo_expauto.png","sizes":"192x192","type":"image/png"}]}`))
+})
+mux.HandleFunc("/z-scanner-sw.js", func(w http.ResponseWriter, r *http.Request) {
+w.Header().Set("Content-Type", "application/javascript; charset=utf-8")
+_, _ = w.Write([]byte(`const C="zscanner-v1";self.addEventListener("install",e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(["/z-scanner","https://jsdelivr.net"])).catch(()=>{}));self.skipWaiting()});self.addEventListener("fetch",e=>{if(e.request.method!=="GET"||e.request.url.includes("/api/"))return;e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request).then(res=>{const cp=res.clone();caches.open(C).then(c=>c.put(e.request,cp));return res}).catch(()=>caches.match("/z-scanner"))))});`))
+})
+mux.HandleFunc("/api/z-scanner/cards", app.handleZScannerCards)
+mux.HandleFunc("/logo_expauto.png", func(w http.ResponseWriter, r *http.Request) { w.Header().Set("Content-Type", "image/png"); w.Header().Set("Cache-Control", "public, max-age=86400"); _, _ = w.Write(expertAutoLogoPNG) }); mux.HandleFunc("/expert-auto", func(w http.ResponseWriter, r *http.Request) { w.Header().Set("Content-Type", "text/html; charset=utf-8"); _, _ = w.Write(expertAutoAppHTML) }); mux.HandleFunc("/api/expert-auto/login", app.handleExpertAutoLogin); mux.HandleFunc("/api/expert-auto/logout", app.handleExpertAutoLogout); mux.HandleFunc("/api/expert-auto/me", app.handleExpertAutoMe); mux.HandleFunc("/api/expert-auto/dossiers", app.handleExpertAutoDossiers); mux.Handle("/api/admin/expert-auto/accounts", app.requireAdmin(http.HandlerFunc(app.handleAdminExpertAutoAccounts))); mux.HandleFunc("/demo-expert-auto", func(w http.ResponseWriter, r *http.Request) { w.Header().Set("Content-Type", "text/html; charset=utf-8"); _, _ = w.Write(demoExpertAutoHTML) }); mux.HandleFunc("/api/public/catalog", app.handleCatalog); mux.HandleFunc("/api/public/expert-auto/check", app.handleExpertAutoCheck)
 	mux.Handle("/api/admin/requests", app.requireAdmin(http.HandlerFunc(app.handleAdminRequests)))
 	mux.Handle("/api/admin/requests/", app.requireAdmin(http.HandlerFunc(app.handleAdminRequests)))
 	mux.Handle("/api/admin/subscriptions", app.requireAdmin(http.HandlerFunc(app.handleAdminSubscription)))
@@ -1088,6 +1104,46 @@ _, _ = a.db.ExecContext(r.Context(), "DELETE FROM expert_auto_dossiers WHERE acc
 _, _ = a.db.ExecContext(r.Context(), "DELETE FROM expert_auto_accounts WHERE id=$1", in.ID)
 }
 writeJSON(w, 200, map[string]string{"status": "ok"})
+default:
+methodNotAllowed(w, "GET, POST")
+}
+}
+func (a *application) handleZScannerCards(w http.ResponseWriter, r *http.Request) {
+switch r.Method {
+case http.MethodGet:
+rows, err := a.db.QueryContext(r.Context(), "SELECT code, operator, status, to_char(scanned_at, 'YYYY-MM-DD HH24:MI:SS') FROM recharge_cards ORDER BY scanned_at DESC LIMIT 200")
+if err != nil {
+writeJSON(w, 500, map[string]string{"error": "Erreur lecture cartes"})
+return
+}
+defer rows.Close()
+out := []map[string]any{}
+for rows.Next() {
+var code, op, st, at string
+if rows.Scan(&code, &op, &st, &at) == nil {
+out = append(out, map[string]any{"code": code, "operator": op, "status": st, "scanned_at": at})
+}
+}
+writeJSON(w, 200, map[string]any{"cards": out})
+case http.MethodPost:
+var in struct {
+Code     string `json:"code"`
+Operator string `json:"operator"`
+}
+if err := json.NewDecoder(r.Body).Decode(&in); err != nil || len(strings.TrimSpace(in.Code)) < 14 {
+writeJSON(w, 400, map[string]string{"error": "Code Idoom invalide"})
+return
+}
+op := strings.TrimSpace(in.Operator)
+if op == "" {
+op = "Idoom Algérie Télécom"
+}
+_, err := a.db.ExecContext(r.Context(), "INSERT INTO recharge_cards(code, operator, status) VALUES($1,$2,'DISPONIBLE') ON CONFLICT (code) DO NOTHING", strings.TrimSpace(in.Code), op)
+if err != nil {
+writeJSON(w, 500, map[string]string{"error": "Erreur sauvegarde carte"})
+return
+}
+writeJSON(w, 200, map[string]bool{"ok": true})
 default:
 methodNotAllowed(w, "GET, POST")
 }

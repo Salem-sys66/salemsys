@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <title>Z-Scanner — Cartes Idoom 14 & 16 Chiffres</title>
+  <link rel="manifest" href="/z-scanner-manifest.json">
+  <meta name="theme-color" content="#0d3b7a">
+  <script src="https://jsdelivr.net"></script>
+  <style>
+    :root { --bg:#070612; --card:#100e2a; --line:rgba(255,255,255,.15); --text:#f8fafc; --muted:#94a3b8; --green:#10b981; --blue:#2563eb; --gold:#f59e0b; --red:#ef4444; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:radial-gradient(circle at top,#171342,#070612 70%); color:var(--text); min-height:100vh; }
+    .top { display:flex; justify-content:space-between; align-items:center; padding:12px 16px; background:rgba(7,6,18,.95); border-bottom:1px solid var(--line); position:sticky; top:0; z-index:20; }
+    .logo { font-weight:900; font-size:18px; display:flex; align-items:center; gap:8px; }
+    .pill { font-size:11.5px; padding:4px 10px; border-radius:999px; background:rgba(16,185,129,.18); color:#6ee7b7; border:1px solid rgba(16,185,129,.4); font-weight:700; }
+    .wrap { max-width:760px; margin:14px auto; padding:0 12px 50px; }
+    .card { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:14px; margin-bottom:14px; }
+    .cam-box { position:relative; width:100%; border-radius:12px; overflow:hidden; background:#000; aspect-ratio:16/10; }
+    video { width:100%; height:100%; object-fit:cover; display:block; }
+    .roi-guide { position:absolute; left:10%; right:10%; top:34%; height:32%; border:3px solid #10b981; border-radius:10px; box-shadow:0 0 0 9999px rgba(0,0,0,.52); pointer-events:none; display:flex; align-items:flex-end; justify-content:center; padding-bottom:4px; }
+    .roi-guide span { background:rgba(16,185,129,.92); color:#052e16; font-size:11px; font-weight:800; padding:2px 8px; border-radius:999px; }
+    .row { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
+    .btn { padding:10px 14px; border-radius:10px; border:1px solid var(--line); background:rgba(255,255,255,.08); color:#fff; font-weight:700; cursor:pointer; font-size:13.5px; flex:1; text-align:center; }
+    .btn.green { background:linear-gradient(135deg,#059669,#10b981); border:none; }
+    .btn.blue { background:linear-gradient(135deg,#4f46e5,#2563eb); border:none; }
+    .btn.gold { background:linear-gradient(135deg,#d97706,#f59e0b); border:none; color:#09081c; }
+    .btn.red { border-color:rgba(239,68,68,.5); color:#fca5a5; }
+    select,input { padding:10px 12px; border-radius:10px; border:1px solid var(--line); background:#09081c; color:#fff; font-size:14px; }
+    .status-bar { margin-top:10px; padding:10px 12px; border-radius:10px; background:rgba(255,255,255,.05); font-size:13px; display:flex; justify-content:space-between; align-items:center; gap:8px; }
+    .code-item { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:10px 12px; border:1px solid var(--line); border-radius:11px; margin-bottom:8px; background:rgba(255,255,255,.03); }
+    .code-val { font-family:ui-monospace,Consolas,monospace; font-size:16px; font-weight:800; letter-spacing:1px; color:#6ee7b7; }
+    .ticket { display:none; }
+    @media print {
+      body * { visibility:hidden; }
+      .ticket, .ticket * { visibility:visible; }
+      .ticket { display:block; position:fixed; left:0; top:0; width:72mm; font-family:monospace; color:#000; background:#fff; padding:4mm; font-size:12px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <div class="logo"><span>&#x26A1; Z-Scanner</span><span class="pill">IDOOM 14 & 16</span></div>
+    <span class="pill" id="netBadge">Hors-ligne prêt</span>
+  </header>
+
+  <main class="wrap">
+    <section class="card">
+      <div class="row" style="margin-top:0;margin-bottom:10px">
+        <select id="digitMode" style="flex:2">
+          <option value="both">Format : Idoom 14 et 16 chiffres (Auto)</option>
+          <option value="14">Format : Idoom 14 chiffres uniquement</option>
+          <option value="16">Format : Idoom 16 chiffres uniquement</option>
+        </select>
+        <select id="valDa" style="flex:1">
+          <option value="500 DA">500 DA</option>
+          <option value="1000 DA">1 000 DA</option>
+          <option value="1500 DA">1 500 DA</option>
+          <option value="2000 DA" selected>2 000 DA</option>
+          <option value="3000 DA">3 000 DA</option>
+        </select>
+      </div>
+
+      <div class="cam-box">
+        <video id="video" autoplay playsinline muted></video>
+        <div class="roi-guide"><span>Placez uniquement le code gratté ici</span></div>
+      </div>
+
+      <div class="row">
+        <button type="button" class="btn green" id="startBtn">&#x1F4F7; Démarrer Caméra</button>
+        <button type="button" class="btn" id="torchBtn">&#x1F526; Torche</button>
+        <label class="btn blue" style="margin:0">&#x1F5BC; Photo<input type="file" id="fileInput" accept="image/*" hidden></label>
+      </div>
+
+      <div class="status-bar">
+        <span id="ocrStatus">Prêt. Cliquez sur Démarrer Caméra.</span>
+        <strong id="liveCandidate" style="font-family:monospace;color:#fbbf24"></strong>
+      </div>
+
+      <div class="row">
+        <input id="manualCode" placeholder="Saisie manuelle (14 ou 16 chiffres)..." maxlength="19" style="flex:2;font-family:monospace">
+        <button type="button" class="btn green" id="addManualBtn" style="flex:1">+ Ajouter</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px">
+        <h3 style="margin:0">Cartes scannées (<span id="cardCount">0</span>)</h3>
+        <div style="display:flex;gap:6px">
+          <button type="button" class="btn gold" id="exportTxtBtn">&#x1F4BE; Export TXT</button>
+          <button type="button" class="btn" id="printAllBtn">&#x1F5A8; Ticket Kiosque</button>
+          <button type="button" class="btn red" id="clearBtn">&#x1F5D1;</button>
+        </div>
+      </div>
+      <div id="cardsList"></div>
+    </section>
+  </main>
+
+  <div class="ticket" id="ticketArea"></div>
+  <canvas id="procCanvas" hidden></canvas>
+
+  <script>
+    if ("serviceWorker" in navigator) navigator.serviceWorker.register("/z-scanner-sw.js").catch(() => {});
+    let cards = JSON.parse(localStorage.getItem("zscanner_cards") || "[]");
+    let stream = null, worker = null, scanning = false, lastRead = "", torchOn = false;
+    const el = id => document.getElementById(id);
+
+    function beep() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = "sine"; o.frequency.value = 1150; g.gain.value = 0.15;
+        o.connect(g); g.connect(ctx.destination); o.start(); setTimeout(() => { o.stop(); ctx.close(); }, 120);
+      } catch {}
+      if (navigator.vibrate) navigator.vibrate(90);
+    }
+
+    const fmtCode = c => c.replace(/(.{4})/g, "$1 ").trim();
+
+    function saveLocal() {
+      localStorage.setItem("zscanner_cards", JSON.stringify(cards));
+      renderList();
+    }
+
+    function acceptCode(rawDigits, source = "OCR") {
+      const mode = el("digitMode").value;
+      const clean = (rawDigits || "").replace(/\D/g, "");
+      const okLen = mode === "14" ? clean.length === 14 : mode === "16" ? clean.length === 16 : (clean.length === 14 || clean.length === 16);
+      if (!okLen) return false;
+      if (cards.some(x => x.code === clean)) {
+        el("ocrStatus").textContent = "⚠️ Doublon ignoré : " + fmtCode(clean);
+        return true;
+      }
+      const item = { code: clean, digits: clean.length, amount: el("valDa").value, at: new Date().toLocaleTimeString("fr-FR") };
+      cards.unshift(item);
+      saveLocal();
+      beep();
+      el("ocrStatus").textContent = "✅ Validé (" + clean.length + " chiffres) : " + fmtCode(clean);
+      fetch("/api/z-scanner/cards", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ code: clean, operator: "Idoom " + item.amount, digits: clean.length }) }).catch(() => {});
+      return true;
+    }
+
+    function preprocessROI(sourceEl, sw, sh) {
+      const rx = Math.round(sw * 0.10), ry = Math.round(sh * 0.34), rw = Math.round(sw * 0.80), rh = Math.round(sh * 0.32);
+      const scale = 2.4;
+      const c = el("procCanvas");
+      c.width = Math.round(rw * scale); c.height = Math.round(rh * scale);
+      const ctx = c.getContext("2d");
+      ctx.drawImage(sourceEl, rx, ry, rw, rh, 0, 0, c.width, c.height);
+      const img = ctx.getImageData(0, 0, c.width, c.height), d = img.data;
+      let sum = 0;
+      for (let i = 0; i < d.length; i += 4) sum += 0.299 * d[i] + 0.587 * d[i+1] + 0.114 * d[i+2];
+      const thresh = (sum / (d.length / 4)) * 0.86;
+      for (let i = 0; i < d.length; i += 4) {
+        const g = 0.299 * d[i] + 0.587 * d[i+1] + 0.114 * d[i+2];
+        const v = g < thresh ? 0 : 255;
+        d[i] = d[i+1] = d[i+2] = v;
+      }
+      ctx.putImageData(img, 0, 0);
+      return c;
+    }
+
+    async function ensureWorker() {
+      if (worker) return worker;
+      el("ocrStatus").textContent = "Chargement moteur OCR haute précision...";
+      worker = await Tesseract.createWorker("eng");
+      await worker.setParameters({ tessedit_char_whitelist: "0123456789", tessedit_pageseg_mode: "7" });
+      return worker;
+    }
+
+    function extractIdoomDigits(text) {
+      const mode = el("digitMode").value;
+      const lines = (text || "").split(/\r?\n/).map(l => l.replace(/\D/g, "")).filter(Boolean);
+      const joined = (text || "").replace(/\D/g, "");
+      const pool = [...lines, joined];
+      for (const cand of pool) {
+        if (mode === "14" && cand.length === 14) return cand;
+        if (mode === "16" && cand.length === 16) return cand;
+        if (mode === "both" && (cand.length === 16 || cand.length === 14)) return cand;
+      }
+      const m = mode === "14" ? joined.match(/\d{14}/) : mode === "16" ? joined.match(/\d{16}/) : (joined.match(/\d{16}/) || joined.match(/\d{14}/));
+      return m ? m[0] : "";
+    }
+
+    async function scanLoop() {
+      if (!scanning) return;
+      const v = el("video");
+      if (v.readyState >= 2) {
+        try {
+          const w = await ensureWorker();
+          const canvas = preprocessROI(v, v.videoWidth, v.videoHeight);
+          const { data: { text } } = await w.recognize(canvas);
+          const cand = extractIdoomDigits(text);
+          el("liveCandidate").textContent = cand ? fmtCode(cand) : "";
+          if (cand && cand === lastRead) {
+            acceptCode(cand, "CAM");
+            lastRead = "";
+          } else {
+            lastRead = cand;
+          }
+        } catch {}
+      }
+      setTimeout(scanLoop, 320);
+    }
+
+    el("startBtn").onclick = async () => {
+      if (scanning) {
+        scanning = false;
+        if (stream) stream.getTracks().forEach(t => t.stop());
+        el("startBtn").textContent = "📷 Démarrer Caméra";
+        el("ocrStatus").textContent = "Caméra arrêtée.";
+        return;
+      }
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" }, width: { ideal: 1280 } }, audio: false });
+        el("video").srcObject = stream;
+        scanning = true;
+        el("startBtn").textContent = "⏹ Arrêter Caméra";
+        el("ocrStatus").textContent = "Lecture active (double vérification anti-faute)...";
+        scanLoop();
+      } catch (e) {
+        el("ocrStatus").textContent = "Caméra indisponible : " + e.message;
+      }
+    };
+
+    el("torchBtn").onclick = async () => {
+      if (!stream) return;
+      const track = stream.getVideoTracks()[0];
+      if (!track || !track.getCapabilities || !track.getCapabilities().torch) return;
+      torchOn = !torchOn;
+      await track.applyConstraints({ advanced: [{ torch: torchOn }] }).catch(() => {});
+    };
+
+    el("fileInput").onchange = async e => {
+      const f = e.target.files?.[0]; if (!f) return;
+      el("ocrStatus").textContent = "Analyse haute précision de l'image...";
+      const img = new Image();
+      img.onload = async () => {
+        const w = await ensureWorker();
+        const c = el("procCanvas"); c.width = img.width; c.height = img.height;
+        c.getContext("2d").drawImage(img, 0, 0);
+        const { data: { text } } = await w.recognize(c);
+        const cand = extractIdoomDigits(text);
+        if (!cand || !acceptCode(cand, "PHOTO")) el("ocrStatus").textContent = "Aucun code Idoom 14 ou 16 chiffres détecté.";
+      };
+      img.src = URL.createObjectURL(f);
+      e.target.value = "";
+    };
+
+    el("addManualBtn").onclick = () => {
+      if (acceptCode(el("manualCode").value, "MANUEL")) el("manualCode").value = "";
+      else el("ocrStatus").textContent = "Entrez exactement 14 ou 16 chiffres.";
+    };
+
+    window.printOne = idx => {
+      const c = cards[idx]; if (!c) return;
+      el("ticketArea").innerHTML = `<div style="text-align:center;font-weight:bold;border-bottom:1px dashed #000;padding-bottom:4px">Z-SCANNER • RECHARGE IDOOM</div><p>Montant : <strong>${c.amount}</strong><br>Format : ${c.digits} chiffres<br>Heure : ${c.at}</p><div style="font-size:15px;font-weight:bold;letter-spacing:1px;border:1px solid #000;padding:6px;text-align:center">${fmtCode(c.code)}</div><p style="font-size:10px;text-align:center;margin-top:6px">Composez *150*CODE# ou espace client AT</p>`;
+      window.print();
+    };
+
+    el("printAllBtn").onclick = () => {
+      if (!cards.length) return;
+      el("ticketArea").innerHTML = `<div style="text-align:center;font-weight:bold;border-bottom:1px dashed #000;padding-bottom:4px">LOT RECHARGES IDOOM (${cards.length})</div>` + cards.map((c,i) => `<div style="margin:6px 0;border-bottom:1px dotted #000;padding-bottom:4px">#${i+1} (${c.amount})<br><strong>${fmtCode(c.code)}</strong></div>`).join("");
+      window.print();
+    };
+
+    el("exportTxtBtn").onclick = () => {
+      if (!cards.length) return;
+      const txt = cards.map(c => `${c.code};${c.digits}ch;${c.amount};${c.at}`).join("\r\n");
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([txt], { type: "text/plain;charset=utf-8" }));
+      a.download = "Idoom_ZScanner_" + new Date().toISOString().slice(0,10) + ".txt";
+      a.click();
+    };
+
+    el("clearBtn").onclick = () => { if (cards.length && confirm("Vider la liste des cartes scannées ?")) { cards = []; saveLocal(); } };
+
+    function renderList() {
+      el("cardCount").textContent = cards.length;
+      el("cardsList").innerHTML = cards.length ? cards.map((c, i) => `
+        <div class="code-item">
+          <div><div class="code-val">${fmtCode(c.code)}</div><small style="color:#94a3b8">${c.digits} chiffres · ${c.amount} · ${c.at}</small></div>
+          <div style="display:flex;gap:6px">
+            <button type="button" class="btn" style="padding:6px 10px" onclick="navigator.clipboard?.writeText('${c.code}')">&#x1F4CB;</button>
+            <button type="button" class="btn gold" style="padding:6px 10px" onclick="printOne(${i})">&#x1F5A8;</button>
+            <button type="button" class="btn red" style="padding:6px 10px" onclick="cards.splice(${i},1);saveLocal()">✕</button>
+          </div>
+        </div>`).join("") : '<p style="color:#94a3b8;font-size:13px">Aucune carte scannée pour le moment.</p>';
+    }
+    renderList();
+    go run main.go
+  </script>
+</body>
+</html>
