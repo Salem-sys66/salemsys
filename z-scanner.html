@@ -307,7 +307,7 @@
       const okBt = await escPosPrint(["Z-SCANNER • RECHARGE IDOOM", "----------------------------", "Montant : " + c.amount, "Format  : " + c.digits + " chiffres", "Heure   : " + c.at, "", "CODE : " + fmtCode(c.code), "", "Composez *150*CODE#"]); if (!okBt) window.print();
     };
 
-    el("printAllBtn").onclick = () => {
+    el("printAllBtn").onclick = async () => {
       if (!cards.length) return;
       el("ticketArea").innerHTML = `<div style="text-align:center;font-weight:bold;border-bottom:1px dashed #000;padding-bottom:4px">LOT RECHARGES IDOOM (${cards.length})</div>` + cards.map((c,i) => `<div style="margin:6px 0;border-bottom:1px dotted #000;padding-bottom:4px">#${i+1} (${c.amount})<br><strong>${fmtCode(c.code)}</strong></div>`).join("");
       const okBt = await escPosPrint(["Z-SCANNER • RECHARGE IDOOM", "----------------------------", "Montant : " + c.amount, "Format  : " + c.digits + " chiffres", "Heure   : " + c.at, "", "CODE : " + fmtCode(c.code), "", "Composez *150*CODE#"]); if (!okBt) window.print();
