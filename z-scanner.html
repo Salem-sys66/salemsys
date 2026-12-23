@@ -350,16 +350,16 @@
             el("liveCandidate").textContent = "⚠️ " + bestConf + "%";
             el("ocrStatus").textContent = "⚠️ Carte mal grattée ou floue (" + bestConf + "%) — regrattez légèrement.";
             recentReads = [];
-            setTimeout(scanLoop, 160);
+            setTimeout(scanLoop, 380);
             return;
           }
           el("liveCandidate").textContent = cand ? fmtCode(cand) : "";
-          if (cand && cards.some(x => x.code === cand)) { if (!recentReads.includes("DUP_" + cand)) { acceptCode(cand, "DUP"); recentReads = ["DUP_" + cand]; } setTimeout(scanLoop, 140); return; } if (cand && cand === lastRead) { sameCount++; } else { lastRead = cand; sameCount = cand ? 1 : 0; } if (cand && sameCount >= 3) {
+          if (cand && cards.some(x => x.code === cand)) { if (!recentReads.includes("DUP_" + cand)) { acceptCode(cand, "DUP"); recentReads = ["DUP_" + cand]; } setTimeout(scanLoop, 380); return; } if (cand && cand === lastRead) { sameCount++; } else { lastRead = cand; sameCount = cand ? 1 : 0; } if (cand && sameCount >= 3) {
             acceptCode(cand, "CAM");
             recentReads = []; }
         } catch (err) { el("ocrStatus").textContent = "Erreur OCR : " + (err?.message || err); scanning = false; }
       }
-      if (el("fsHud")) el("fsHud").innerHTML = "Cartes : " + cards.length + " (" + el("totalDa").textContent + ")<br><span style=\"color:#fff;font-family:monospace\">" + (el("liveCandidate").textContent && el("liveCandidate").textContent !== "—" ? el("liveCandidate").textContent : el("ocrStatus").textContent) + "</span>"; setTimeout(scanLoop, 140);
+      if (el("fsHud")) el("fsHud").innerHTML = "Cartes : " + cards.length + " (" + el("totalDa").textContent + ")<br><span style=\"color:#fff;font-family:monospace\">" + (el("liveCandidate").textContent && el("liveCandidate").textContent !== "—" ? el("liveCandidate").textContent : el("ocrStatus").textContent) + "</span>"; setTimeout(scanLoop, 380);
     }
 
     el("startBtn").onclick = async () => {
