@@ -166,7 +166,7 @@
     async function ensureWorker() {
       if (worker) return worker;
       el("ocrStatus").textContent = "Chargement moteur OCR haute précision...";
-      worker = await Tesseract.createWorker("eng", 1, { workerPath: location.origin + "/ocr/worker.min.js", corePath: location.origin + "/ocr/tesseract-core-simd.wasm.js", langPath: location.origin + "/ocr", workerBlobURL: false, gzip: true });
+      worker = await Tesseract.createWorker("eng", 1, { workerPath: location.origin + "/ocr/worker.min.js", corePath: location.origin + "/ocr/tesseract-core-simd.wasm.js", langPath: location.origin + "/ocr/", workerBlobURL: false, gzip: true });
       await worker.setParameters({ tessedit_char_whitelist: "0123456789", tessedit_pageseg_mode: "7" });
       return worker;
     }
