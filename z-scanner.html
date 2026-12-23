@@ -68,7 +68,7 @@
         <div class="cam-box" id="camBox">
           <div class="fs-hud" id="fsHud">Prêt</div>
           <button type="button" class="fs-exit" onclick="el('camBox').classList.remove('fs')">✕ Quitter</button>
-          <video id="video" playsinline muted></video>
+          <video id="video" autoplay playsinline muted></video>
           <canvas id="procCanvas" hidden></canvas>
           <div class="scan-overlay"><div class="laser-line" id="laserLine"></div><div class="scan-hint">Balayage actif • Passez la carte Idoom devant la caméra</div></div>
         </div>
@@ -357,8 +357,8 @@
         return;
       }
       try {
-        el("ocrStatus").textContent = "Demande d'accès caméra..."; try { stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" } }, audio: false }); } catch { stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false }); }
-        el("video").srcObject = stream;
+        el("ocrStatus").textContent = "Demande d'accès caméra..."; try { stream = await navigator.mediaDevices.getUserMedia({ video: (el("camSelect")?.value ? { deviceId: { exact: el("camSelect").value } } : { facingMode: { ideal: "environment" } }), audio: false }); } catch { stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false }); }
+        el("video").srcObject = stream; await el("video").play(); fillCameras(); if (el("camSelect")) el("camSelect").onchange = () => { if (scanning) { el("startBtn").click(); setTimeout(() => el("startBtn").click(), 150); } };
         scanning = true;
         el("startBtn").textContent = "⏹ Arrêter Caméra";
         el("ocrStatus").textContent = "Lecture active (double vérification anti-faute)...";
@@ -376,7 +376,7 @@
       await track.applyConstraints({ advanced: [{ torch: torchOn }] }).catch(() => {});
     };
 
-    el("fileInput").onchange = async e => {
+    if (el("fileInput")) if (el("fileInput")) el("fileInput").onchange = async e => {
       const f = e.target.files?.[0]; if (!f) return;
       el("ocrStatus").textContent = "Analyse haute précision de l'image...";
       const img = new Image();
