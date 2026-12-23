@@ -168,15 +168,27 @@
         el("voiceSearchBtn").textContent = "🔴 Stop";
         rec.onspeechstart = () => { el("ocrStatus").textContent = "🎙️ Voix détectée, continuez..."; };
         rec.onresult = e => {
-          let cur = "", isFinal = false;
-          for (let i = 0; i < e.results.length; i++) { cur += e.results[i][0].transcript + " "; if (e.results[i].isFinal) isFinal = true; }
+          let cur = "";
+          for (let i = 0; i < e.results.length; i++) cur += e.results[i][0].transcript + " ";
           const dCur = spokenToDigits(cur);
-          if (isFinal && dCur) voiceAcc += dCur;
-          const shown = isFinal ? voiceAcc : (voiceAcc + dCur);
-          el("searchCard").value = shown || cur.trim();
-          renderList();
-          const cnt = el("cardsList").querySelectorAll(".code-item").length;
-          el("ocrStatus").textContent = "🎙️ « " + (shown || cur.trim()) + " » → " + cnt + " résultat(s)";
+          if (!dCur) return;
+          const nextTry = (voiceAcc + dCur).slice(0, 16);
+          const matchesNext = cards.filter(c => c.code.includes(nextTry));
+          const matchesCur = cards.filter(c => c.code.includes(dCur));
+          const hit = matchesNext.length ? nextTry : (matchesCur.length ? dCur : "");
+          if (hit) {
+            voiceAcc = hit;
+            el("searchCard").value = hit;
+            renderList();
+            const cnt = matchesNext.length || matchesCur.length;
+            el("ocrStatus").textContent = "✅ « " + hit + " » → " + cnt + " carte(s) trouvée(s)";
+            if (cnt === 1 || hit.length >= 8) { voiceKeep = false; try { rec.stop(); } catch {} }
+          } else {
+            voiceAcc = "";
+            el("searchCard").value = "";
+            renderList();
+            el("ocrStatus").textContent = "❌ Aucune carte correspondante pour « " + dCur + " »";
+          }
         };
         rec.onerror = e => {
           if (e?.error === "network") { voiceKeep = false; el("ocrStatus").textContent = "🎙️ Service vocal Google bloqué sur ce réseau PC."; }
