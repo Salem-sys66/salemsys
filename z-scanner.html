@@ -238,8 +238,22 @@
         try {
           const w = await ensureWorker();
           const canvas = preprocessROI(v, v.videoWidth, v.videoHeight);
-          const { data: { text } } = await w.recognize(canvas);
-          const cand = extractIdoomDigits(text);
+          const { data } = await w.recognize(canvas);
+          let cand = "", bestConf = 0;
+          const mode = el("digitMode").value;
+          for (const ln of (data.lines || [])) {
+            const digits = (ln.text || "").replace(/\D/g, "");
+            const okLen = mode === "14" ? digits.length === 14 : mode === "16" ? digits.length === 16 : (digits.length === 16 || digits.length === 14);
+            if (okLen && (ln.confidence || 0) >= bestConf) { cand = digits; bestConf = Math.round(ln.confidence || 0); }
+          }
+          if (!cand) { cand = extractIdoomDigits(data.text); bestConf = Math.round(data.confidence || 0); }
+          if (cand && bestConf > 0 && bestConf < 76) {
+            el("liveCandidate").textContent = "⚠️ " + bestConf + "%";
+            el("ocrStatus").textContent = "⚠️ Carte mal grattée ou floue (" + bestConf + "%) — regrattez légèrement.";
+            lastRead = "";
+            setTimeout(scanLoop, 160);
+            return;
+          }
           el("liveCandidate").textContent = cand ? fmtCode(cand) : "";
           if (cand && cand === lastRead) {
             acceptCode(cand, "CAM");
