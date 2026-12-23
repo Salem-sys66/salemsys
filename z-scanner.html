@@ -111,7 +111,7 @@
         const o = ctx.createOscillator(), g = ctx.createGain();
         o.type = "sine"; o.frequency.value = 1150; g.gain.value = 0.15;
         o.connect(g); g.connect(ctx.destination); o.start(); setTimeout(() => { o.stop(); ctx.close(); }, 120);
-      } catch {}
+      } catch (err) { el("ocrStatus").textContent = "Erreur OCR : " + (err?.message || err); scanning = false; }
       if (navigator.vibrate) navigator.vibrate(90);
     }
 
@@ -163,7 +163,7 @@
     async function ensureWorker() {
       if (worker) return worker;
       el("ocrStatus").textContent = "Chargement moteur OCR haute précision...";
-      worker = await Tesseract.createWorker("eng", 1, { langPath: "/", gzip: true });
+      worker = await Tesseract.createWorker("eng", 1, { workerPath: "/ocr/worker.min.js", corePath: "/ocr/tesseract-core-simd.wasm.js", langPath: "/ocr", gzip: true });
       await worker.setParameters({ tessedit_char_whitelist: "0123456789", tessedit_pageseg_mode: "7" });
       return worker;
     }
@@ -198,7 +198,7 @@
           } else {
             lastRead = cand;
           }
-        } catch {}
+        } catch (err) { el("ocrStatus").textContent = "Erreur OCR : " + (err?.message || err); scanning = false; }
       }
       setTimeout(scanLoop, 320);
     }
