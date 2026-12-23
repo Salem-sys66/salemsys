@@ -212,7 +212,7 @@
         return;
       }
       try {
-        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" }, width: { ideal: 1280 } }, audio: false });
+        el("ocrStatus").textContent = "Demande d'accès caméra..."; try { stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" } }, audio: false }); } catch { stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false }); }
         el("video").srcObject = stream;
         scanning = true;
         el("startBtn").textContent = "⏹ Arrêter Caméra";
