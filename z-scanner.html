@@ -146,28 +146,32 @@
       } catch (e) { el("ocrStatus").textContent = "Bluetooth : " + (e?.message || "annulé"); }
     };
 
-        let activeRec = null;
+        let activeRec = null, voiceKeep = false;
     el("voiceSearchBtn").onclick = () => {
-      if (activeRec) { try { activeRec.stop(); } catch {} activeRec = null; el("voiceSearchBtn").textContent = "🎙️"; el("ocrStatus").textContent = "🎙️ Écoute arrêtée."; return; }
+      if (activeRec) { voiceKeep = false; try { activeRec.stop(); } catch {} activeRec = null; el("voiceSearchBtn").textContent = "🎙️"; el("ocrStatus").textContent = "🎙️ Écoute arrêtée."; return; }
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SR) { el("ocrStatus").textContent = "Recherche vocale non supportée sur ce navigateur."; return; }
+      if (!SR) { el("ocrStatus").textContent = "Recherche vocale non supportée (utilisez Chrome/Edge)."; return; }
       const rec = new SR();
-      activeRec = rec;
+      activeRec = rec; voiceKeep = true;
       rec.lang = "fr-FR";
-      rec.interimResults = false;
-      rec.maxAlternatives = 1;
+      rec.continuous = true;
+      rec.interimResults = true;
       el("voiceSearchBtn").textContent = "🔴 Stop";
-      el("ocrStatus").textContent = "🎙️ Dictez les chiffres (appuyez sur Stop pour arrêter)...";
+      el("ocrStatus").textContent = "🎙️ Dictez tous vos chiffres (cliquez Stop une fois terminé)...";
       rec.onresult = e => {
-        const spoken = e.results[0][0].transcript || "";
-        const digits = spoken.replace(/\D/g, "");
-        el("searchCard").value = digits || spoken.trim();
+        let full = "";
+        for (let i = 0; i < e.results.length; i++) full += e.results[i][0].transcript + " ";
+        const digits = full.replace(/\D/g, "");
+        el("searchCard").value = digits || full.trim();
         renderList();
         const cnt = el("cardsList").querySelectorAll(".code-item").length;
-        el("ocrStatus").textContent = "🎙️ « " + (digits || spoken) + " » → " + cnt + " résultat(s)";
+        el("ocrStatus").textContent = "🎙️ « " + (digits || full.trim()) + " » → " + cnt + " résultat(s)";
       };
-      rec.onerror = e => { el("ocrStatus").textContent = "🎙️ Micro : " + (e?.error || "arrêté"); };
-      rec.onend = () => { activeRec = null; el("voiceSearchBtn").textContent = "🎙️"; };
+      rec.onerror = e => {
+        if (e?.error === "not-allowed") el("ocrStatus").textContent = "🎙️ Micro bloqué : cliquez sur l'icône à gauche de l'adresse web → Autoriser le micro.";
+        else if (e?.error !== "no-speech") el("ocrStatus").textContent = "🎙️ Micro : " + (e?.error || "arrêté");
+      };
+      rec.onend = () => { if (voiceKeep && activeRec) { try { rec.start(); } catch {} } else { activeRec = null; el("voiceSearchBtn").textContent = "🎙️"; } };
       rec.start();
     };
     el("exportCsvBtn").onclick = () => {
