@@ -212,7 +212,7 @@
         return;
       }
       try {
-        el("ocrStatus").textContent = "Demande d'accès caméra..."; try { stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" } }, audio: false }); } catch { stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false }); }
+        el("ocrStatus").textContent = "Demande d'accès caméra..."; try { stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" }, width: { ideal: 1920 }, height: { ideal: 1080 }, advanced: [{ focusMode: "continuous" }] }, audio: false }); } catch { stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false }); }
         el("video").srcObject = stream;
         scanning = true;
         el("startBtn").textContent = "⏹ Arrêter Caméra";
