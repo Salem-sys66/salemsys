@@ -100,7 +100,7 @@
           <button type="button" class="btn red" id="clearBtn">&#x1F5D1;</button>
         </div>
       </div>
-      <div style="display:flex;gap:6px;margin-bottom:8px"><input id="searchCard" placeholder="&#x1F50D; Rechercher ou dicter un numéro..." oninput="renderList()" style="flex:1;padding:8px 10px;font-size:13px"><button type="button" class="btn blue" id="voiceSearchBtn" style="flex:0 0 auto;padding:8px 12px" title="Recherche vocale">&#x1F399;&#xFE0F;</button></div><div id="cardsList" class="cards-scroll"></div>
+      <div style="display:flex;gap:6px;margin-bottom:8px"><input id="searchCard" placeholder="&#x1F50D; Rechercher ou dicter un numéro..." oninput="renderList()" style="flex:1;padding:8px 10px;font-size:13px"><button type="button" class="btn blue" id="voiceSearchBtn" style="flex:0 0 auto;padding:8px 12px" title="Recherche vocale">&#x1F399;&#xFE0F;</button><button type="button" class="btn" onclick="el('searchCard').value='';renderList();" style="flex:0 0 auto;padding:8px 10px" title="Tout afficher">✕</button></div><div id="cardsList" class="cards-scroll"></div>
     </section>
   </main>
 
@@ -146,15 +146,18 @@
       } catch (e) { el("ocrStatus").textContent = "Bluetooth : " + (e?.message || "annulé"); }
     };
 
-        el("voiceSearchBtn").onclick = () => {
+        let activeRec = null;
+    el("voiceSearchBtn").onclick = () => {
+      if (activeRec) { try { activeRec.stop(); } catch {} activeRec = null; el("voiceSearchBtn").textContent = "🎙️"; el("ocrStatus").textContent = "🎙️ Écoute arrêtée."; return; }
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!SR) { el("ocrStatus").textContent = "Recherche vocale non supportée sur ce navigateur."; return; }
       const rec = new SR();
+      activeRec = rec;
       rec.lang = "fr-FR";
       rec.interimResults = false;
       rec.maxAlternatives = 1;
-      el("voiceSearchBtn").textContent = "🔴...";
-      el("ocrStatus").textContent = "🎙️ Dictez les chiffres à rechercher...";
+      el("voiceSearchBtn").textContent = "🔴 Stop";
+      el("ocrStatus").textContent = "🎙️ Dictez les chiffres (appuyez sur Stop pour arrêter)...";
       rec.onresult = e => {
         const spoken = e.results[0][0].transcript || "";
         const digits = spoken.replace(/\D/g, "");
@@ -163,8 +166,8 @@
         const cnt = el("cardsList").querySelectorAll(".code-item").length;
         el("ocrStatus").textContent = "🎙️ « " + (digits || spoken) + " » → " + cnt + " résultat(s)";
       };
-      rec.onerror = e => { el("ocrStatus").textContent = "🎙️ Micro : " + (e?.error || "non entendu"); };
-      rec.onend = () => { el("voiceSearchBtn").textContent = "🎙️"; };
+      rec.onerror = e => { el("ocrStatus").textContent = "🎙️ Micro : " + (e?.error || "arrêté"); };
+      rec.onend = () => { activeRec = null; el("voiceSearchBtn").textContent = "🎙️"; };
       rec.start();
     };
     el("exportCsvBtn").onclick = () => {
