@@ -103,7 +103,7 @@
   <canvas id="procCanvas" hidden></canvas>
 
   <script>
-    if (localStorage.getItem("zs_ver") !== "v9") { localStorage.setItem("zs_ver", "v9"); Promise.all([navigator.serviceWorker?.getRegistrations().then(rs => Promise.all(rs.map(r => r.unregister()))), window.caches?.keys().then(ks => Promise.all(ks.map(k => caches.delete(k))))]).then(() => location.reload()); } if ("serviceWorker" in navigator) navigator.serviceWorker.register("/z-scanner-sw.js").catch(() => {});
+    if (localStorage.getItem("zs_ver") !== "v9") { localStorage.setItem("zs_ver", "v9"); Promise.all([navigator.serviceWorker?.getRegistrations().then(rs => Promise.all(rs.map(r => r.unregister()))), window.caches?.keys().then(ks => Promise.all(ks.map(k => caches.delete(k))))]).then(() => location.reload()); } if (localStorage.getItem("zs_ver") !== "v9") { localStorage.setItem("zs_ver", "v9"); Promise.all([navigator.serviceWorker?.getRegistrations().then(rs => Promise.all(rs.map(r => r.unregister()))), window.caches?.keys().then(ks => Promise.all(ks.map(k => caches.delete(k))))]).then(() => location.reload()); } if ("serviceWorker" in navigator) navigator.serviceWorker.register("/z-scanner-sw.js").catch(() => {});
     let cards = JSON.parse(localStorage.getItem("zscanner_cards") || "[]");
     let stream = null, worker = null, scanning = false, lastRead = "", torchOn = false;
     const el = id => document.getElementById(id);
