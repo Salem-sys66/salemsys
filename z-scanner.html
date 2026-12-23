@@ -103,7 +103,7 @@
   <canvas id="procCanvas" hidden></canvas>
 
   <script>
-    if (localStorage.getItem("zs_ver") !== "v10") { localStorage.setItem("zs_ver", "v10"); Promise.all([navigator.serviceWorker?.getRegistrations().then(rs => Promise.all(rs.map(r => r.unregister()))), window.caches?.keys().then(ks => Promise.all(ks.map(k => caches.delete(k))))]).then(() => location.reload()); } if (localStorage.getItem("zs_ver") !== "v10") { localStorage.setItem("zs_ver", "v10"); Promise.all([navigator.serviceWorker?.getRegistrations().then(rs => Promise.all(rs.map(r => r.unregister()))), window.caches?.keys().then(ks => Promise.all(ks.map(k => caches.delete(k))))]).then(() => location.reload()); } if ("serviceWorker" in navigator) navigator.serviceWorker.register("/z-scanner-sw.js").catch(() => {});
+    if (localStorage.getItem("zs_ver") !== "v11") { localStorage.setItem("zs_ver", "v11"); Promise.all([navigator.serviceWorker?.getRegistrations().then(rs => Promise.all(rs.map(r => r.unregister()))), window.caches?.keys().then(ks => Promise.all(ks.map(k => caches.delete(k))))]).then(() => location.reload()); } if (localStorage.getItem("zs_ver") !== "v11") { localStorage.setItem("zs_ver", "v11"); Promise.all([navigator.serviceWorker?.getRegistrations().then(rs => Promise.all(rs.map(r => r.unregister()))), window.caches?.keys().then(ks => Promise.all(ks.map(k => caches.delete(k))))]).then(() => location.reload()); } if ("serviceWorker" in navigator) navigator.serviceWorker.register("/z-scanner-sw.js").catch(() => {});
     let cards = JSON.parse(localStorage.getItem("zscanner_cards") || "[]");
     let stream = null, worker = null, scanning = false, lastRead = "", torchOn = false;
     const el = id => document.getElementById(id);
@@ -145,7 +145,7 @@
 
     function preprocessROI(sourceEl, sw, sh) {
       const rx = Math.round(sw * 0.05), ry = Math.round(sh * 0.18), rw = Math.round(sw * 0.90), rh = Math.round(sh * 0.64);
-      const scale = 2.4;
+      const scale = Math.min(2.2, 1100 / rw);
       const c = el("procCanvas");
       c.width = Math.round(rw * scale); c.height = Math.round(rh * scale);
       const ctx = c.getContext("2d");
