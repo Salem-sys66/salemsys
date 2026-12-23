@@ -247,7 +247,7 @@
             if (okLen && (ln.confidence || 0) >= bestConf) { cand = digits; bestConf = Math.round(ln.confidence || 0); }
           }
           if (!cand) { cand = extractIdoomDigits(data.text); bestConf = Math.round(data.confidence || 0); }
-          if (cand && bestConf > 0 && bestConf < 76) {
+          if (cand && bestConf > 0 && bestConf < 88) {
             el("liveCandidate").textContent = "⚠️ " + bestConf + "%";
             el("ocrStatus").textContent = "⚠️ Carte mal grattée ou floue (" + bestConf + "%) — regrattez légèrement.";
             lastRead = "";
@@ -255,12 +255,9 @@
             return;
           }
           el("liveCandidate").textContent = cand ? fmtCode(cand) : "";
-          if (cand && cand === lastRead) {
+          if (cand && cand === lastRead) { sameCount++; } else { lastRead = cand; sameCount = cand ? 1 : 0; } if (cand && sameCount >= 3) {
             acceptCode(cand, "CAM");
-            lastRead = "";
-          } else {
-            lastRead = cand;
-          }
+            lastRead = ""; sameCount = 0; }
         } catch (err) { el("ocrStatus").textContent = "Erreur OCR : " + (err?.message || err); scanning = false; }
       }
       setTimeout(scanLoop, 140);
