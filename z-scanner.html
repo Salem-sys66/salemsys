@@ -16,32 +16,32 @@
     .app-shell { display:flex; flex-direction:column; min-height:100dvh; max-width:1360px; margin:0 auto; padding:6px 10px; gap:6px; }
     .hdr { display:flex; align-items:center; justify-content:space-between; gap:6px; flex-shrink:0; }
     .brand { display:flex; align-items:center; gap:7px; font-weight:800; font-size:15px; white-space:nowrap; min-width:0; }
-    .brand img { width:30px; height:30px; object-fit:contain; flex-shrink:0; }
     .brand-title { white-space:nowrap; letter-spacing:-0.01em; }
     .pill { font-size:11px; padding:3px 9px; border-radius:999px; border:1px solid var(--line); background:rgba(255,255,255,.06); color:#6ee7b7; white-space:nowrap; font-weight:700; }
     .workspace { display:grid; grid-template-columns:1fr; gap:8px; flex:1; }
-    @media (min-width: 760px) { .workspace { grid-template-columns: 1fr 310px; } }
+    @media (min-width: 760px) { .workspace { grid-template-columns: 1fr 315px; } }
     .panel { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:8px; display:flex; flex-direction:column; }
     .cam-box { position:relative; width:100%; height:245px; flex:1.5; min-height:215px; background:#000; border-radius:11px; overflow:hidden; border:1px solid rgba(56,189,248,.35); }
     @media (min-width: 760px) { .cam-box { height:380px; } }
     .cam-box.fs { position:fixed; inset:0; z-index:999; border-radius:0; height:100dvh; min-height:100dvh; }
-    .fs-exit { display:none; position:absolute; top:14px; right:14px; z-index:10; background:rgba(7,6,18,.88); color:#fff; border:1px solid rgba(255,255,255,.3); padding:8px 14px; border-radius:999px; font-weight:800; cursor:pointer; }
+    .fs-exit { display:none; position:absolute; top:14px; right:14px; z-index:40; background:rgba(7,6,18,.92); color:#fff; border:1px solid rgba(255,255,255,.35); padding:8px 14px; border-radius:999px; font-weight:800; cursor:pointer; }
     .cam-box.fs .fs-exit { display:block; }
-    .fs-hud { display:none; position:absolute; top:14px; left:14px; right:116px; z-index:10; background:rgba(7,6,18,.85); color:#6ee7b7; border:1px solid rgba(16,185,129,.45); padding:8px 12px; border-radius:12px; font-size:12.5px; font-weight:700; }
+    .fs-hud { display:none; position:absolute; top:14px; left:14px; right:116px; z-index:40; background:rgba(7,6,18,.90); color:#6ee7b7; border:1px solid rgba(16,185,129,.5); padding:8px 12px; border-radius:12px; font-size:12.5px; font-weight:700; }
     .cam-box.fs .fs-hud { display:block; }
-    .fs-live-list { display:none; position:absolute; left:14px; right:14px; bottom:44px; max-height:34dvh; overflow-y:auto; z-index:10; background:rgba(7,6,18,.82); border:1px solid rgba(56,189,248,.4); border-radius:12px; padding:6px 10px; }
+    .fs-live-list { display:none; position:absolute; left:12px; right:12px; bottom:46px; max-height:36dvh; overflow-y:auto; z-index:40; background:rgba(7,6,18,.90); border:1px solid rgba(16,185,129,.55); border-radius:12px; padding:7px 11px; box-shadow:0 8px 24px rgba(0,0,0,.65); }
     .cam-box.fs .fs-live-list { display:block; }
-    .fs-live-row { display:flex; justify-content:space-between; align-items:center; padding:4px 0; border-bottom:1px solid rgba(255,255,255,.08); font-family:ui-monospace,Consolas,monospace; font-size:13px; font-weight:800; color:#6ee7b7; }
+    .fs-live-row { display:flex; justify-content:space-between; align-items:center; padding:4px 0; border-bottom:1px solid rgba(255,255,255,.1); font-family:ui-monospace,Consolas,monospace; font-size:13px; font-weight:800; color:#6ee7b7; }
     .fs-live-row:last-child { border-bottom:none; }
     video { width:100%; height:100%; object-fit:cover; display:block; }
-    .scan-overlay { position:absolute; inset:0; pointer-events:none; overflow:hidden; }
-    .scan-frame { position:absolute; left:6%; right:6%; top:22%; height:56%; border:2px solid rgba(16,185,129,.92); border-radius:12px; box-shadow:0 0 0 9999px rgba(7,6,18,.48); }
-    .laser-line { position:absolute; left:4%; right:4%; top:16%; height:3px; background:linear-gradient(90deg,transparent,#10b981,#6ee7b7,#10b981,transparent); box-shadow:0 0 14px #10b981, 0 0 28px #10b981; border-radius:999px; animation:sweep 1.3s ease-in-out infinite alternate; }
+    .scan-overlay { position:absolute; inset:0; pointer-events:none; overflow:hidden; z-index:10; }
+    .scan-frame { position:absolute; left:6%; right:6%; top:22%; height:54%; border:2px solid rgba(16,185,129,.92); border-radius:12px; box-shadow:0 0 0 9999px rgba(7,6,18,.48); }
+    .laser-line { position:absolute; left:4%; right:4%; top:14%; height:3px; background:linear-gradient(90deg,transparent,#10b981,#6ee7b7,#10b981,transparent); box-shadow:0 0 14px #10b981, 0 0 28px #10b981; border-radius:999px; animation:sweep 1.3s ease-in-out infinite alternate; }
     .laser-line.hit { background:#34d399; height:5px; box-shadow:0 0 24px #34d399; }
-    .scan-hint { position:absolute; bottom:8px; left:50%; transform:translateX(-50%); background:rgba(7,6,18,.85); color:#6ee7b7; border:1px solid rgba(16,185,129,.45); font-size:11px; font-weight:700; padding:3px 10px; border-radius:999px; white-space:nowrap; }
-    @keyframes sweep { 0% { top:16%; } 100% { top:82%; } }
+    .scan-hint { position:absolute; bottom:10px; left:50%; transform:translateX(-50%); background:rgba(7,6,18,.88); color:#6ee7b7; border:1px solid rgba(16,185,129,.45); font-size:11px; font-weight:700; padding:3px 10px; border-radius:999px; white-space:nowrap; z-index:20; }
+    @keyframes sweep { 0% { top:14%; } 100% { top:84%; } }
     .btn-grid4 { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin-top:6px; flex-shrink:0; }
     .btn-grid3 { display:grid; grid-template-columns:repeat(3,1fr); gap:5px; flex-shrink:0; }
+    .btn-grid2 { display:grid; grid-template-columns:repeat(2,1fr); gap:6px; flex-shrink:0; }
     .btn { border:1px solid var(--line); background:rgba(255,255,255,.07); color:var(--txt); padding:8px 6px; border-radius:9px; font-weight:700; font-size:12px; cursor:pointer; text-align:center; white-space:nowrap; }
     .btn:active { transform:scale(0.98); }
     .btn.green { background:linear-gradient(135deg,#059669,#10b981); border:none; color:#04130d; }
@@ -51,7 +51,7 @@
     input, select { background:#090d1a; border:1px solid var(--line); color:var(--txt); padding:7px 9px; border-radius:9px; font-size:12.5px; }
     .status-bar { font-size:11.5px; color:#cbd5e1; margin-top:5px; padding:5px 8px; border-radius:8px; background:rgba(255,255,255,.04); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; flex-shrink:0; }
     .manual-row { display:flex; gap:5px; margin-top:6px; flex-shrink:0; }
-    .side-title { font-size:11.5px; font-weight:800; color:#94a3b8; text-transform:uppercase; letter-spacing:.04em; margin-bottom:5px; display:flex; justify-content:space-between; align-items:center; flex-shrink:0; }
+    .side-title { font-size:10.5px; font-weight:800; color:#94a3b8; text-transform:uppercase; letter-spacing:.02em; margin-bottom:5px; display:flex; justify-content:space-between; align-items:center; gap:4px; white-space:nowrap; flex-shrink:0; }
     .cards-scroll { flex:1; min-height:66px; overflow-y:auto; padding-right:2px; margin-top:6px; }
     .code-item { display:flex; justify-content:space-between; align-items:center; gap:5px; padding:6px 8px; border:1px solid var(--line); border-radius:8px; margin-bottom:5px; background:rgba(255,255,255,.03); }
     .code-val { font-family:ui-monospace,Consolas,monospace; font-size:13px; font-weight:800; letter-spacing:.03em; color:#6ee7b7; }
@@ -61,7 +61,7 @@
     .modal-card { width:100%; max-width:460px; max-height:82dvh; background:var(--card); border:1px solid var(--line); border-radius:14px; padding:12px; display:flex; flex-direction:column; gap:8px; }
     #ticketArea { display:none; }
     @media print {
-      @page { margin: 12mm; }
+      @page { margin: 10mm; }
       body * { visibility:hidden; }
       #ticketArea, #ticketArea * { visibility:visible; }
       #ticketArea {
@@ -75,25 +75,28 @@
         color:#000;
         background:#fff;
         font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
-        padding:10px 18px;
+        padding:8px 16px;
       }
-      .t-hdr { display:flex; flex-direction:column; align-items:center; justify-content:center; border-bottom:2px solid #0d3b7a; padding-bottom:10px; margin-bottom:16px; text-align:center; }
-      .t-hdr img { width:44px; height:44px; margin-bottom:4px; }
-      .t-title { font-size:18px; font-weight:900; color:#0d3b7a; letter-spacing:.02em; }
-      .t-sub { font-size:11px; color:#475569; margin-top:2px; }
-      .t-body { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; width:100%; }
-      .t-group { width:100%; max-width:420px; margin:10px auto; text-align:center; }
+      .t-hdr { display:flex; flex-direction:column; align-items:center; justify-content:center; border-bottom:2px solid #0d3b7a; padding-bottom:8px; margin-bottom:8px; text-align:center; }
+      .t-title { font-size:19px; font-weight:900; color:#0d3b7a; letter-spacing:.02em; margin-top:4px; }
+      .t-date-row { width:100%; display:flex; justify-content:flex-end; font-size:11px; color:#334155; font-weight:700; margin-bottom:14px; }
+      .t-body { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:flex-start; width:100%; }
+      .t-group { width:100%; max-width:440px; margin:6px auto 12px; text-align:center; }
       .t-group-hdr { font-size:13px; font-weight:800; background:#f1f5f9; border:1px solid #cbd5e1; border-radius:6px; padding:5px 10px; margin-bottom:8px; }
-      .t-code { font-family:ui-monospace,Consolas,monospace; font-size:16px; font-weight:800; letter-spacing:.08em; padding:4px 0; }
-      .t-sep { margin:10px auto 6px; color:#64748b; font-family:monospace; letter-spacing:2px; font-size:12px; }
-      .t-ftr { border-top:1px solid #cbd5e1; padding-top:8px; margin-top:16px; text-align:center; font-size:11px; color:#475569; font-weight:600; }
-    }</style>
+      .t-code { font-family:ui-monospace,Consolas,monospace; font-size:16px; font-weight:800; letter-spacing:.08em; padding:3px 0; }
+      .t-sep { margin:8px auto 4px; color:#64748b; font-family:monospace; letter-spacing:2px; font-size:12px; }
+      .t-ftr { border-top:1px solid #cbd5e1; padding-top:8px; margin-top:12px; text-align:center; font-size:11px; color:#475569; font-weight:600; }
+    }
+  </style>
 </head>
 <body>
   <div class="app-shell">
     <div class="hdr">
       <div class="brand">
-        <img src="/salemsys-logo.svg" alt="ZS">
+        <svg width="28" height="28" viewBox="0 0 64 64" fill="none" xmlns="http://w3.org" style="flex-shrink:0">
+          <path d="M32 4L56 14V30C56 45.5 45.8 56.8 32 60C18.2 56.8 8 45.5 8 30V14L32 4Z" fill="#0d3b7a" stroke="#10b981" stroke-width="4"/>
+          <path d="M21 23H43L23 41H43" stroke="#10b981" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
         <span class="brand-title">Z-Scanner</span>
         <span class="pill" id="formatBadge">v24 • IDOOM AUTO</span>
       </div>
@@ -109,7 +112,7 @@
           <canvas id="procCanvas" hidden></canvas>
           <div class="scan-overlay">
             <div class="scan-frame"><div class="laser-line" id="laserLine"></div></div>
-            <div class="scan-hint">Alignez le code gratté dans le cadre vert</div>
+            <div class="scan-hint">Alignez les codes Idoom dans le cadre vert</div>
           </div>
           <div class="fs-live-list" id="fsLiveList"></div>
         </div>
@@ -137,16 +140,15 @@
           <label class="btn" style="display:flex;align-items:center;justify-content:center;gap:4px;margin:0;cursor:pointer"><input type="checkbox" id="autoPrintTpe" style="width:auto;margin:0"> Auto-TPE</label>
           <button type="button" class="btn gold" id="printAllBtn">&#x1F5A8;&#xFE0F; Ticket</button>
         </div>
-        <div class="btn-grid3" style="margin-bottom:8px">
+        <div class="btn-grid2" style="margin-bottom:8px">
           <button type="button" class="btn gold" id="exportTxtBtn">&#x1F4BE; TXT</button>
-          <button type="button" class="btn green" id="exportCsvBtn">&#x1F4CA; CSV</button>
           <button type="button" class="btn red" id="clearAllBtn">&#x1F5D1;&#xFE0F; Vider</button>
         </div>
         <div class="side-title" style="border-top:1px solid var(--line);padding-top:6px;margin-bottom:0">
-          <span id="listHeaderLabel">Dernière carte (<span id="cardCount">0</span>)</span>
-          <div style="display:flex;align-items:center;gap:6px">
-            <span id="totalDa" style="color:#6ee7b7;font-size:12.5px">0 DA</span>
-            <button type="button" class="btn blue" id="openAllModalBtn" style="padding:3px 7px;font-size:11px">Tout voir</button>
+          <span id="listHeaderLabel">Dernier scanné (<span id="cardCount">0</span>)</span>
+          <div style="display:flex;align-items:center;gap:5px;flex-shrink:0">
+            <span id="totalDa" style="color:#6ee7b7;font-size:11px;font-weight:800">0 DA</span>
+            <button type="button" class="btn blue" id="openAllModalBtn" style="padding:3px 7px;font-size:10.5px">Tout voir</button>
           </div>
         </div>
         <div id="cardsList" class="cards-scroll"></div>
@@ -160,7 +162,6 @@
     </div>
   </div>
 
-  <!-- Fenetre complete des cartes pour consultation / impression globale -->
   <div class="modal-bg" id="allCardsModal">
     <div class="modal-card">
       <div class="side-title" style="margin:0">
@@ -265,8 +266,8 @@
     }
 
     function renderList() {
-      el("cardCount").textContent = cards.length;
-      el("modalCount").textContent = cards.length;
+      if (el("cardCount")) el("cardCount").textContent = cards.length;
+      if (el("modalCount")) el("modalCount").textContent = cards.length;
       const totDa = cards.reduce((s, x) => s + (parseInt((x.amount || "").replace(/\D/g, ""), 10) || 0), 0);
       el("totalDa").textContent = totDa.toLocaleString("fr-FR") + " DA";
 
@@ -274,29 +275,25 @@
       const headerLbl = el("listHeaderLabel");
 
       if (q) {
-        // Recherche active : affiche les cartes trouvees (la 1re correspondante remonte en tete) ou "Aucun numero"
         const matches = cards.map((c, idx) => ({ c, idx })).filter(({ c }) => c.code.includes(q));
-        headerLbl.innerHTML = `Recherche (<span id="cardCount">${matches.length}</span>/${cards.length})`;
+        headerLbl.innerHTML = `Recherche (${matches.length}/${cards.length})`;
         el("cardsList").innerHTML = matches.length
           ? matches.slice(0, 1).map(({ c, idx }) => renderCardRow(c, idx)).join("")
           : '<p style="color:#fca5a5;font-size:13px;font-weight:700;margin:8px 0">Aucun numéro</p>';
       } else {
-        // Mode normal : affiche uniquement le dernier numero scanne (1 seule ligne)
-        headerLbl.innerHTML = `Dernier scanné (<span id="cardCount">${cards.length}</span> en mémoire)`;
+        headerLbl.innerHTML = `Dernier scanné (${cards.length})`;
         el("cardsList").innerHTML = cards.length
           ? renderCardRow(cards[0], 0)
           : '<p style="color:#94a3b8;font-size:12.5px;margin:6px 0">Aucun numéro scanné.</p>';
       }
 
-      // Mise a jour de la liste en direct dans le plein ecran camera
       const fsList = el("fsLiveList");
       if (fsList) {
         fsList.innerHTML = cards.length
-          ? cards.slice(0, 6).map((c, i) => `<div class="fs-live-row"><span>#${cards.length - i} • ${fmtCode(c.code)}</span><span style="color:#fcd34d;font-size:11.5px">${c.amount}</span></div>`).join("")
-          : '<div style="color:#94a3b8;font-size:12px;text-align:center">Aucun numéro scanné pour le moment</div>';
+          ? cards.slice(0, 8).map((c, i) => `<div class="fs-live-row"><span>#${cards.length - i} • ${fmtCode(c.code)}</span><span style="color:#fcd34d;font-size:11.5px">${c.amount}</span></div>`).join("")
+          : '<div style="color:#94a3b8;font-size:12px;text-align:center">En attente de scan...</div>';
       }
 
-      // Mise a jour de la fenetre complete "Tout voir" si ouverte
       const modalList = el("modalCardsList");
       if (modalList) {
         modalList.innerHTML = cards.length
@@ -341,10 +338,13 @@
       }
       return `
         <div class="t-hdr">
-          <img src="/salemsys-logo.svg" alt="SalemSys">
+          <svg width="46" height="46" viewBox="0 0 64 64" fill="none" xmlns="http://w3.org">
+            <path d="M32 4L56 14V30C56 45.5 45.8 56.8 32 60C18.2 56.8 8 45.5 8 30V14L32 4Z" fill="#0d3b7a" stroke="#10b981" stroke-width="4"/>
+            <path d="M21 23H43L23 41H43" stroke="#10b981" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
           <div class="t-title">SalemSys Z-Scanner</div>
-          <div class="t-sub">Relevé des cartes de recharge Idoom • ${new Date().toLocaleDateString("fr-FR")} ${new Date().toLocaleTimeString("fr-FR")}</div>
         </div>
+        <div class="t-date-row">Date : ${new Date().toLocaleDateString("fr-FR")} • Heure : ${new Date().toLocaleTimeString("fr-FR")}</div>
         <div class="t-body">${groupsHtml}</div>
         <div class="t-ftr">© 2026 SalemSys — Portail des logiciels métiers.</div>`;
     }
@@ -363,7 +363,8 @@
       ]);
       if (!okBt) window.print();
     };
-function syncToBackend(item) {
+
+    function syncToBackend(item) {
       if (!navigator.onLine) return;
       fetch("/api/z-scanner/cards", {
         method: "POST",
@@ -404,7 +405,7 @@ function syncToBackend(item) {
       beep();
       el("laserLine").classList.add("hit");
       setTimeout(() => el("laserLine").classList.remove("hit"), 450);
-      el("ocrStatus").textContent = "✅ Confirmé 3/3 (" + clean.length + " chiffres) : " + fmtCode(clean);
+      el("ocrStatus").textContent = "✅ Validé (" + clean.length + " chiffres) : " + fmtCode(clean);
       if (el("autoPrintTpe").checked) printOne(0);
       return true;
     }
@@ -421,10 +422,10 @@ function syncToBackend(item) {
         gzip: false
       });
       await worker.setParameters({
-        tessedit_char_whitelist: "0123456789 ",
+        tessedit_char_whitelist: "0123456789()chiffres ",
         tessedit_pageseg_mode: "6"
       });
-      el("ocrStatus").textContent = "Lecture rapide active • Alignez le code gratté dans le cadre";
+      el("ocrStatus").textContent = "Lecture active • Alignez les codes dans le cadre vert";
       return worker;
     }
 
@@ -432,9 +433,9 @@ function syncToBackend(item) {
       const rx = Math.round(sw * 0.06);
       const ry = Math.round(sh * 0.22);
       const rw = Math.round(sw * 0.88);
-      const rh = Math.round(sh * 0.56);
+      const rh = Math.round(sh * 0.54);
 
-      const targetW = Math.min(1080, Math.max(640, rw));
+      const targetW = Math.min(1120, Math.max(680, rw));
       const scale = targetW / Math.max(1, rw);
       const c = el("procCanvas");
       c.width = Math.max(1, Math.round(rw * scale));
@@ -458,30 +459,44 @@ function syncToBackend(item) {
       return c;
     }
 
+    // Extraction propre : supprime "(14 chiffres)" / "(16 chiffres)" avant de lire les blocs pour eviter les faux codes decales
     function extractAllIdoomCandidates(data) {
       const found = [];
-      const text = (data.text || "").replace(/[^\d\s\n]/g, " ");
-      const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const rawLines = (data.text || "").split(/\r?\n/);
 
-      for (const line of lines) {
-        // 1. Extraire tous les codes 16 chiffres (4+4+4+4) sur chaque ligne
-        for (const m of line.matchAll(/(?<!\d)(\d{4})\s+(\d{4})\s+(\d{4})\s+(\d{4})(?!\d)/g)) {
-          const code = m[1] + m[2] + m[3] + m[4];
+      for (const rawLine of rawLines) {
+        // Retire les annotations comme "(14 chiffres)", "(16 chiffres)", "(16..."
+        const cleanLine = rawLine
+          .replace(/\(?\s*1[46]\s*chiffres?\)?/gi, " ")
+          .replace(/\(\s*1[46]\b/g, " ")
+          .replace(/[^\d\s]/g, " ")
+          .replace(/\s+/g, " ")
+          .trim();
+
+        if (!cleanLine) continue;
+
+        // 1. Code 16 chiffres strict : exactement 4 groupes de 4 chiffres isolés
+        const m16 = cleanLine.match(/(?:^|\s)(\d{4})\s+(\d{4})\s+(\d{4})\s+(\d{4})(?=\s|$)/);
+        if (m16) {
+          const code = m16[1] + m16[2] + m16[3] + m16[4];
           if (!code.startsWith("2411") && !code.startsWith("2311") && !found.includes(code)) {
             found.push(code);
           }
+          continue;
         }
-        // 2. Extraire tous les codes 14 chiffres (4+4+4+2) sur chaque ligne
-        for (const m of line.matchAll(/(?<!\d)(\d{4})\s+(\d{4})\s+(\d{4})\s+(\d{2})(?=\s|$)/g)) {
-          const code = m[1] + m[2] + m[3] + m[4];
+
+        // 2. Code 14 chiffres strict : 3 groupes de 4 chiffres + 1 groupe de 2 chiffres isolés
+        const m14 = cleanLine.match(/(?:^|\s)(\d{4})\s+(\d{4})\s+(\d{4})\s+(\d{2})(?=\s|$)/);
+        if (m14) {
+          const code = m14[1] + m14[2] + m14[3] + m14[4];
           if (!found.includes(code)) {
             found.push(code);
           }
         }
       }
 
-      const raw = text.replace(/\D/g, "");
-      const hasInvalid = found.length === 0 && raw.length >= 12 && raw.length !== 14 && raw.length !== 16;
+      const allDigits = (data.text || "").replace(/\D/g, "");
+      const hasInvalid = found.length === 0 && allDigits.length >= 12 && allDigits.length !== 14 && allDigits.length !== 16;
       return { codes: found, hasInvalid };
     }
 
@@ -529,7 +544,8 @@ function syncToBackend(item) {
       el("fsHud").innerHTML = "Cartes : " + cards.length + " (" + el("totalDa").textContent + ")<br><span style=\"color:#fff;font-family:monospace\">" + (el("liveCandidate").textContent !== "—" ? el("liveCandidate").textContent : el("ocrStatus").textContent) + "</span>";
       if (scanning) setTimeout(scanLoop, 160);
     }
-async function fillCameras() {
+
+    async function fillCameras() {
       try {
         const devs = await navigator.mediaDevices.enumerateDevices();
         const vids = devs.filter(d => d.kind === "videoinput");
@@ -608,7 +624,7 @@ async function fillCameras() {
         voteHistory = [];
         el("startBtn").textContent = "⏹ Arrêter";
         el("startBtn").className = "btn red";
-        el("ocrStatus").textContent = "Lecture rapide active • Alignez le code gratté dans le cadre";
+        el("ocrStatus").textContent = "Lecture active • Alignez les codes dans le cadre vert";
         scanLoop();
       } catch (e) {
         el("ocrStatus").textContent = "Caméra indisponible : " + (e?.message || e);
@@ -671,15 +687,6 @@ async function fillCameras() {
       a.click();
     };
 
-    el("exportCsvBtn").onclick = () => {
-      if (!cards.length) return;
-      const csv = "\uFEFFsep=;\r\nCode;Chiffres;Montant;Heure\r\n" + cards.map(c => `"${fmtCode(c.code)}";${c.digits};"${c.amount}";"${c.at}"`).join("\r\n");
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
-      a.download = "Idoom_ZScanner_" + new Date().toISOString().slice(0, 10) + ".csv";
-      a.click();
-    };
-
     el("printAllBtn").onclick = async () => {
       if (!cards.length) return;
       el("ticketArea").innerHTML = buildTicketHtml(cards);
@@ -729,18 +736,16 @@ async function fillCameras() {
       voiceKeep = true;
       el("voiceSearchBtn").textContent = "⏹ Stop";
       el("voiceSearchBtn").className = "btn red";
-      el("ocrStatus").textContent = "🎙️ Dictez les chiffres (dites 'efface' pour corriger le dernier)...";
+      el("ocrStatus").textContent = "🎙️ Dictez les chiffres (dites 'efface' pour corriger)...";
 
       function applyVoiceTranscript(rawTxt) {
         const low = (rawTxt || "").toLowerCase().trim();
         if (!low) return;
-        // Commande vocale pour vider tout
         if (/\b(tout effacer|vider|annuler tout|مسح الكل)\b/.test(low)) {
           committedDigits = "";
           el("ocrStatus").textContent = "🎙️ Tout effacé, continuez la dictée...";
           return;
         }
-        // Commande vocale pour corriger le faux groupe (efface les 2 derniers chiffres)
         if (/\b(efface|effacer|corrige|corriger|retour|supprime|supprimer|erreur|مسح|امسح)\b/.test(low)) {
           committedDigits = committedDigits.length >= 2 ? committedDigits.slice(0, -2) : "";
           el("ocrStatus").textContent = "🎙️ Dernier groupe effacé, continuez...";
@@ -799,4 +804,3 @@ async function fillCameras() {
   </script>
 </body>
 </html>
-
