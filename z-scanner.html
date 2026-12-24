@@ -146,6 +146,7 @@
     window.addEventListener("online", updateNetBadge);
     window.addEventListener("offline", updateNetBadge);
     updateNetBadge();
+    if (location.search.includes("v=")) history.replaceState(null, "", location.pathname);
     el("hardReloadBtn").onclick = async () => {
       el("ocrStatus").textContent = "Actualisation en cours...";
       if ("caches" in window) {
@@ -156,7 +157,7 @@
         const regs = await navigator.serviceWorker.getRegistrations();
         await Promise.all(regs.map(r => r.unregister()));
       }
-      location.replace(location.pathname + "?v=" + Date.now());
+      location.reload(true);
     };
 
     function fmtCode(c) { return c.replace(/(\d{4})(?=\d)/g, "$1 ").trim(); }
@@ -607,5 +608,6 @@
   </script>
 </body>
 </html>
+
 
 
