@@ -61,7 +61,7 @@
     .modal-card { width:100%; max-width:460px; max-height:82dvh; background:var(--card); border:1px solid var(--line); border-radius:14px; padding:12px; display:flex; flex-direction:column; gap:8px; }
     #ticketArea { display:none; }
     @media print {
-      @page { margin: 10mm; }
+      @page { margin: 0; }
       body * { visibility:hidden; }
       #ticketArea, #ticketArea * { visibility:visible; }
       #ticketArea {
@@ -71,23 +71,25 @@
         position:fixed;
         inset:0;
         width:100%;
-        min-height:96vh;
+        min-height:100vh;
         color:#000;
         background:#fff;
         font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
-        padding:8px 16px;
+        padding:12mm 14mm;
       }
-      .t-hdr { display:flex; flex-direction:column; align-items:center; justify-content:center; border-bottom:2px solid #0d3b7a; padding-bottom:8px; margin-bottom:8px; text-align:center; }
-      .t-title { font-size:19px; font-weight:900; color:#0d3b7a; letter-spacing:.02em; margin-top:4px; }
-      .t-date-row { width:100%; display:flex; justify-content:flex-end; font-size:11px; color:#334155; font-weight:700; margin-bottom:14px; }
+      .t-top-bar { width:100%; display:flex; justify-content:flex-end; margin-bottom:2px; }
+      .t-date-blue { font-size:13px; font-weight:800; color:#0d3b7a; }
+      .t-hdr { display:flex; flex-direction:column; align-items:center; justify-content:center; border-bottom:2px solid #0d3b7a; padding-bottom:8px; margin-bottom:14px; text-align:center; }
+      .t-title { font-size:20px; font-weight:900; color:#0d3b7a; letter-spacing:.02em; margin-top:4px; }
       .t-body { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:flex-start; width:100%; }
-      .t-group { width:100%; max-width:440px; margin:6px auto 12px; text-align:center; }
-      .t-group-hdr { font-size:13px; font-weight:800; background:#f1f5f9; border:1px solid #cbd5e1; border-radius:6px; padding:5px 10px; margin-bottom:8px; }
-      .t-code { font-family:ui-monospace,Consolas,monospace; font-size:16px; font-weight:800; letter-spacing:.08em; padding:3px 0; }
-      .t-sep { margin:8px auto 4px; color:#64748b; font-family:monospace; letter-spacing:2px; font-size:12px; }
+      .t-group { width:100%; max-width:440px; margin:4px auto 12px; display:flex; flex-direction:column; align-items:center; }
+      .t-group-hdr { width:100%; text-align:center; font-size:13px; font-weight:800; background:#f1f5f9; border:1px solid #cbd5e1; border-radius:6px; padding:5px 10px; margin-bottom:10px; }
+      .t-codes-col { display:inline-block; text-align:left; }
+      .t-code { font-family:ui-monospace,Consolas,monospace; font-size:16px; font-weight:800; letter-spacing:.08em; padding:3px 0; white-space:nowrap; }
+      .t-num { display:inline-block; width:34px; color:#0d3b7a; }
+      .t-sep { margin:10px auto 4px; color:#64748b; font-family:monospace; letter-spacing:2px; font-size:12px; text-align:center; }
       .t-ftr { border-top:1px solid #cbd5e1; padding-top:8px; margin-top:12px; text-align:center; font-size:11px; color:#475569; font-weight:600; }
-    }
-  </style>
+    }</style>
 </head>
 <body>
   <div class="app-shell">
@@ -334,21 +336,24 @@
         groupsHtml += `
           <div class="t-group">
             <div class="t-group-hdr">Quantité : ${items.length} carte${items.length > 1 ? "s" : ""} • Prix unitaire : ${amt}</div>
-            ${items.map((x, i) => `<div class="t-code">${i + 1}. ${fmtCode(x.code)}</div>`).join("")}
+            <div class="t-codes-col">
+              ${items.map((x, i) => `<div class="t-code"><span class="t-num">${i + 1}.</span>${fmtCode(x.code)}</div>`).join("")}
+            </div>
             <div class="t-sep">----------------------------------------</div>
           </div>`;
       }
       return `
+        <div class="t-top-bar">
+          <div class="t-date-blue">Date : ${new Date().toLocaleDateString("fr-FR")} • Heure : ${new Date().toLocaleTimeString("fr-FR")}</div>
+        </div>
         <div class="t-hdr">
-          <img src="/salemsys-logo.svg" alt="SalemSys" style="width:30px;height:30px;object-fit:contain;flex-shrink:0">
+          <img src="/salemsys-logo.svg" alt="SalemSys" style="width:48px;height:48px;object-fit:contain">
           <div class="t-title">SalemSys Z-Scanner</div>
         </div>
-        <div class="t-date-row">Date : ${new Date().toLocaleDateString("fr-FR")} • Heure : ${new Date().toLocaleTimeString("fr-FR")}</div>
         <div class="t-body">${groupsHtml}</div>
         <div class="t-ftr">© 2026 SalemSys — Portail des logiciels métiers.</div>`;
     }
-
-    window.printOne = async idx => {
+window.printOne = async idx => {
       const c = cards[idx];
       if (!c) return;
       el("ticketArea").innerHTML = buildTicketHtml([c]);
@@ -818,6 +823,7 @@ function acceptCode(raw, source) {
   </script>
 </body>
 </html>
+
 
 
 
