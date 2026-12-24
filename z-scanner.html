@@ -75,7 +75,7 @@
         <div class="btn-grid4">
           <button type="button" class="btn green" id="startBtn">&#x1F4F7; Caméra</button>
           <button type="button" class="btn" id="fsBtn">&#x26F6; Plein écran</button>
-          <button type="button" class="btn" id="torchBtn">&#x1F526; Torche</button>
+          <button type="button" class="btn" id="flipCamBtn" title="Changer de caméra">&#x1F504;</button><button type="button" class="btn" id="torchBtn">&#x1F526; Torche</button>
           <select id="camSelect" style="padding:6px;font-size:11.5px"><option value="">Caméra Auto</option></select>
         </div>
         <div class="status-bar" id="ocrStatus">Prêt (v15). Appuyez sur Caméra ou Plein écran.</div>
@@ -316,13 +316,31 @@
       if (scanning) setTimeout(scanLoop, 360);
     }
 
+    let userPickedCam = false;
     async function fillCameras() {
       try {
         const devs = await navigator.mediaDevices.enumerateDevices();
         const vids = devs.filter(d => d.kind === "videoinput");
         const sel = el("camSelect");
-        const cur = sel.value;
-        sel.innerHTML = vids.map((v, i) => `<option value="${v.deviceId}">${v.label || ("Caméra " + (i + 1))}</option>`).join("") || '<option value="">Caméra Auto</option>';
+        if (vids.length > 0 && sel) {
+          sel.style.display = "block";
+          const curId = stream?.getVideoTracks?.()[0]?.getSettings?.()?.deviceId || sel.value;
+          sel.innerHTML = vids.map((v, i) => {
+            const lbl = v.label || ("Caméra " + (i + 1));
+            const isBack = /back|rear|environment|arri[eè]re/i.test(lbl);
+            return `<option value="${v.deviceId}" ${v.deviceId === curId ? "selected" : ""}>${isBack ? "📷 Arrière" : (/front|selfie|avant/i.test(lbl) ? "🤳 Avant" : lbl)}</option>`;
+          }).join("");
+          if (!userPickedCam) {
+            const backCam = vids.find(v => /back|rear|environment|arri[eè]re/i.test(v.label || ""));
+            if (backCam && sel.value !== backCam.deviceId) {
+              sel.value = backCam.deviceId;
+              userPickedCam = true;
+              if (scanning) { el("startBtn").click(); setTimeout(() => el("startBtn").click(), 180); }
+            }
+          }
+        }
+      } catch {}
+    }">${v.label || ("Caméra " + (i + 1))}</option>`).join("") || '<option value="">Caméra Auto</option>';
         if (cur) sel.value = cur;
       } catch {}
     }
@@ -365,6 +383,15 @@
     el("fsBtn").onclick = async () => { el("camBox").classList.add("fs"); if (!scanning) await startCamera(); };
     el("fsExitBtn").onclick = () => el("camBox").classList.remove("fs");
 
+        if (el("flipCamBtn")) el("flipCamBtn").onclick = () => {
+      const sel = el("camSelect");
+      if (sel && sel.options.length > 1) {
+        sel.selectedIndex = (sel.selectedIndex + 1) % sel.options.length;
+        userPickedCam = true;
+        if (scanning) { el("startBtn").click(); setTimeout(() => el("startBtn").click(), 180); }
+        else el("startBtn").click();
+      }
+    };
     el("torchBtn").onclick = async () => {
       if (!scanning) await startCamera();
       const track = stream && stream.getVideoTracks()[0];
