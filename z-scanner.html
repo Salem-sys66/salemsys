@@ -368,6 +368,16 @@ window.printOne = async idx => {
       if (!okBt) window.print();
     };
 
+    let autoTpeTimer = null;
+    function scheduleAutoTpe() {
+      if (!el("autoPrintTpe").checked) return;
+      clearTimeout(autoTpeTimer);
+      autoTpeTimer = setTimeout(() => {
+        if (cards.length > 0 && el("autoPrintTpe").checked) {
+          el("printAllBtn").click();
+        }
+      }, 1500);
+    }
     function syncToBackend(item) {
       if (!navigator.onLine) return;
       fetch("/api/z-scanner/cards", {
@@ -424,7 +434,7 @@ function acceptCode(raw, source) {
       el("laserLine").classList.add("hit");
       setTimeout(() => el("laserLine").classList.remove("hit"), 450);
       el("ocrStatus").textContent = "✅ Validé (" + clean.length + " chiffres) : " + fmtCode(clean);
-      if (el("autoPrintTpe").checked) setTimeout(() => printOne(0), 260);
+      scheduleAutoTpe();
       return true;
     }
 
@@ -823,6 +833,7 @@ function acceptCode(raw, source) {
   </script>
 </body>
 </html>
+
 
 
 
