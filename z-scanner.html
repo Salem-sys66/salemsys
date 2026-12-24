@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0d3b7a">
   <link rel="manifest" href="/z-scanner-manifest.json">
   <link rel="icon" href="/salemsys-logo.svg" type="image/svg+xml">
-  <title>Z-Scanner v23 — Cartes Idoom DZ Pro</title>
+  <title>Z-Scanner v24 — Cartes Idoom DZ Pro</title>
   <style>
     :root { --bg:#070612; --card:#101528; --line:rgba(255,255,255,.14); --txt:#f8fafc; --muted:#94a3b8; --green:#10b981; --blue:#38bdf8; --gold:#f59e0b; --red:#ef4444; }
     * { box-sizing:border-box; }
@@ -31,10 +31,11 @@
     .cam-box.fs .fs-hud { display:block; }
     video { width:100%; height:100%; object-fit:cover; display:block; }
     .scan-overlay { position:absolute; inset:0; pointer-events:none; overflow:hidden; }
-    .laser-line { position:absolute; left:4%; right:4%; top:14%; height:3px; background:linear-gradient(90deg,transparent,#10b981,#6ee7b7,#10b981,transparent); box-shadow:0 0 14px #10b981, 0 0 28px #10b981; border-radius:999px; animation:sweep 1.6s ease-in-out infinite alternate; }
+    .scan-frame { position:absolute; left:8%; right:8%; top:31%; height:36%; border:2px solid rgba(16,185,129,.92); border-radius:12px; box-shadow:0 0 0 9999px rgba(7,6,18,.52); }
+    .laser-line { position:absolute; left:4%; right:4%; top:16%; height:3px; background:linear-gradient(90deg,transparent,#10b981,#6ee7b7,#10b981,transparent); box-shadow:0 0 14px #10b981, 0 0 28px #10b981; border-radius:999px; animation:sweep 1.3s ease-in-out infinite alternate; }
     .laser-line.hit { background:#34d399; height:5px; box-shadow:0 0 24px #34d399; }
-    .scan-hint { position:absolute; bottom:8px; left:50%; transform:translateX(-50%); background:rgba(7,6,18,.78); color:#6ee7b7; border:1px solid rgba(16,185,129,.45); font-size:11px; font-weight:700; padding:3px 10px; border-radius:999px; white-space:nowrap; }
-    @keyframes sweep { 0% { top:14%; } 100% { top:84%; } }
+    .scan-hint { position:absolute; bottom:8px; left:50%; transform:translateX(-50%); background:rgba(7,6,18,.85); color:#6ee7b7; border:1px solid rgba(16,185,129,.45); font-size:11px; font-weight:700; padding:3px 10px; border-radius:999px; white-space:nowrap; }
+    @keyframes sweep { 0% { top:16%; } 100% { top:82%; } }
     .btn-grid4 { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin-top:6px; flex-shrink:0; }
     .btn-grid3 { display:grid; grid-template-columns:repeat(3,1fr); gap:5px; flex-shrink:0; }
     .btn { border:1px solid var(--line); background:rgba(255,255,255,.07); color:var(--txt); padding:8px 6px; border-radius:9px; font-weight:700; font-size:12px; cursor:pointer; text-align:center; white-space:nowrap; }
@@ -65,7 +66,7 @@
       <div class="brand">
         <img src="/salemsys-logo.svg" alt="ZS">
         <span class="brand-title">Z-Scanner</span>
-        <span class="pill" id="formatBadge">v23 • IDOOM AUTO</span>
+        <span class="pill" id="formatBadge">v24 • IDOOM AUTO</span>
       </div>
       <span class="pill" id="netBadge">Prêt</span>
     </div>
@@ -78,8 +79,8 @@
           <video id="video" autoplay playsinline muted></video>
           <canvas id="procCanvas" hidden></canvas>
           <div class="scan-overlay">
-            <div class="laser-line" id="laserLine"></div>
-            <div class="scan-hint">Scan plein écran • 1 ou plusieurs cartes • Tous les sens</div>
+            <div class="scan-frame"><div class="laser-line" id="laserLine"></div></div>
+            <div class="scan-hint">Alignez le code gratté dans le cadre vert</div>
           </div>
         </div>
         <div class="btn-grid4">
@@ -91,7 +92,7 @@
         <div style="display:flex;gap:6px;margin-top:5px;flex-shrink:0">
           <select id="camSelect" style="flex:1;padding:6px;font-size:11.5px"><option value="">Caméra Arrière (Auto)</option></select>
         </div>
-        <div class="status-bar" id="ocrStatus">Prêt (v23). Appuyez sur Caméra.</div>
+        <div class="status-bar" id="ocrStatus">Prêt (v24). Appuyez sur Caméra.</div>
         <div class="manual-row">
           <input id="manualCode" placeholder="Saisie manuelle (14 ou 16 chiffres)" inputmode="numeric" maxlength="19" autocomplete="off" style="flex:1">
           <select id="manualAmt" style="width:94px"><option>500 DA</option><option>1000 DA</option><option selected>2000 DA</option><option>3000 DA</option><option>5000 DA</option></select>
@@ -137,10 +138,9 @@
     const STORAGE_KEY = "zscanner_idoom_cards_v1";
     let cards = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
     let stream = null, scanning = false, torchOn = false, worker = null, btChar = null;
-    let voteMap = new Map(), activeRec = null, voiceKeep = false;
+    let voteHistory = [], activeRec = null, voiceKeep = false;
     let currentFacing = "environment";
-    let rotStep = 0;
-    const ANGLES = [0, 90, 270, 180];
+    let contrastPass = 0;
 
     function updateNetBadge() {
       const b = el("netBadge");
@@ -157,9 +157,9 @@
     function setDetectedFormat(len) {
       const fb = el("formatBadge");
       if (!fb) return;
-      if (len === 16) fb.textContent = "v23 • IDOOM 16 CHIFFRES";
-      else if (len === 14) fb.textContent = "v23 • IDOOM 14 CHIFFRES";
-      else fb.textContent = "v23 • IDOOM AUTO";
+      if (len === 16) fb.textContent = "v24 • IDOOM 16 CHIFFRES";
+      else if (len === 14) fb.textContent = "v24 • IDOOM 14 CHIFFRES";
+      else fb.textContent = "v24 • IDOOM AUTO";
     }
 
     function beep() {
@@ -256,6 +256,21 @@
       }).catch(() => {});
     }
 
+    function notifyDuplicate(clean) {
+      const dupIdx = cards.findIndex(x => x.code === clean);
+      if (dupIdx === -1) return false;
+      const now = Date.now();
+      if (lastDupCode !== clean || now - lastDupAt > 1600) {
+        dupBeep();
+        lastDupCode = clean;
+        lastDupAt = now;
+      }
+      setDetectedFormat(clean.length);
+      el("liveCandidate").textContent = "🔁 " + fmtCode(clean);
+      el("ocrStatus").textContent = "🔁 Ce numéro existe déjà (#" + (cards.length - dupIdx) + ") : " + fmtCode(clean);
+      return true;
+    }
+
     function acceptCode(raw, source) {
       const clean = (raw || "").replace(/\D/g, "");
       if (clean.length !== 14 && clean.length !== 16) {
@@ -263,18 +278,9 @@
         el("ocrStatus").textContent = "⛔ Code invalide : 14 ou 16 chiffres requis.";
         return false;
       }
+      if (notifyDuplicate(clean)) return false;
+
       setDetectedFormat(clean.length);
-      const dupIdx = cards.findIndex(x => x.code === clean);
-      if (dupIdx !== -1) {
-        const now = Date.now();
-        if (lastDupCode !== clean || now - lastDupAt > 1800) {
-          dupBeep();
-          lastDupCode = clean;
-          lastDupAt = now;
-        }
-        el("ocrStatus").textContent = "🔁 Déjà enregistrée (#" + (cards.length - dupIdx) + ") : " + fmtCode(clean);
-        return false;
-      }
       const item = { code: clean, digits: clean.length, amount: el("manualAmt").value, source, at: new Date().toLocaleTimeString("fr-FR") };
       cards.unshift(item);
       saveLocal();
@@ -282,7 +288,7 @@
       beep();
       el("laserLine").classList.add("hit");
       setTimeout(() => el("laserLine").classList.remove("hit"), 450);
-      el("ocrStatus").textContent = "✅ Validé (" + clean.length + " chiffres) : " + fmtCode(clean);
+      el("ocrStatus").textContent = "✅ Confirmé 3/3 (" + clean.length + " chiffres) : " + fmtCode(clean);
       if (el("autoPrintTpe").checked) printOne(0);
       return true;
     }
@@ -302,99 +308,65 @@
         tessedit_char_whitelist: "0123456789 ",
         tessedit_pageseg_mode: "6"
       });
-      el("ocrStatus").textContent = "Scan plein écran actif • Présentez une ou plusieurs cartes";
+      el("ocrStatus").textContent = "Lecture rapide active • Alignez le code gratté dans le cadre";
       return worker;
     }
 
-    // Preparation plein ecran avec rotation automatique (0, 90, 270, 180) et detection anti-flou
-    function preprocessFullFrame(srcEl, sw, sh, angle) {
-      const maxDim = 960;
-      const scale = Math.min(1, maxDim / Math.max(sw, sh));
-      const w = Math.max(1, Math.round(sw * scale));
-      const h = Math.max(1, Math.round(sh * scale));
+    // Double passe de contraste pour traverser les cartes mal grattees
+    function preprocessBand(srcEl, sw, sh, pass) {
+      const rx = Math.round(sw * 0.08);
+      const ry = Math.round(sh * 0.31);
+      const rw = Math.round(sw * 0.84);
+      const rh = Math.round(sh * 0.36);
 
+      const targetW = Math.min(860, Math.max(480, rw));
+      const scale = targetW / Math.max(1, rw);
       const c = el("procCanvas");
-      if (angle === 90 || angle === 270) {
-        c.width = h;
-        c.height = w;
-      } else {
-        c.width = w;
-        c.height = h;
-      }
+      c.width = Math.max(1, Math.round(rw * scale));
+      c.height = Math.max(1, Math.round(rh * scale));
 
       const ctx = c.getContext("2d", { willReadFrequently: true });
-      ctx.save();
-      ctx.translate(c.width / 2, c.height / 2);
-      ctx.rotate((angle * Math.PI) / 180);
-      ctx.drawImage(srcEl, -w / 2, -h / 2, w, h);
-      ctx.restore();
+      ctx.drawImage(srcEl, rx, ry, rw, rh, 0, 0, c.width, c.height);
 
       const img = ctx.getImageData(0, 0, c.width, c.height);
       const d = img.data;
-      const cw = c.width, ch = c.height;
 
-      // Mesure rapide de nettete (detection mouvement de main) + contraste adaptatif
-      let edgeSum = 0, samples = 0;
-      for (let y = 2; y < ch - 2; y += 2) {
-        for (let x = 2; x < cw - 2; x += 2) {
-          const idx = (y * cw + x) * 4;
-          const g = 0.299 * d[idx] + 0.587 * d[idx + 1] + 0.114 * d[idx + 2];
-          const idxR = (y * cw + (x + 2)) * 4;
-          const gR = 0.299 * d[idxR] + 0.587 * d[idxR + 1] + 0.114 * d[idxR + 2];
-          edgeSum += Math.abs(g - gR);
-          samples++;
-        }
-      }
-      const sharpness = samples > 0 ? edgeSum / samples : 0;
-      if (sharpness < 4.5) return { canvas: null, blurry: true };
+      // Passe 0 : contraste normal ; Passe 1 : contraste fort pour carte mal grattee / sombre
+      const pivot = pass === 0 ? 118 : 95;
+      const gain = pass === 0 ? 1.85 : 2.35;
 
       for (let i = 0; i < d.length; i += 4) {
         const g = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
-        const v = Math.min(255, Math.max(0, (g - 115) * 1.85 + 128));
+        const v = Math.min(255, Math.max(0, (g - pivot) * gain + 128));
         d[i] = d[i + 1] = d[i + 2] = v;
       }
       ctx.putImageData(img, 0, 0);
-      return { canvas: c, blurry: false };
+      return c;
     }
 
-    // Extraction multi-cartes : detecte tous les codes Idoom 14 et 16 chiffres presents sur l'image
-    function extractAllIdoomCodes(data) {
-      const conf = Math.round(data.confidence || 0);
-      const foundCodes = [];
-      let hasInvalid = false;
-
-      if (conf < 55) return { codes: foundCodes, hasInvalid: false };
-
+    function extractIdoomCandidate(data) {
       const text = (data.text || "").replace(/[^\d\s\n]/g, " ");
       const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
 
       for (const line of lines) {
-        // Recherche tous les codes 16 chiffres (4 blocs de 4) sur la ligne
-        const matches16 = line.matchAll(/\b(\d{4})\s+(\d{4})\s+(\d{4})\s+(\d{4})\b/g);
-        for (const m of matches16) {
-          const code = m[1] + m[2] + m[3] + m[4];
-          if (!code.startsWith("2411") && !code.startsWith("2311") && !foundCodes.includes(code)) {
-            foundCodes.push(code);
-          }
+        // 16 chiffres en 4 blocs de 4 (tolere un residu gris de grattage sur les bords)
+        const m16 = line.match(/(?<!\d)\d?(\d{4})\s+(\d{4})\s+(\d{4})\s+(\d{4})\d?(?!\d)/);
+        if (m16) {
+          const code = m16[1] + m16[2] + m16[3] + m16[4];
+          if (!code.startsWith("2411") && !code.startsWith("2311")) return { code, invalid: false };
         }
-        // Recherche tous les codes 14 chiffres (4+4+4+2) sur la ligne
-        const matches14 = line.matchAll(/\b(\d{4})\s+(\d{4})\s+(\d{4})\s+(\d{2})\b/g);
-        for (const m of matches14) {
-          const code = m[1] + m[2] + m[3] + m[4];
-          if (!foundCodes.includes(code)) {
-            foundCodes.push(code);
-          }
+        // 14 chiffres en 4+4+4+2
+        const m14 = line.match(/(?<!\d)(\d{4})\s+(\d{4})\s+(\d{4})\s+(\d{2})(?!\d)/);
+        if (m14) {
+          return { code: m14[1] + m14[2] + m14[3] + m14[4], invalid: false };
         }
       }
 
-      if (foundCodes.length === 0) {
-        const raw = text.replace(/\D/g, "");
-        if (raw.length >= 11 && raw.length !== 14 && raw.length !== 16) {
-          hasInvalid = true;
-        }
+      const raw = text.replace(/\D/g, "");
+      if (raw.length >= 12 && raw.length !== 14 && raw.length !== 16) {
+        return { code: "", invalid: true };
       }
-
-      return { codes: foundCodes, hasInvalid };
+      return { code: "", invalid: false };
     }
 
     async function scanLoop() {
@@ -403,49 +375,41 @@
       if (v.readyState >= 2 && v.videoWidth > 0) {
         try {
           const w = await ensureWorker();
-          const angle = ANGLES[rotStep % ANGLES.length];
-          const prep = preprocessFullFrame(v, v.videoWidth, v.videoHeight, angle);
+          const canvas = preprocessBand(v, v.videoWidth, v.videoHeight, contrastPass);
+          contrastPass = (contrastPass + 1) % 2;
 
-          if (!prep.blurry && prep.canvas) {
-            const { data } = await w.recognize(prep.canvas);
-            const res = extractAllIdoomCodes(data);
+          const { data } = await w.recognize(canvas);
+          const res = extractIdoomCandidate(data);
 
-            if (res.codes.length > 0) {
-              // On reste sur cet angle tant qu'on lit des cartes
-              el("liveCandidate").textContent = res.codes.length > 1
-                ? `${res.codes.length} cartes vues`
-                : fmtCode(res.codes[0]);
+          if (res.code) {
+            setDetectedFormat(res.code.length);
+            el("liveCandidate").textContent = fmtCode(res.code);
 
-              for (const code of res.codes) {
-                setDetectedFormat(code.length);
-                if (cards.some(x => x.code === code)) {
-                  acceptCode(code, "DUP");
-                } else {
-                  const count = (voteMap.get(code) || 0) + 1;
-                  voteMap.set(code, count);
-                  if (count >= 2) {
-                    acceptCode(code, "CAM");
-                    voteMap.delete(code);
-                  } else {
-                    el("ocrStatus").textContent = `Lecture (1/2) : ${fmtCode(code)}`;
-                  }
-                }
-              }
+            // Verification immediate des la 1re lecture si deja enregistree
+            if (notifyDuplicate(res.code)) {
+              voteHistory = [];
             } else {
-              // Aucun code dans cette orientation : pivote automatiquement au cycle suivant (0 -> 90 -> 270 -> 180)
-              rotStep = (rotStep + 1) % ANGLES.length;
-              if (res.hasInvalid && angle === 0) {
-                invalidBeep();
-                el("ocrStatus").textContent = "⛔ Ignoré (pas un code Idoom 14/16 chiffres)";
+              voteHistory.push(res.code);
+              if (voteHistory.length > 5) voteHistory.shift();
+              const hits = voteHistory.filter(x => x === res.code).length;
+              el("ocrStatus").textContent = `Confirmation (${hits}/3) : ${fmtCode(res.code)}`;
+
+              // Exige 3 lectures identiques sur 5 pour zero erreur
+              if (hits >= 3) {
+                acceptCode(res.code, "CAM");
+                voteHistory = [];
               }
             }
+          } else if (res.invalid) {
+            invalidBeep();
+            el("ocrStatus").textContent = "⛔ Ignoré (pas un code Idoom 14/16 chiffres)";
           }
         } catch (err) {
           el("ocrStatus").textContent = "Erreur OCR : " + (err?.message || err);
         }
       }
       el("fsHud").innerHTML = "Cartes : " + cards.length + " (" + el("totalDa").textContent + ")<br><span style=\"color:#fff;font-family:monospace\">" + (el("liveCandidate").textContent !== "—" ? el("liveCandidate").textContent : el("ocrStatus").textContent) + "</span>";
-      if (scanning) setTimeout(scanLoop, 240);
+      if (scanning) setTimeout(scanLoop, 170);
     }
 
     async function fillCameras() {
@@ -524,11 +488,10 @@
         await fillCameras();
 
         scanning = true;
-        voteMap.clear();
-        rotStep = 0;
+        voteHistory = [];
         el("startBtn").textContent = "⏹ Arrêter";
         el("startBtn").className = "btn red";
-        el("ocrStatus").textContent = "Scan plein écran actif • Présentez une ou plusieurs cartes";
+        el("ocrStatus").textContent = "Lecture rapide active • Alignez le code gratté dans le cadre";
         scanLoop();
       } catch (e) {
         el("ocrStatus").textContent = "Caméra indisponible : " + (e?.message || e);
@@ -580,7 +543,7 @@
     });
     el("addManualBtn").onclick = () => { if (acceptCode(el("manualCode").value, "MANUEL")) el("manualCode").value = ""; };
     el("manualCode").addEventListener("keydown", e => { if (e.key === "Enter") el("addManualBtn").click(); });
-    el("clearAllBtn").onclick = () => { if (cards.length && confirm("Effacer toutes les cartes scannées ?")) { cards = []; voteMap.clear(); saveLocal(); setDetectedFormat(0); } };
+    el("clearAllBtn").onclick = () => { if (cards.length && confirm("Effacer toutes les cartes scannées ?")) { cards = []; voteHistory = []; saveLocal(); setDetectedFormat(0); } };
 
     el("exportTxtBtn").onclick = () => {
       if (!cards.length) return;
