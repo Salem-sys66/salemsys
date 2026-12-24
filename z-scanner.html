@@ -391,7 +391,7 @@
 
       const existingCode = cards[dupIdx].code;
       const now = Date.now();
-      if (lastDupCode !== existingCode || now - lastDupAt > 1600) {
+      if (scanning && now - lastDupAt > 2500) {
         dupBeep();
         lastDupCode = existingCode;
         lastDupAt = now;
@@ -576,6 +576,7 @@ function acceptCode(raw, source) {
 
     function stopStreamOnly() {
       scanning = false;
+      beepQueue = 0;
       if (stream) {
         stream.getTracks().forEach(t => t.stop());
         stream = null;
@@ -817,5 +818,6 @@ function acceptCode(raw, source) {
   </script>
 </body>
 </html>
+
 
 
