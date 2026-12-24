@@ -36,7 +36,7 @@
     .laser-line.hit { background:#34d399; height:5px; box-shadow:0 0 24px #34d399; }
     .scan-hint { position:absolute; bottom:8px; left:50%; transform:translateX(-50%); background:rgba(7,6,18,.85); color:#6ee7b7; border:1px solid rgba(16,185,129,.45); font-size:11px; font-weight:700; padding:3px 10px; border-radius:999px; white-space:nowrap; }
     @keyframes sweep { 0% { top:16%; } 100% { top:82%; } }
-    .btn-grid4 { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin-top:6px; flex-shrink:0; }
+    .btn-grid4 { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-top:6px; flex-shrink:0; }
     .btn-grid3 { display:grid; grid-template-columns:repeat(3,1fr); gap:5px; flex-shrink:0; }
     .btn { border:1px solid var(--line); background:rgba(255,255,255,.07); color:var(--txt); padding:8px 6px; border-radius:9px; font-weight:700; font-size:12px; cursor:pointer; text-align:center; white-space:nowrap; }
     .btn:active { transform:scale(0.98); }
@@ -85,8 +85,7 @@
         </div>
         <div class="btn-grid4">
           <button type="button" class="btn green" id="startBtn">&#x1F4F7; Caméra</button>
-          <button type="button" class="btn" id="fsBtn">&#x26F6; Plein écran</button>
-          <button type="button" class="btn" id="flipCamBtn" title="Basculer Arrière / Avant">&#x1F504; Caméra</button>
+                    <button type="button" class="btn" id="flipCamBtn" title="Basculer Arrière / Avant">&#x1F504; Caméra</button>
           <button type="button" class="btn" id="torchBtn">&#x1F526; Torche</button>
         </div>
         <div style="display:flex;gap:6px;margin-top:5px;flex-shrink:0">
@@ -498,10 +497,20 @@
       }
     }
 
-    el("startBtn").onclick = () => startCamera();
+    el("startBtn").onclick = async () => {
+      if (!scanning) {
+        if (window.innerWidth < 760) el("camBox").classList.add("fs");
+        await startCamera();
+      } else {
+        el("camBox").classList.remove("fs");
+        await startCamera();
+      }
+    };
     el("camSelect").onchange = async () => { const id = el("camSelect").value; if (id) await startCamera(id); };
-    el("fsBtn").onclick = async () => { el("camBox").classList.add("fs"); if (!scanning) await startCamera(); };
-    el("fsExitBtn").onclick = () => el("camBox").classList.remove("fs");
+    el("fsExitBtn").onclick = async () => {
+      el("camBox").classList.remove("fs");
+      if (scanning) await startCamera();
+    };
 
     el("flipCamBtn").onclick = async () => {
       const sel = el("camSelect");
@@ -660,3 +669,4 @@
   </script>
 </body>
 </html>
+
