@@ -161,6 +161,20 @@
       if (navigator.vibrate) navigator.vibrate(70);
     }
 
+        let lastInvalidAt = 0;
+    function invalidBeep() {
+      const now = Date.now();
+      if (now - lastInvalidAt < 1400) return;
+      lastInvalidAt = now;
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = "triangle"; o.frequency.value = 210; g.gain.value = 0.13;
+        o.connect(g); g.connect(ctx.destination); o.start();
+        setTimeout(() => { o.stop(); ctx.close(); }, 95);
+      } catch {}
+    }
+
     function dupBeep() {
       try {
         const ctx = new (window.AudioContext || window.webkitAudioContext)();
@@ -301,37 +315,33 @@
 
     function extractBestIdoomCode(data) {
       const mode = el("digitMode").value;
-      const isOkLen = len => mode === "14" ? len === 14 : mode === "16" ? len === 16 : (len === 14 || len === 16);
+      const conf = Math.round(data.confidence || 0);
+      if (conf < 58) return { code: "", invalid: "" };
 
-      const lines = (data.lines || []).map(ln => ({
-        digits: (ln.text || "").replace(/\D/g, ""),
-        conf: Math.round(ln.confidence || 0)
-      }));
+      const text = (data.text || "").replace(/[^\d\s\n]/g, " ");
+      const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
 
-      for (const ln of lines) {
-        if (isOkLen(ln.digits.length)) {
-          return { code: ln.digits, conf: ln.conf };
+      for (const line of lines) {
+        // Code Idoom 16 chiffres (4 blocs de 4)
+        const m16 = line.match(/\b(\d{4})\s+(\d{4})\s+(\d{4})\s+(\d{4})\b/);
+        if (m16 && (mode === "both" || mode === "16")) {
+          const code = m16[1] + m16[2] + m16[3] + m16[4];
+          if (!code.startsWith("2411") && !code.startsWith("2311")) return { code, invalid: "" };
+        }
+        // Code Idoom 14 chiffres (4+4+4+2)
+        const m14 = line.match(/\b(\d{4})\s+(\d{4})\s+(\d{4})\s+(\d{2})\b/);
+        if (m14 && (mode === "both" || mode === "14")) {
+          const code = m14[1] + m14[2] + m14[3] + m14[4];
+          return { code, invalid: "" };
         }
       }
 
-      const text = data.text || "";
-      const grouped16 = text.match(/\b\d{4}[\s-]?\d{4}[\s-]?\d{4}[\s-]?\d{4}\b/);
-      if (grouped16 && (mode === "both" || mode === "16")) {
-        return { code: grouped16[0].replace(/\D/g, ""), conf: Math.round(data.confidence || 65) };
+      // Si une suite de chiffres (ex: numero de serie 15 chiffres ou autre longueur) est vue
+      const raw = text.replace(/\D/g, "");
+      if (raw.length >= 10 && raw.length !== 14 && raw.length !== 16) {
+        return { code: "", invalid: raw };
       }
-      const grouped14 = text.match(/\b\d{4}[\s-]?\d{4}[\s-]?\d{4}[\s-]?\d{2}\b|\b\d{14}\b/);
-      if (grouped14 && (mode === "both" || mode === "14")) {
-        return { code: grouped14[0].replace(/\D/g, ""), conf: Math.round(data.confidence || 65) };
-      }
-
-      const tokens = text.split(/[^\d\s]+/).map(t => t.replace(/\s+/g, "")).filter(Boolean);
-      for (const tok of tokens) {
-        if (isOkLen(tok.length)) {
-          return { code: tok, conf: Math.round(data.confidence || 60) };
-        }
-      }
-
-      return { code: "", conf: 0, partial: tokens.join(" ") };
+      return { code: "", invalid: "" };
     }
 
     async function scanLoop() {
@@ -342,11 +352,11 @@
           const w = await ensureWorker();
           const canvas = preprocessROI(v, v.videoWidth, v.videoHeight);
           const { data } = await w.recognize(canvas);
-
           const res = extractBestIdoomCode(data);
 
           if (res.code) {
             el("liveCandidate").textContent = fmtCode(res.code);
+            // Gain de temps : si deja enregistree, stop immediat + bip doublon sans rescanner
             if (cards.some(x => x.code === res.code)) {
               if (!recentReads.includes("DUP_" + res.code)) {
                 acceptCode(res.code, "DUP");
@@ -362,19 +372,21 @@
                 recentReads = [];
               }
             }
-          } else if (res.partial) {
-            el("liveCandidate").textContent = res.partial.slice(0, 18);
-            el("ocrStatus").textContent = "Détecté : " + res.partial.slice(0, 24) + " (approchez la carte)";
+          } else if (res.invalid) {
+            // Numero non-Idoom (ex: serie 15 chiffres) : bip grave court et rejet immediat
+            invalidBeep();
+            el("liveCandidate").textContent = "⛔ " + res.invalid.length + " ch.";
+            el("ocrStatus").textContent = "⛔ Ignoré (pas un code Idoom 14/16 chiffres)";
+            recentReads = [];
           }
         } catch (err) {
           el("ocrStatus").textContent = "Erreur OCR : " + (err?.message || err);
         }
       }
       el("fsHud").innerHTML = "Cartes : " + cards.length + " (" + el("totalDa").textContent + ")<br><span style=\"color:#fff;font-family:monospace\">" + (el("liveCandidate").textContent !== "—" ? el("liveCandidate").textContent : el("ocrStatus").textContent) + "</span>";
-      if (scanning) setTimeout(scanLoop, 280);
+      if (scanning) setTimeout(scanLoop, 250);
     }
-
-    async function fillCameras() {
+async function fillCameras() {
       try {
         const devs = await navigator.mediaDevices.enumerateDevices();
         const vids = devs.filter(d => d.kind === "videoinput");
@@ -569,33 +581,64 @@
       if (!SpeechRec) { el("ocrStatus").textContent = "Dictée vocale non supportée sur ce navigateur."; return; }
       if (voiceKeep && activeRec) {
         voiceKeep = false;
-        activeRec.stop();
+        try { activeRec.stop(); } catch {}
         el("voiceSearchBtn").textContent = "🎙️ Dictée";
         el("voiceSearchBtn").className = "btn blue";
         return;
       }
-      activeRec = new SpeechRec();
-      activeRec.lang = "fr-FR";
-      activeRec.continuous = false;
-      activeRec.interimResults = true;
+      let committedDigits = "";
       voiceKeep = true;
       el("voiceSearchBtn").textContent = "⏹ Stop";
       el("voiceSearchBtn").className = "btn red";
-      activeRec.onresult = e => {
-        const txt = Array.from(e.results).map(r => r[0].transcript).join(" ");
-        el("searchCard").value = spokenToDigits(txt) || txt;
-        renderList();
-      };
-      activeRec.onend = () => {
-        voiceKeep = false;
-        el("voiceSearchBtn").textContent = "🎙️ Dictée";
-        el("voiceSearchBtn").className = "btn blue";
-      };
-      activeRec.start();
-    };
-  </script>
+      el("ocrStatus").textContent = "🎙️ Dictez les chiffres (appuyez sur Stop pour terminer)...";
+
+      function launchRec() {
+        if (!voiceKeep) return;
+        activeRec = new SpeechRec();
+        activeRec.lang = "fr-FR";
+        activeRec.continuous = true;
+        activeRec.interimResults = true;
+
+        activeRec.onresult = e => {
+          let finalChunk = "", interimChunk = "";
+          for (let i = e.resultIndex; i < e.results.length; i++) {
+            const tr = e.results[i][0].transcript;
+            if (e.results[i].isFinal) finalChunk += " " + tr;
+            else interimChunk += " " + tr;
+          }
+          if (finalChunk.trim()) committedDigits += spokenToDigits(finalChunk);
+          const live = committedDigits + spokenToDigits(interimChunk);
+          el("searchCard").value = live;
+          renderList();
+        };
+
+        activeRec.onerror = e => {
+          if (e.error === "not-allowed" || e.error === "service-not-allowed") {
+            voiceKeep = false;
+            el("voiceSearchBtn").textContent = "🎙️ Dictée";
+            el("voiceSearchBtn").className = "btn blue";
+          }
+        };
+
+        // Relance automatiquement si le moteur vocal coupe entre deux groupes de chiffres
+        activeRec.onend = () => {
+          if (voiceKeep) {
+            setTimeout(launchRec, 120);
+          } else {
+            el("voiceSearchBtn").textContent = "🎙️ Dictée";
+            el("voiceSearchBtn").className = "btn blue";
+            el("ocrStatus").textContent = "Dictée terminée.";
+          }
+        };
+
+        try { activeRec.start(); } catch {}
+      }
+
+      launchRec();
+    };</script>
 </body>
 </html>
+
 
 
 
