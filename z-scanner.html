@@ -204,7 +204,7 @@
         <div class="code-item">
           <div style="min-width:0"><div class="code-val"><span style="color:#94a3b8;font-size:11px">#${cards.length - idx}</span> ${fmtCode(c.code)}</div><small style="color:#94a3b8;font-size:11px">${c.digits}ch · ${c.amount} · ${c.at}</small></div>
           <div style="display:flex;gap:4px;flex-shrink:0">
-            <button type="button" class="btn" style="padding:5px 7px;font-size:11.5px" onclick="navigator.clipboard?.writeText('${c.code}')">&#x1F4CB;</button>
+            <button type="button" class="btn" style="padding:5px 7px;font-size:11.5px" onclick="navigator.clipboard?.writeText(fmtCode(''))">&#x1F4CB;</button>
             <button type="button" class="btn gold" style="padding:5px 7px;font-size:11.5px" onclick="printOne(${idx})">&#x1F5A8;</button>
             <button type="button" class="btn red" style="padding:5px 7px;font-size:11.5px" onclick="cards.splice(${idx},1);saveLocal()">✕</button>
           </div>
@@ -525,7 +525,7 @@ async function fillCameras() {
 
     el("exportTxtBtn").onclick = () => {
       if (!cards.length) return;
-      const txt = cards.map(c => `${c.code} | ${c.digits} chiffres | ${c.amount} | ${c.at}`).join("\r\n");
+      const txt = cards.map(c => `${fmtCode(c.code)} | ${c.digits} chiffres | ${c.amount} | ${c.at}`).join("\r\n");
       const a = document.createElement("a");
       a.href = URL.createObjectURL(new Blob([txt], { type: "text/plain;charset=utf-8" }));
       a.download = "Idoom_ZScanner_" + new Date().toISOString().slice(0, 10) + ".txt";
@@ -534,7 +534,12 @@ async function fillCameras() {
 
     el("exportCsvBtn").onclick = () => {
       if (!cards.length) return;
-      const csv = "Code;Chiffres;Montant;Heure\r\n" + cards.map(c => `"${c.code}";${c.digits};"${c.amount}";"${c.at}"`).join("\r\n");
+      const csv = "\uFEFFsep=;\r\nCode;Chiffres;Montant;Heure\r\n" + cards.map(c => `"${fmtCode(c.code)}";${c.digits};"${c.amount}";"${c.at}"`).join("\r\n");
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+      a.download = "Idoom_ZScanner_" + new Date().toISOString().slice(0, 10) + ".csv";
+      a.click();
+    };"${c.amount}";"${c.at}"`).join("\r\n");
       const a = document.createElement("a");
       a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
       a.download = "Idoom_ZScanner_" + new Date().toISOString().slice(0, 10) + ".csv";
@@ -638,6 +643,7 @@ async function fillCameras() {
     };</script>
 </body>
 </html>
+
 
 
 
