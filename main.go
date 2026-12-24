@@ -221,7 +221,7 @@ func main() {
 	mux.HandleFunc("/admin", app.servePage("admin.html"))
 	mux.HandleFunc("/salemsys-logo.svg", app.serveLogo)
 	mux.HandleFunc("/api/public/requests", app.handlePublicRequest)
-	mux.Handle("/ocr/", http.FileServer(http.FS(ocrFS))); mux.HandleFunc("/z-scanner", func(w http.ResponseWriter, r *http.Request) {
+	mux.Handle("/ocr/", http.FileServer(http.FS(ocrFS))); mux.HandleFunc("/z-scanner", func(w http.ResponseWriter, r *http.Request) { w.Header().Set("Cache-Control", "no-store, no-cache, must-revalidate");
 w.Header().Set("Content-Type", "text/html; charset=utf-8")
 _, _ = w.Write(zScannerHTML)
 })
@@ -1148,3 +1148,4 @@ default:
 methodNotAllowed(w, "GET, POST")
 }
 }
+
