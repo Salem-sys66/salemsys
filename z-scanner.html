@@ -190,7 +190,7 @@
       <div style="display:grid;gap:8px">
         <button type="button" class="btn green" id="zsConfirmLoginBtn" style="padding:10px;font-size:13px">🔑 Se connecter</button>
         <a href="/#contact" class="btn blue" style="padding:9px;font-size:12.5px;text-decoration:none">📝 Demander un abonnement (15j gratuits)</a>
-        <a href="/" class="btn" style="padding:8px;font-size:12px;text-decoration:none">← Retour au portail Salem-Sys</a>
+        <button type="button" class="btn red" id="zsLogoutBtn" style="padding:8px;font-size:12px" onclick="localStorage.removeItem('zscanner_account_v1');location.reload();">🚪 Déconnexion</button><a href="/" class="btn" style="padding:8px;font-size:12px;text-decoration:none">← Retour au portail Salem-Sys</a>
       </div>
     </div>
   </div>
