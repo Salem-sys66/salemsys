@@ -224,7 +224,7 @@
       <div class="nav-actions">
         <button class="btn-ghost" id="langBtn" onclick="toggleLang()">العربية</button>
         <button class="btn-ghost" id="themeBtn" onclick="toggleTheme()">☀️</button>
-        <a href="https://flexy-core.onrender.com" id="navSignInBtn" target="_blank" rel="noopener" class="btn-ghost" style="border:1px solid rgba(255,255,255,.22);padding:8px 14px;border-radius:10px;font-weight:700">🔑 Sign In</a><a href="#contact" id="navSignUpBtn" class="btn-primary" style="padding:8px 15px">📝 Sign Up</a>
+        <a href="https://flexy-core.onrender.com" id="navSignInBtn"  class="btn-ghost" style="border:1px solid rgba(255,255,255,.22);padding:8px 14px;border-radius:10px;font-weight:700">🔑 Sign In</a><a href="#contact" id="navSignUpBtn" class="btn-primary" style="padding:8px 15px">📝 Sign Up</a>
       </div>
     </div>
   </header>
@@ -366,7 +366,7 @@
       document.getElementById('cardsGrid').innerHTML = catalogEntries.map(entry => {
         let demoButton = '';
         if (entry.demo.type === 'link') {
-          demoButton = `<a href="${esc(entry.demo.url)}" target="_blank" rel="noopener noreferrer" class="btn-primary" data-i18n="open_demo">${esc(text.open_demo)}</a>`;
+          demoButton = `<a href="${esc(entry.demo.url)}"  class="btn-primary" data-i18n="open_demo">${esc(text.open_demo)}</a>`;
         } else if (entry.demo.type === 'request') {
           demoButton = `<button type="button" class="btn-primary" data-i18n="request_demo" data-request-software="${esc(entry.name)}" data-request-type="demo">${esc(text.request_demo)}</button>`;
         }
@@ -404,7 +404,7 @@
       if (entry.demo.type === 'pending') {
         demoAction = `<button type="button" class="btn-ghost" disabled>${esc(entry.demo.text)}</button>`;
       } else if (entry.demo.type === 'link') {
-        demoAction = `<a href="${esc(entry.demo.url)}" target="_blank" rel="noopener noreferrer" class="btn-primary">${esc(entry.demo.text)}</a>`;
+        demoAction = `<a href="${esc(entry.demo.url)}"  class="btn-primary">${esc(entry.demo.text)}</a>`;
       } else {
         demoAction = `<button type="button" class="btn-primary" data-request-software="${esc(entry.name)}" data-request-type="demo">${esc(entry.demo.text)}</button>`;
       }
@@ -605,7 +605,7 @@
     updateRequestFields();
     loadCatalog();
   </script>
-<script>const navUp=document.getElementById("navSignUpBtn"),navIn=document.getElementById("navSignInBtn");if(navUp){navUp.addEventListener("click",()=>{const ts=document.getElementById("typeSelect"),pg=document.getElementById("periodGroup");if(ts){ts.value="subscription";if(pg)pg.hidden=false;}});}if(navIn){navIn.addEventListener("click",()=>{const ss=document.getElementById("softSelect");if(ss)setTimeout(()=>ss.focus(),300);});}</script><div id="signInChooserModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:999;align-items:center;justify-content:center;padding:16px"><div style="background:#100e2a;border:1px solid rgba(255,255,255,.2);border-radius:16px;padding:24px;max-width:380px;width:100%;text-align:center"><h3 style="margin-top:0">Choisissez votre logiciel</h3><p style="color:#94a3b8;font-size:13.5px">Accédez directement à votre espace abonné en ligne :</p><div style="display:grid;gap:10px;margin-top:16px"><a href="https://flexy-core.onrender.com" target="_blank" rel="noopener" class="btn-primary" style="padding:11px;text-decoration:none">📡 Connexion FlexyCore (Télécoms)</a><a href="/expert-auto" class="btn-primary" style="padding:11px;text-decoration:none;background:linear-gradient(135deg,#059669,#10b981)">🚗 Connexion Expert Automobile Algérie</a><button type="button" class="btn-ghost" onclick="document.getElementById('signInChooserModal').style.display='none'">Fermer</button></div></div></div><script>const sBtn=document.getElementById("navSignInBtn");if(sBtn){sBtn.removeAttribute("target");sBtn.href="#";sBtn.onclick=e=>{e.preventDefault();document.getElementById("signInChooserModal").style.display="flex";};}</script></body>
+<script>const navUp=document.getElementById("navSignUpBtn"),navIn=document.getElementById("navSignInBtn");if(navUp){navUp.addEventListener("click",()=>{const ts=document.getElementById("typeSelect"),pg=document.getElementById("periodGroup");if(ts){ts.value="subscription";if(pg)pg.hidden=false;}});}if(navIn){navIn.addEventListener("click",()=>{const ss=document.getElementById("softSelect");if(ss)setTimeout(()=>ss.focus(),300);});}</script><div id="signInChooserModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:999;align-items:center;justify-content:center;padding:16px"><div style="background:#100e2a;border:1px solid rgba(255,255,255,.2);border-radius:16px;padding:24px;max-width:380px;width:100%;text-align:center"><h3 style="margin-top:0">Choisissez votre logiciel</h3><p style="color:#94a3b8;font-size:13.5px">Accédez directement à votre espace abonné en ligne :</p><div style="display:grid;gap:10px;margin-top:16px"><a href="https://flexy-core.onrender.com"  class="btn-primary" style="padding:11px;text-decoration:none">📡 Connexion FlexyCore (Télécoms)</a><a href="/expert-auto" class="btn-primary" style="padding:11px;text-decoration:none;background:linear-gradient(135deg,#059669,#10b981)">🚗 Connexion Expert Automobile Algérie</a><a href="/z-scanner" class="btn-primary" style="padding:11px;text-decoration:none;background:linear-gradient(135deg,#0284c7,#38bdf8)">⚡ Connexion Z-Scanner (Cartes Idoom)</a><button type="button" class="btn-ghost" onclick="document.getElementById('signInChooserModal').style.display='none'">Fermer</button></div></div></div><script>const sBtn=document.getElementById("navSignInBtn");if(sBtn){sBtn.removeAttribute("target");sBtn.href="#";sBtn.onclick=e=>{e.preventDefault();document.getElementById("signInChooserModal").style.display="flex";};}</script></body>
 </html>
 
 

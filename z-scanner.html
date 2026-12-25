@@ -100,7 +100,11 @@
         <span class="brand-title">Z-Scanner</span>
         <span class="pill" id="formatBadge">v24 • IDOOM AUTO</span>
       </div>
-      <span class="pill" id="netBadge">Prêt</span>
+      <div style="display:flex;align-items:center;gap:5px;flex-shrink:0">
+        <span class="pill" id="netBadge">Prêt</span>
+        <button type="button" class="btn blue" id="zsSignInBtn" style="padding:4px 9px;font-size:11px">🔑 Sign In</button>
+        <a href="/" class="btn" style="padding:4px 9px;font-size:11px;text-decoration:none">← Salem-Sys</a>
+      </div>
     </div>
 
     <div class="workspace">
@@ -172,6 +176,26 @@
     </div>
   </div>
 
+    <!-- Modal Sign In unifie style Salem-Sys -->
+  <div class="modal-bg" id="zSignInModal">
+    <div class="modal-card" style="max-width:390px;background:#100e2a;border:1px solid rgba(255,255,255,.2);padding:20px">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
+        <div style="display:flex;align-items:center;gap:8px">
+          <img src="/salemsys-logo.svg" alt="SalemSys" style="width:28px;height:28px">
+          <strong style="font-size:16px">Connexion Z-Scanner</strong>
+        </div>
+        <button type="button" class="btn" id="closeZSignInBtn" style="padding:4px 9px">✕</button>
+      </div>
+      <p style="color:#94a3b8;font-size:12.5px;margin:0 0 10px">Connectez-vous à votre espace abonné SalemSys (2 000 DA/mois) ou utilisez votre essai gratuit de 15 jours.</p>
+      <input id="zsLoginUser" placeholder="E-mail ou N° Téléphone abonné" style="width:100%;padding:9px;margin-bottom:8px">
+      <input id="zsLoginPass" type="password" placeholder="Mot de passe / Code d'activation" style="width:100%;padding:9px;margin-bottom:10px">
+      <div style="display:grid;gap:8px">
+        <button type="button" class="btn green" id="zsConfirmLoginBtn" style="padding:10px;font-size:13px">🔑 Se connecter</button>
+        <a href="/#contact" class="btn blue" style="padding:9px;font-size:12.5px;text-decoration:none">📝 Demander un abonnement (15j gratuits)</a>
+        <a href="/" class="btn" style="padding:8px;font-size:12px;text-decoration:none">← Retour au portail Salem-Sys</a>
+      </div>
+    </div>
+  </div>
   <div id="ticketArea"></div>
 
   <script src="/ocr/tesseract.min.js"></script>
@@ -197,6 +221,18 @@
     window.addEventListener("online", updateNetBadge);
     window.addEventListener("offline", updateNetBadge);
     updateNetBadge();
+    el("zsSignInBtn").onclick = () => el("zSignInModal").classList.add("open");
+    el("closeZSignInBtn").onclick = () => el("zSignInModal").classList.remove("open");
+    el("zsConfirmLoginBtn").onclick = () => {
+      const u = (el("zsLoginUser").value || "").trim();
+      if (!u) { alert("Entrez votre e-mail ou numéro de téléphone."); return; }
+      localStorage.setItem("zscanner_user", u);
+      el("zsSignInBtn").textContent = "👤 " + u.slice(0, 12);
+      el("zSignInModal").classList.remove("open");
+      el("ocrStatus").textContent = "✅ Connecté : " + u;
+    };
+    const savedUser = localStorage.getItem("zscanner_user");
+    if (savedUser) el("zsSignInBtn").textContent = "👤 " + savedUser.slice(0, 12);
 
     function fmtCode(c) { return (c || "").replace(/\D/g, "").replace(/(\d{4})(?=\d)/g, "$1 ").trim(); }
 
