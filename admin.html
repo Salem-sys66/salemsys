@@ -89,13 +89,7 @@
   </style>
 </head>
 <body>
-  <header id="adminTopHeader" style="width:100%;background:#070612;border-bottom:1px solid rgba(255,255,255,.12);padding:10px 20px;display:flex;align-items:center;justify-content:flex-start;gap:12px;box-sizing:border-box">
-    <img src="/salemsys-logo.svg" alt="SalemSys" style="width:38px;height:38px;object-fit:contain;flex-shrink:0">
-    <div style="display:flex;flex-direction:column;line-height:1.15;text-align:left">
-      <strong style="font-size:18px;font-weight:900;color:#fff;letter-spacing:.01em">SalemSys</strong>
-      <span style="font-size:10px;font-weight:800;color:#38bdf8;letter-spacing:.08em">SOFTWARE &amp; SAAS</span>
-    </div>
-  </header>
+  <header id="adminTopHeader" style="width:100%;background:#070612;border-bottom:1px solid rgba(255,255,255,.12);padding:10px 20px;display:flex;align-items:center;justify-content:flex-start;gap:12px;box-sizing:border-box"><img src="/salemsys-logo.svg" alt="SalemSys" style="width:38px;height:38px;object-fit:contain;flex-shrink:0"><div style="display:flex;flex-direction:column;line-height:1.15;text-align:left"><strong style="font-size:18px;font-weight:900;color:#fff;letter-spacing:.01em">SalemSys</strong><span style="font-size:10px;font-weight:800;color:#38bdf8;letter-spacing:.08em">SOFTWARE &amp; SAAS</span></div></header>
   <main class="wrap">
     <section class="panel" id="loginPanel">
       <div id="loginBoxLogo" style="text-align:center;margin-bottom:8px"><img src="/salemsys-logo.svg" alt="SalemSys" style="width:54px;height:54px;object-fit:contain"></div><h1>Boîte privée SalemSys</h1>
@@ -105,14 +99,7 @@
           <input id="adminEmail" type="search" inputmode="email" autocomplete="off" spellcheck="false" required style="width:100%;box-sizing:border-box">
         </label>
         <label for="adminPassword">Mot de passe
-          <div style="position:relative;width:100%">
-              <input id="adminPassword" type="text" autocomplete="off" spellcheck="false" required style="width:100%;box-sizing:border-box;padding-right:40px;-webkit-text-security:disc">
-              <button type="button" id="toggleAdminEye" onclick="var p=document.getElementById('adminPassword');var s=p.style.getPropertyValue('-webkit-text-security')==='none';p.style.setProperty('-webkit-text-security',s?'disc':'none');this.textContent=s?'👁️':'🙈';" title="Afficher / Masquer le mot de passe" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);width:auto;min-width:0;margin:0;z-index:10;background:transparent;border:none;color:#cbd5e1;font-size:17px;cursor:pointer;padding:4px">👁️</button>
-            </div>
-            <label style="display:flex;align-items:center;gap:8px;margin-top:10px;font-size:13px;color:#cbd5e1;cursor:pointer;user-select:none">
-              <input type="checkbox" id="adminRememberMe" style="width:16px;height:16px;accent-color:#10b981;cursor:pointer">
-              <span>Remember me</span>
-            </label>
+          <div style="position:relative;width:100%"><input id="adminPassword" type="text" autocomplete="off" spellcheck="false" required style="width:100%;box-sizing:border-box;padding-right:40px;-webkit-text-security:disc"><button type="button" id="toggleAdminEye" onclick="var p=document.getElementById('adminPassword');var s=p.style.getPropertyValue('-webkit-text-security')==='none';p.style.setProperty('-webkit-text-security',s?'disc':'none');this.textContent=s?'👁️':'🙈';" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);width:auto;min-width:0;margin:0;z-index:10;background:transparent;border:none;color:#cbd5e1;font-size:17px;cursor:pointer;padding:4px">👁️</button></div><label style="display:flex;align-items:center;gap:8px;margin-top:10px;font-size:13px;color:#cbd5e1;cursor:pointer;user-select:none"><input type="checkbox" id="adminRememberMe" style="width:16px;height:16px;accent-color:#10b981;cursor:pointer"><span>Remember me</span></label>
         </label>
         <button class="primary" type="submit" id="loginButton">Ouvrir la boîte</button>
         <p class="status" id="loginStatus" role="status" aria-live="polite"></p>
@@ -162,6 +149,7 @@
       <div id="zsAccountsStatus" style="font-size:12.5px;color:#cbd5e1;margin-bottom:8px"></div>
       <div id="zsAccountsList" style="display:grid;gap:8px"></div>
     </section>
+<section id="zScannerAdminPanel" hidden style="margin-top:16px;background:rgba(16,21,40,.9);border:1px solid rgba(56,189,248,.35);border-radius:14px;padding:16px"><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px"><div><h3 style="margin:0;font-size:16px;color:#6ee7b7">⚡ Abonnés Z-Scanner (Cartes Idoom DZ)</h3><p style="margin:3px 0 0;font-size:12.5px;color:#94a3b8">Essai gratuit 15 jours • Mensuel : 2 000 DA • Annuel : 20 000 DA</p></div><button type="button" id="refreshZsAccountsBtn" style="padding:7px 12px;border-radius:9px;border:1px solid rgba(56,189,248,.4);background:rgba(56,189,248,.16);color:#7dd3fc;font-weight:700;cursor:pointer">🔄 Actualiser la liste</button></div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;padding:10px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1)"><input id="newZsIdent" placeholder="E-mail ou Nom du client" style="flex:1;min-width:150px;padding:7px 9px;border-radius:8px;border:1px solid rgba(255,255,255,.2);background:#090d1a;color:#fff"><input id="newZsSecret" placeholder="Mot de passe ou Téléphone" style="flex:1;min-width:140px;padding:7px 9px;border-radius:8px;border:1px solid rgba(255,255,255,.2);background:#090d1a;color:#fff"><select id="newZsDays" style="padding:7px 9px;border-radius:8px;border:1px solid rgba(255,255,255,.2);background:#090d1a;color:#fff"><option value="15">Essai 15 jours (Gratuit)</option><option value="30">Mensuel 30j (2 000 DA)</option><option value="365">Annuel 1 An (20 000 DA)</option></select><button type="button" id="createZsAccountBtn" style="padding:7px 14px;border-radius:8px;border:none;background:#10b981;color:#04130d;font-weight:800;cursor:pointer">+ Créer &amp; Activer</button></div><div id="zsAccountsStatus" style="font-size:12.5px;color:#cbd5e1;margin-bottom:8px"></div><div id="zsAccountsList" style="display:grid;gap:8px"></div></section>
   </main>
   <script>
     const typeLabels = {
@@ -220,7 +208,7 @@
       return element;
     }
 
-    let allRequests = []; let activeSoftwareTab = ""; function selectSoftwareTab(sw, canSub) { activeSoftwareTab = sw; const bar = document.getElementById("softwareTabsBar"); if (bar) { bar.querySelectorAll("button").forEach(b => { const on = b.dataset.sw === sw; b.style.background = on ? "linear-gradient(135deg,#6848d6,#2563eb)" : "rgba(255,255,255,.08)"; b.style.borderColor = on ? "#60a5fa" : "rgba(255,255,255,.18)"; b.style.fontWeight = on ? "700" : "500"; }); } const isEA = sw === "Expert Automobile Algérie";
+    let allRequests = []; let activeSoftwareTab = ""; function selectSoftwareTab(sw, canSub) { activeSoftwareTab = sw; const bar = document.getElementById("softwareTabsBar"); if (bar) { bar.querySelectorAll("button").forEach(b => { const on = b.dataset.sw === sw; b.style.background = on ? "linear-gradient(135deg,#6848d6,#2563eb)" : "rgba(255,255,255,.08)"; b.style.borderColor = on ? "#60a5fa" : "rgba(255,255,255,.18)"; b.style.fontWeight = on ? "700" : "500"; }); } const isEA = sw === "Expert Automobile Algérie"; const isZS = sw.includes("Z-Scanner"); const zsPanel = document.getElementById("zScannerAdminPanel"); if (zsPanel) { zsPanel.hidden = !(isZS && canSub); if (isZS && canSub) loadZScannerAccounts(); }
     const isZS = sw.includes("Z-Scanner");
     const zsPanel = document.getElementById("zScannerAdminPanel");
     if (zsPanel) {
@@ -357,9 +345,97 @@
       }
     });
   
-</html>
+    (function() {
+      const em = document.getElementById("adminEmail");
+      const pw = document.getElementById("adminPassword");
+      const rem = document.getElementById("adminRememberMe");
+      if (em && pw) {
+        em.name = "adm_e_" + Math.random().toString(36).slice(2);
+        pw.name = "adm_p_" + Math.random().toString(36).slice(2);
+        const saved = JSON.parse(localStorage.getItem("salemsys_admin_remember") || "null");
+        if (saved && saved.email) { em.value = saved.email; pw.value = saved.password || ""; if (rem) rem.checked = true; }
+        const form = em.closest("form");
+        if (form) form.addEventListener("submit", () => {
+          if (rem && rem.checked) localStorage.setItem("salemsys_admin_remember", JSON.stringify({ email: em.value, password: pw.value }));
+          else localStorage.removeItem("salemsys_admin_remember");
+        });
+      }
+    })();
 
-async function loadZScannerAccounts() {
+    async function loadZScannerAccounts() {
+      const box = document.getElementById("zsAccountsList");
+      const st = document.getElementById("zsAccountsStatus");
+      if (!box) return;
+      st.textContent = "Chargement des comptes Z-Scanner...";
+      try {
+        const res = await api("/api/admin/z-scanner/accounts");
+        const list = res.accounts || [];
+        st.textContent = list.length + " compte(s) enregistré(s) dans Neon.";
+        box.replaceChildren();
+        if (!list.length) {
+          const empty = document.createElement("div");
+          empty.style.cssText = "color:#94a3b8;font-size:13px";
+          empty.textContent = "Aucun compte client Z-Scanner inscrit pour le moment.";
+          box.appendChild(empty);
+          return;
+        }
+        list.forEach(a => {
+          const row = document.createElement("div");
+          row.style.cssText = "display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding:10px 12px;border:1px solid rgba(255,255,255,.14);border-radius:10px;background:rgba(255,255,255,.03)";
+          const info = document.createElement("div");
+          info.innerHTML = `<strong style="color:#fff;font-size:14px">${a.identity}</strong> <span style="margin-left:6px;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;background:${a.status === "ACTIVE" ? "rgba(16,185,129,.2)" : "rgba(239,68,68,.2)"};color:${a.status === "ACTIVE" ? "#6ee7b7" : "#fca5a5"}">${a.plan} • ${a.status}</span><div style="font-size:12px;color:#94a3b8;margin-top:3px">Expire le : <strong style="color:#fcd34d">${a.expires_at}</strong> (inscrit le ${a.created_at})</div>`;
+          const btns = document.createElement("div");
+          btns.style.cssText = "display:flex;gap:6px;flex-wrap:wrap";
+          const mkBtn = (txt, css, fn) => { const b = document.createElement("button"); b.type = "button"; b.textContent = txt; b.style.cssText = css; b.onclick = fn; return b; };
+          btns.appendChild(mkBtn("+30j (2 000 DA)", "padding:6px 10px;border-radius:8px;border:none;background:#10b981;color:#04130d;font-weight:800;font-size:12px;cursor:pointer", () => updateZsAccount(a.identity, 30, "ACTIVE")));
+          btns.appendChild(mkBtn("+1 An (20 000 DA)", "padding:6px 10px;border-radius:8px;border:1px solid rgba(56,189,248,.4);background:rgba(56,189,248,.16);color:#7dd3fc;font-weight:700;font-size:12px;cursor:pointer", () => updateZsAccount(a.identity, 365, "ACTIVE")));
+          btns.appendChild(mkBtn(a.allow_install ? "✅ Install OK" : "📲 Autoriser Install", "padding:6px 10px;border-radius:8px;border:1px solid rgba(245,158,11,.45);background:rgba(245,158,11,.16);color:#fcd34d;font-weight:700;font-size:12px;cursor:pointer", () => toggleZsInstall(a.identity, !a.allow_install)));
+          btns.appendChild(mkBtn("🔓 Changer PC/Tél", "padding:6px 10px;border-radius:8px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#cbd5e1;font-weight:700;font-size:12px;cursor:pointer", () => resetZsDevice(a.identity)));
+          btns.appendChild(mkBtn("Suspendre", "padding:6px 10px;border-radius:8px;border:1px solid rgba(239,68,68,.4);background:rgba(239,68,68,.15);color:#fca5a5;font-weight:700;font-size:12px;cursor:pointer", () => updateZsAccount(a.identity, 0, "SUSPENDED")));
+          btns.appendChild(mkBtn("🗑️", "padding:6px 9px;border-radius:8px;border:1px solid rgba(239,68,68,.5);background:#7f1d1d;color:#fecaca;font-weight:700;font-size:12px;cursor:pointer", () => deleteZsAccount(a.identity)));
+          row.append(info, btns);
+          box.appendChild(row);
+        });
+      } catch (e) {
+        st.textContent = "Erreur chargement : " + (e?.message || e);
+      }
+    }
+
+    async function toggleZsInstall(identity, allow) {
+      await api("/api/admin/z-scanner/accounts", { method: "POST", body: JSON.stringify({ identity, allow_install: allow }) });
+      loadZScannerAccounts();
+    }
+    async function resetZsDevice(identity) {
+      if (!confirm("Autoriser " + identity + " à se connecter sur un nouveau téléphone ou PC ?")) return;
+      await api("/api/admin/z-scanner/accounts", { method: "POST", body: JSON.stringify({ identity, reset_device: true }) });
+      loadZScannerAccounts();
+    }
+    async function deleteZsAccount(identity) {
+      if (!confirm("Supprimer définitivement le compte " + identity + " ?")) return;
+      await api("/api/admin/z-scanner/accounts", { method: "POST", body: JSON.stringify({ action: "DELETE", identity }) });
+      loadZScannerAccounts();
+    }
+    async function updateZsAccount(identity, days, status) {
+      const label = status === "SUSPENDED" ? ("Suspendre " + identity + " ?") : ("Prolonger " + identity + " de " + days + " jours ?");
+      if (!confirm(label)) return;
+      await api("/api/admin/z-scanner/accounts", { method: "POST", body: JSON.stringify({ identity, days, status }) });
+      loadZScannerAccounts();
+    }
+    const createZsBtn = document.getElementById("createZsAccountBtn");
+    if (createZsBtn) createZsBtn.onclick = async () => {
+      const identity = (document.getElementById("newZsIdent").value || "").trim();
+      const secret = (document.getElementById("newZsSecret").value || "").trim();
+      const days = parseInt(document.getElementById("newZsDays").value, 10) || 15;
+      if (!identity || secret.length < 4) { alert("Entrez un identifiant et un mot de passe/téléphone (4 caractères min)."); return; }
+      await api("/api/admin/z-scanner/accounts", { method: "POST", body: JSON.stringify({ action: "CREATE", identity, secret, days }) });
+      document.getElementById("newZsIdent").value = "";
+      document.getElementById("newZsSecret").value = "";
+      loadZScannerAccounts();
+    };
+    const refZsBtn = document.getElementById("refreshZsAccountsBtn");
+    if (refZsBtn) refZsBtn.onclick = loadZScannerAccounts;
+</script>
+    async function loadZScannerAccounts() {
       const box = document.getElementById("zsAccountsList");
       const st = document.getElementById("zsAccountsStatus");
       if (!box) return;
@@ -370,20 +446,20 @@ async function loadZScannerAccounts() {
         st.textContent = list.length + " compte(s) enregistré(s) dans Neon.";
         box.innerHTML = list.length ? list.map(a => `
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding:10px 12px;border:1px solid rgba(255,255,255,.14);border-radius:10px;background:rgba(255,255,255,.03)">
-            
+            <div>
               <strong style="color:#fff;font-size:14px">${a.identity}</strong>
               <span style="margin-left:6px;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;background:${a.status === "ACTIVE" ? "rgba(16,185,129,.2)" : "rgba(239,68,68,.2)"};color:${a.status === "ACTIVE" ? "#6ee7b7" : "#fca5a5"}">${a.plan} • ${a.status}</span>
-              <div style="font-size:12px;color:#94a3b8;margin-top:3px">Expire le : <strong style="color:#fcd34d">${a.expires_at}</strong> (inscrit le ${a.created_at})
-            
+              <div style="font-size:12px;color:#94a3b8;margin-top:3px">Expire le : <strong style="color:#fcd34d">${a.expires_at}</strong> (inscrit le ${a.created_at})</div>
+            </div>
             <div style="display:flex;gap:6px;flex-wrap:wrap">
               <button type="button" onclick="updateZsAccount('${a.identity}', 30, 'ACTIVE')" style="padding:6px 10px;border-radius:8px;border:none;background:#10b981;color:#04130d;font-weight:800;font-size:12px;cursor:pointer">+30j (2 000 DA)</button>
               <button type="button" onclick="updateZsAccount('${a.identity}', 365, 'ACTIVE')" style="padding:6px 10px;border-radius:8px;border:1px solid rgba(56,189,248,.4);background:rgba(56,189,248,.16);color:#7dd3fc;font-weight:700;font-size:12px;cursor:pointer">+1 An (20 000 DA)</button>
               <button type="button" onclick="toggleZsInstall('${a.identity}', ${!a.allow_install})" style="padding:6px 10px;border-radius:8px;border:1px solid rgba(245,158,11,.45);background:rgba(245,158,11,.16);color:#fcd34d;font-weight:700;font-size:12px;cursor:pointer">${a.allow_install ? "✅ Install OK" : "📲 Autoriser Install"}</button>
               <button type="button" onclick="resetZsDevice('${a.identity}')" style="padding:6px 10px;border-radius:8px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#cbd5e1;font-weight:700;font-size:12px;cursor:pointer">🔓 Changer PC/Tél</button>
               <button type="button" onclick="updateZsAccount('${a.identity}', 0, 'SUSPENDED')" style="padding:6px 10px;border-radius:8px;border:1px solid rgba(239,68,68,.4);background:rgba(239,68,68,.15);color:#fca5a5;font-weight:700;font-size:12px;cursor:pointer">Suspendre</button>
-            
-          
-        `).join("") : '';
+            </div>
+          </div>
+        `).join("") : '<p style="color:#94a3b8;font-size:13px">Aucun compte client Z-Scanner inscrit pour le moment.</p>';
       } catch (e) {
         st.textContent = "Erreur chargement : " + (e?.message || e);
       }
@@ -414,43 +490,5 @@ async function loadZScannerAccounts() {
 
     const refZsBtn = document.getElementById("refreshZsAccountsBtn");
     if (refZsBtn) refZsBtn.onclick = loadZScannerAccounts;
-
-    (function initAdminLoginEnhancements() {
-      const em = document.getElementById("adminEmail");
-      const pw = document.getElementById("adminPassword");
-      const eye = document.getElementById("toggleAdminEye");
-      const rem = document.getElementById("adminRememberMe");
-      if (!em || !pw) return;
-
-      em.name = "adm_e_" + Math.random().toString(36).slice(2);
-      pw.name = "adm_p_" + Math.random().toString(36).slice(2);
-
-      let shown = false;
-      if (eye) {
-        eye.onclick = () => {
-          shown = !shown;
-          pw.style.setProperty("-webkit-text-security", shown ? "none" : "disc");
-          eye.textContent = shown ? "🙈" : "👁️";
-        };
-      }
-
-      const saved = JSON.parse(localStorage.getItem("salemsys_admin_remember") || "null");
-      if (saved && saved.email) {
-        em.value = saved.email;
-        pw.value = saved.password || "";
-        if (rem) rem.checked = true;
-      }
-
-      const form = em.closest("form");
-      if (form) {
-        form.addEventListener("submit", () => {
-          if (rem && rem.checked) {
-            localStorage.setItem("salemsys_admin_remember", JSON.stringify({ email: em.value, password: pw.value }));
-          } else {
-            localStorage.removeItem("salemsys_admin_remember");
-          }
-        });
-      }
-    })();
-</script>
 </body>
+</html>
