@@ -383,7 +383,7 @@ async function loadZScannerAccounts() {
               <button type="button" onclick="updateZsAccount('${a.identity}', 0, 'SUSPENDED')" style="padding:6px 10px;border-radius:8px;border:1px solid rgba(239,68,68,.4);background:rgba(239,68,68,.15);color:#fca5a5;font-weight:700;font-size:12px;cursor:pointer">Suspendre</button>
             
           
-        `).join("") : '<p style="color:#94a3b8;font-size:13px">Aucun compte client Z-Scanner inscrit pour le moment.</p>';
+        `).join("") : '';
       } catch (e) {
         st.textContent = "Erreur chargement : " + (e?.message || e);
       }
