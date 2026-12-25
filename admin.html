@@ -107,7 +107,7 @@
         <label for="adminPassword">Mot de passe
           <div style="position:relative;width:100%">
               <input id="adminPassword" type="text" autocomplete="off" spellcheck="false" required style="width:100%;box-sizing:border-box;padding-right:40px;-webkit-text-security:disc">
-              <button type="button" id="toggleAdminEye" title="Afficher / Masquer le mot de passe" style="position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:none;color:#94a3b8;font-size:16px;cursor:pointer;padding:4px">👁️</button>
+              <button type="button" id="toggleAdminEye" title="Afficher / Masquer le mot de passe" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);width:auto;min-width:0;margin:0;z-index:10;background:transparent;border:none;color:#cbd5e1;font-size:17px;cursor:pointer;padding:4px">👁️</button>
             </div>
             <label style="display:flex;align-items:center;gap:8px;margin-top:10px;font-size:13px;color:#cbd5e1;cursor:pointer;user-select:none">
               <input type="checkbox" id="adminRememberMe" style="width:16px;height:16px;accent-color:#10b981;cursor:pointer">
@@ -429,7 +429,7 @@ async function loadZScannerAccounts() {
       if (eye) {
         eye.onclick = () => {
           shown = !shown;
-          pw.style.webkitTextSecurity = shown ? "none" : "disc";
+          pw.style.setProperty("-webkit-text-security", shown ? "none" : "disc");
           eye.textContent = shown ? "🙈" : "👁️";
         };
       }
