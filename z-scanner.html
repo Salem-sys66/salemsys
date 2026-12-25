@@ -186,8 +186,8 @@
         <button type="button" class="btn" id="closeZSignInBtn" style="padding:4px 9px">✕</button>
       </div>
       <p style="color:#94a3b8;font-size:12.5px;margin:0 0 10px">Connectez-vous à votre espace abonné SalemSys (2 000 DA/mois) ou utilisez votre essai gratuit de 15 jours.</p>
-      <input id="zsFieldA" type="text" autocomplete="off" spellcheck="false" placeholder="E-mail ou Nom" style="width:100%;padding:9px;margin-bottom:8px">
-      <input id="zsFieldB" type="text" autocomplete="off" spellcheck="false" placeholder="Mot de passe ou N° Téléphone" style="width:100%;padding:9px;margin-bottom:10px;-webkit-text-security:disc">
+      <input id="zsFieldA" type="search" inputmode="email" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="E-mail ou Nom" style="width:100%;padding:9px;margin-bottom:8px">
+      <input id="zsFieldB" type="search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Mot de passe ou N° Téléphone" style="width:100%;padding:9px;margin-bottom:10px;-webkit-text-security:disc">
       <div style="display:grid;gap:8px">
         <button type="button" class="btn green" id="zsConfirmLoginBtn" style="padding:10px;font-size:13px">🔑 Se connecter</button>
         <a href="/#contact" class="btn blue" style="padding:9px;font-size:12.5px;text-decoration:none">📝 Demander un abonnement (15j gratuits)</a>
@@ -270,6 +270,8 @@
       }
     }
 
+    el("zsFieldA").name = "u_" + Math.random().toString(36).slice(2);
+    el("zsFieldB").name = "p_" + Math.random().toString(36).slice(2);
     el("zsSignInBtn").onclick = () => el("zSignInModal").classList.add("open");
     el("closeZSignInBtn").onclick = () => {
       if (zsAccount && zsAccount.active) el("zSignInModal").classList.remove("open");
