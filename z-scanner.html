@@ -519,6 +519,15 @@ function acceptCode(raw, source) {
         return false;
       }
       if (notifyDuplicate(clean)) return false;
+      // Bloque une lecture tronquee 14ch si la carte complete 16ch existe deja
+      if (clean.length === 14 && cards.some(x => x.digits === 16 && x.code.slice(0, 12) === clean.slice(0, 12))) {
+        dupBeep();
+        return false;
+      }
+      // Remplace une ancienne troncature 14ch si la carte complete 16ch arrive apres
+      if (clean.length === 16) {
+        cards = cards.filter(x => !(x.digits === 14 && x.code.slice(0, 12) === clean.slice(0, 12)));
+      }
 
       setDetectedFormat(clean.length);
       if (clean.length === 16) {
