@@ -221,11 +221,11 @@
                       ],
                       [
                           "Abonnement mensuel",
-                          "200 DA / mois"
+                          "2 000 DA / mois"
                       ],
                       [
                           "Abonnement annuel",
-                          "2 000 DA / an (2 mois offerts)"
+                          "20 000 DA / an (2 mois offerts)"
                       ],
                       [
                           "Activation",
@@ -234,7 +234,7 @@
                   ],
         "trial_days":  15,
         "demo":  {
-                     "url": "https://onrender.com",
+                     "url":  "https://salem-sys.onrender.com",
                      "type":  "link",
                      "text":  "⚡ Ouvrir Z-Scanner en direct"
                  },
