@@ -138,17 +138,6 @@
       </section>
       <div class="request-list" id="requestList"></div>
     </section>
-    <section id="zScannerAdminPanel" hidden style="margin-top:16px;background:rgba(16,21,40,.9);border:1px solid rgba(56,189,248,.35);border-radius:14px;padding:16px">
-      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px">
-        <div>
-          <h3 style="margin:0;font-size:16px;color:#6ee7b7">⚡ Abonnés Z-Scanner (Cartes Idoom DZ)</h3>
-          <p style="margin:3px 0 0;font-size:12.5px;color:#94a3b8">Essai gratuit 15 jours • Mensuel : 2 000 DA • Annuel : 20 000 DA</p>
-        </div>
-        <button type="button" id="refreshZsAccountsBtn" style="padding:7px 12px;border-radius:9px;border:1px solid rgba(56,189,248,.4);background:rgba(56,189,248,.16);color:#7dd3fc;font-weight:700;cursor:pointer">🔄 Actualiser la liste</button>
-      </div>
-      <div id="zsAccountsStatus" style="font-size:12.5px;color:#cbd5e1;margin-bottom:8px"></div>
-      <div id="zsAccountsList" style="display:grid;gap:8px"></div>
-    </section>
 <section id="zScannerAdminPanel" hidden style="margin-top:16px;background:rgba(16,21,40,.9);border:1px solid rgba(56,189,248,.35);border-radius:14px;padding:16px"><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px"><div><h3 style="margin:0;font-size:16px;color:#6ee7b7">⚡ Abonnés Z-Scanner (Cartes Idoom DZ)</h3><p style="margin:3px 0 0;font-size:12.5px;color:#94a3b8">Essai gratuit 15 jours • Mensuel : 2 000 DA • Annuel : 20 000 DA</p></div><button type="button" id="refreshZsAccountsBtn" style="padding:7px 12px;border-radius:9px;border:1px solid rgba(56,189,248,.4);background:rgba(56,189,248,.16);color:#7dd3fc;font-weight:700;cursor:pointer">🔄 Actualiser la liste</button></div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;padding:10px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1)"><input id="newZsIdent" placeholder="E-mail ou Nom du client" style="flex:1;min-width:150px;padding:7px 9px;border-radius:8px;border:1px solid rgba(255,255,255,.2);background:#090d1a;color:#fff"><input id="newZsSecret" placeholder="Mot de passe ou Téléphone" style="flex:1;min-width:140px;padding:7px 9px;border-radius:8px;border:1px solid rgba(255,255,255,.2);background:#090d1a;color:#fff"><select id="newZsDays" style="padding:7px 9px;border-radius:8px;border:1px solid rgba(255,255,255,.2);background:#090d1a;color:#fff"><option value="15">Essai 15 jours (Gratuit)</option><option value="30">Mensuel 30j (2 000 DA)</option><option value="365">Annuel 1 An (20 000 DA)</option></select><button type="button" id="createZsAccountBtn" style="padding:7px 14px;border-radius:8px;border:none;background:#10b981;color:#04130d;font-weight:800;cursor:pointer">+ Créer &amp; Activer</button></div><div id="zsAccountsStatus" style="font-size:12.5px;color:#cbd5e1;margin-bottom:8px"></div><div id="zsAccountsList" style="display:grid;gap:8px"></div></section>
   </main>
   <script>
@@ -208,13 +197,7 @@
       return element;
     }
 
-    let allRequests = []; let activeSoftwareTab = ""; function selectSoftwareTab(sw, canSub) { activeSoftwareTab = sw; const bar = document.getElementById("softwareTabsBar"); if (bar) { bar.querySelectorAll("button").forEach(b => { const on = b.dataset.sw === sw; b.style.background = on ? "linear-gradient(135deg,#6848d6,#2563eb)" : "rgba(255,255,255,.08)"; b.style.borderColor = on ? "#60a5fa" : "rgba(255,255,255,.18)"; b.style.fontWeight = on ? "700" : "500"; }); } const isEA = sw === "Expert Automobile Algérie"; const isZS = sw.includes("Z-Scanner"); const zsPanel = document.getElementById("zScannerAdminPanel"); if (zsPanel) { zsPanel.hidden = !(isZS && canSub); if (isZS && canSub) loadZScannerAccounts(); }
-    const isZS = sw.includes("Z-Scanner");
-    const zsPanel = document.getElementById("zScannerAdminPanel");
-    if (zsPanel) {
-      zsPanel.hidden = !(isZS && canSub);
-      if (isZS && canSub) loadZScannerAccounts();
-    } const subPanel = document.getElementById("subscriptionPanel"); if (subPanel) subPanel.hidden = !(isEA && canSub); const dyn = document.getElementById("dynamicAdminLink"); if (dyn) { if (isEA) { dyn.textContent = "🚗 Ouvrir Espace Expert Auto →"; dyn.href = "/expert-auto?login=1"; dyn.target = "_blank"; } else if (sw.includes("FlexyCore")) { dyn.textContent = "🚀 Ouvrir Admin FlexyCore →"; dyn.href = "https://flexy-core.onrender.com"; dyn.removeAttribute("target"); } else if (sw.includes("Z-Scanner")) { dyn.textContent = "⚡ Ouvrir Z-Scanner →"; dyn.href = "/z-scanner"; dyn.removeAttribute("target"); } else { dyn.textContent = "📦 Espace " + sw; dyn.href = "#requestList"; dyn.removeAttribute("target"); } } renderRequests(allRequests.filter(r => r.software === sw)); } function buildSoftwareTabs(requests, canSub) { allRequests = requests || []; const base = ["Expert Automobile Algérie", "FlexyCore (Télécoms & Grossistes)", "Z-Scanner"]; const names = [...new Set([...base, ...allRequests.map(r => r.software).filter(Boolean)])]; const pendingSw = names.find(n => allRequests.some(r => r.software === n && r.status !== "resolved")); if (!activeSoftwareTab || !names.includes(activeSoftwareTab)) { activeSoftwareTab = pendingSw || names[0] || ""; } const bar = document.getElementById("softwareTabsBar"); if (bar) { bar.replaceChildren(); names.forEach(sw => { const cnt = allRequests.filter(r => r.software === sw && r.status !== "resolved").length; const btn = document.createElement("button"); btn.type = "button"; btn.dataset.sw = sw; btn.style.cssText = "padding:8px 14px;border-radius:10px;border:1px solid rgba(255,255,255,.18);color:#fff;cursor:pointer;font-size:13.5px"; btn.textContent = (sw === "Expert Automobile Algérie" ? "🚗 " : sw.includes("FlexyCore") ? "📱 " : sw.includes("Z-Scanner") ? "⚡ " : "📦 ") + sw + (cnt > 0 ? " (" + cnt + ")" : ""); btn.onclick = () => selectSoftwareTab(sw, canSub); bar.appendChild(btn); }); } selectSoftwareTab(activeSoftwareTab, canSub); } function renderRequests(requests) {
+    let allRequests = []; let activeSoftwareTab = ""; function selectSoftwareTab(sw, canSub) { activeSoftwareTab = sw; const bar = document.getElementById("softwareTabsBar"); if (bar) { bar.querySelectorAll("button").forEach(b => { const on = b.dataset.sw === sw; b.style.background = on ? "linear-gradient(135deg,#6848d6,#2563eb)" : "rgba(255,255,255,.08)"; b.style.borderColor = on ? "#60a5fa" : "rgba(255,255,255,.18)"; b.style.fontWeight = on ? "700" : "500"; }); } const isEA = sw === "Expert Automobile Algérie"; const isZS = sw.includes("Z-Scanner"); const zsPanel = document.getElementById("zScannerAdminPanel"); if (zsPanel) { zsPanel.hidden = !(isZS && canSub); if (isZS && canSub) loadZScannerAccounts(); } const subPanel = document.getElementById("subscriptionPanel"); if (subPanel) subPanel.hidden = !(isEA && canSub); const dyn = document.getElementById("dynamicAdminLink"); if (dyn) { if (isEA) { dyn.textContent = "🚗 Ouvrir Espace Expert Auto →"; dyn.href = "/expert-auto?login=1"; dyn.target = "_blank"; } else if (sw.includes("FlexyCore")) { dyn.textContent = "🚀 Ouvrir Admin FlexyCore →"; dyn.href = "https://onrender.com"; dyn.removeAttribute("target"); } else if (sw.includes("Z-Scanner")) { dyn.textContent = "⚡ Ouvrir Z-Scanner →"; dyn.href = "/z-scanner"; dyn.removeAttribute("target"); } else { dyn.textContent = "📦 Espace " + sw; dyn.href = "#requestList"; dyn.removeAttribute("target"); } } renderRequests(allRequests.filter(r => r.software === sw)); } function buildSoftwareTabs(requests, canSub) { allRequests = requests || []; const base = ["Expert Automobile Algérie", "FlexyCore (Télécoms & Grossistes)", "Z-Scanner"]; const names = [...new Set([...base, ...allRequests.map(r => r.software).filter(Boolean)])]; const pendingSw = names.find(n => allRequests.some(r => r.software === n && r.status !== "resolved")); if (!activeSoftwareTab || !names.includes(activeSoftwareTab)) { activeSoftwareTab = pendingSw || names[0] || ""; } const bar = document.getElementById("softwareTabsBar"); if (bar) { bar.replaceChildren(); names.forEach(sw => { const cnt = allRequests.filter(r => r.software === sw && r.status !== "resolved").length; const btn = document.createElement("button"); btn.type = "button"; btn.dataset.sw = sw; btn.style.cssText = "padding:8px 14px;border-radius:10px;border:1px solid rgba(255,255,255,.18);color:#fff;cursor:pointer;font-size:13.5px"; btn.textContent = (sw === "Expert Automobile Algérie" ? "🚗 " : sw.includes("FlexyCore") ? "📱 " : sw.includes("Z-Scanner") ? "⚡ " : "📦 ") + sw + (cnt > 0 ? " (" + cnt + ")" : ""); btn.onclick = () => selectSoftwareTab(sw, canSub); bar.appendChild(btn); }); } selectSoftwareTab(activeSoftwareTab, canSub); } function renderRequests(requests) {
       const list = document.getElementById("requestList");
       list.replaceChildren();
       if (requests.length === 0) {
@@ -435,60 +418,5 @@
     const refZsBtn = document.getElementById("refreshZsAccountsBtn");
     if (refZsBtn) refZsBtn.onclick = loadZScannerAccounts;
 </script>
-    async function loadZScannerAccounts() {
-      const box = document.getElementById("zsAccountsList");
-      const st = document.getElementById("zsAccountsStatus");
-      if (!box) return;
-      st.textContent = "Chargement des comptes Z-Scanner...";
-      try {
-        const res = await api("/api/admin/z-scanner/accounts");
-        const list = res.accounts || [];
-        st.textContent = list.length + " compte(s) enregistré(s) dans Neon.";
-        box.innerHTML = list.length ? list.map(a => `
-          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding:10px 12px;border:1px solid rgba(255,255,255,.14);border-radius:10px;background:rgba(255,255,255,.03)">
-            <div>
-              <strong style="color:#fff;font-size:14px">${a.identity}</strong>
-              <span style="margin-left:6px;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;background:${a.status === "ACTIVE" ? "rgba(16,185,129,.2)" : "rgba(239,68,68,.2)"};color:${a.status === "ACTIVE" ? "#6ee7b7" : "#fca5a5"}">${a.plan} • ${a.status}</span>
-              <div style="font-size:12px;color:#94a3b8;margin-top:3px">Expire le : <strong style="color:#fcd34d">${a.expires_at}</strong> (inscrit le ${a.created_at})</div>
-            </div>
-            <div style="display:flex;gap:6px;flex-wrap:wrap">
-              <button type="button" onclick="updateZsAccount('${a.identity}', 30, 'ACTIVE')" style="padding:6px 10px;border-radius:8px;border:none;background:#10b981;color:#04130d;font-weight:800;font-size:12px;cursor:pointer">+30j (2 000 DA)</button>
-              <button type="button" onclick="updateZsAccount('${a.identity}', 365, 'ACTIVE')" style="padding:6px 10px;border-radius:8px;border:1px solid rgba(56,189,248,.4);background:rgba(56,189,248,.16);color:#7dd3fc;font-weight:700;font-size:12px;cursor:pointer">+1 An (20 000 DA)</button>
-              <button type="button" onclick="toggleZsInstall('${a.identity}', ${!a.allow_install})" style="padding:6px 10px;border-radius:8px;border:1px solid rgba(245,158,11,.45);background:rgba(245,158,11,.16);color:#fcd34d;font-weight:700;font-size:12px;cursor:pointer">${a.allow_install ? "✅ Install OK" : "📲 Autoriser Install"}</button>
-              <button type="button" onclick="resetZsDevice('${a.identity}')" style="padding:6px 10px;border-radius:8px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#cbd5e1;font-weight:700;font-size:12px;cursor:pointer">🔓 Changer PC/Tél</button>
-              <button type="button" onclick="updateZsAccount('${a.identity}', 0, 'SUSPENDED')" style="padding:6px 10px;border-radius:8px;border:1px solid rgba(239,68,68,.4);background:rgba(239,68,68,.15);color:#fca5a5;font-weight:700;font-size:12px;cursor:pointer">Suspendre</button>
-            </div>
-          </div>
-        `).join("") : '<p style="color:#94a3b8;font-size:13px">Aucun compte client Z-Scanner inscrit pour le moment.</p>';
-      } catch (e) {
-        st.textContent = "Erreur chargement : " + (e?.message || e);
-      }
-    }
-
-        window.toggleZsInstall = async (identity, allow) => {
-      await api("/api/admin/z-scanner/accounts", { method: "POST", body: JSON.stringify({ identity, allow_install: allow }) });
-      loadZScannerAccounts();
-    };
-    window.resetZsDevice = async (identity) => {
-      if (!confirm(`Autoriser ${identity} à se connecter sur un nouveau téléphone ou PC ?`)) return;
-      await api("/api/admin/z-scanner/accounts", { method: "POST", body: JSON.stringify({ identity, reset_device: true }) });
-      loadZScannerAccounts();
-    };
-    window.updateZsAccount = async (identity, days, status) => {
-      const label = status === "SUSPENDED" ? `Suspendre ${identity} ?` : `Prolonger ${identity} de ${days} jours ?`;
-      if (!confirm(label)) return;
-      try {
-        await api("/api/admin/z-scanner/accounts", {
-          method: "POST",
-          body: JSON.stringify({ identity, days, status })
-        });
-        loadZScannerAccounts();
-      } catch (e) {
-        alert("Erreur : " + (e?.message || e));
-      }
-    };
-
-    const refZsBtn = document.getElementById("refreshZsAccountsBtn");
-    if (refZsBtn) refZsBtn.onclick = loadZScannerAccounts;
 </body>
 </html>
