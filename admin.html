@@ -89,16 +89,30 @@
   </style>
 </head>
 <body>
+  <header id="adminTopHeader" style="width:100%;background:#070612;border-bottom:1px solid rgba(255,255,255,.12);padding:10px 20px;display:flex;align-items:center;justify-content:flex-start;gap:12px;box-sizing:border-box">
+    <img src="/salemsys-logo.svg" alt="SalemSys" style="width:38px;height:38px;object-fit:contain;flex-shrink:0">
+    <div style="display:flex;flex-direction:column;line-height:1.15;text-align:left">
+      <strong style="font-size:18px;font-weight:900;color:#fff;letter-spacing:.01em">SalemSys</strong>
+      <span style="font-size:10px;font-weight:800;color:#38bdf8;letter-spacing:.08em">SOFTWARE &amp; SAAS</span>
+    </div>
+  </header>
   <main class="wrap">
     <section class="panel" id="loginPanel">
-      <h1>Boîte privée SalemSys</h1>
+      <div id="loginBoxLogo" style="text-align:center;margin-bottom:8px"><img src="/salemsys-logo.svg" alt="SalemSys" style="width:54px;height:54px;object-fit:contain"></div><h1>Boîte privée SalemSys</h1>
       <p>Connectez-vous pour consulter les demandes de démonstration, d’abonnement et les retours clients.</p>
       <form id="loginForm">
         <label for="adminEmail">Adresse e-mail administrateur
-          <input id="adminEmail" type="email" autocomplete="username" required>
+          <input id="adminEmail" type="search" inputmode="email" autocomplete="off" spellcheck="false" required style="width:100%;box-sizing:border-box">
         </label>
         <label for="adminPassword">Mot de passe
-          <input id="adminPassword" type="password" autocomplete="current-password" required>
+          <div style="position:relative;width:100%">
+              <input id="adminPassword" type="text" autocomplete="off" spellcheck="false" required style="width:100%;box-sizing:border-box;padding-right:40px;-webkit-text-security:disc">
+              <button type="button" id="toggleAdminEye" title="Afficher / Masquer le mot de passe" style="position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:none;color:#94a3b8;font-size:16px;cursor:pointer;padding:4px">👁️</button>
+            </div>
+            <label style="display:flex;align-items:center;gap:8px;margin-top:10px;font-size:13px;color:#cbd5e1;cursor:pointer;user-select:none">
+              <input type="checkbox" id="adminRememberMe" style="width:16px;height:16px;accent-color:#10b981;cursor:pointer">
+              <span>Remember me</span>
+            </label>
         </label>
         <button class="primary" type="submit" id="loginButton">Ouvrir la boîte</button>
         <p class="status" id="loginStatus" role="status" aria-live="polite"></p>
@@ -400,5 +414,43 @@ async function loadZScannerAccounts() {
 
     const refZsBtn = document.getElementById("refreshZsAccountsBtn");
     if (refZsBtn) refZsBtn.onclick = loadZScannerAccounts;
+
+    (function initAdminLoginEnhancements() {
+      const em = document.getElementById("adminEmail");
+      const pw = document.getElementById("adminPassword");
+      const eye = document.getElementById("toggleAdminEye");
+      const rem = document.getElementById("adminRememberMe");
+      if (!em || !pw) return;
+
+      em.name = "adm_e_" + Math.random().toString(36).slice(2);
+      pw.name = "adm_p_" + Math.random().toString(36).slice(2);
+
+      let shown = false;
+      if (eye) {
+        eye.onclick = () => {
+          shown = !shown;
+          pw.style.webkitTextSecurity = shown ? "none" : "disc";
+          eye.textContent = shown ? "🙈" : "👁️";
+        };
+      }
+
+      const saved = JSON.parse(localStorage.getItem("salemsys_admin_remember") || "null");
+      if (saved && saved.email) {
+        em.value = saved.email;
+        pw.value = saved.password || "";
+        if (rem) rem.checked = true;
+      }
+
+      const form = em.closest("form");
+      if (form) {
+        form.addEventListener("submit", () => {
+          if (rem && rem.checked) {
+            localStorage.setItem("salemsys_admin_remember", JSON.stringify({ email: em.value, password: pw.value }));
+          } else {
+            localStorage.removeItem("salemsys_admin_remember");
+          }
+        });
+      }
+    })();
 </script>
 </body>
