@@ -234,7 +234,7 @@
                   ],
         "trial_days":  15,
         "demo":  {
-                     "url":  "https://salem-sys.onrender.com",
+                     "url":  "https://salem-sys.onrender.com/z-scanner",
                      "type":  "link",
                      "text":  "⚡ Ouvrir Z-Scanner en direct"
                  },
