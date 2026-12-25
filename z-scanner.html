@@ -457,6 +457,9 @@ function acceptCode(raw, source) {
       if (notifyDuplicate(clean)) return false;
 
       setDetectedFormat(clean.length);
+      if (clean.length === 16) {
+        cards = cards.filter(x => !(x.digits === 14 && x.code.slice(0, 12) === clean.slice(0, 12)));
+      }
       const item = { code: clean, digits: clean.length, amount: el("manualAmt").value, source, at: new Date().toLocaleTimeString("fr-FR") };
       cards.unshift(item);
       saveLocal();
