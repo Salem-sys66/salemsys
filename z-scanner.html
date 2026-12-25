@@ -61,21 +61,22 @@
     .modal-card { width:100%; max-width:460px; max-height:82dvh; background:var(--card); border:1px solid var(--line); border-radius:14px; padding:12px; display:flex; flex-direction:column; gap:8px; }
     #ticketArea { display:none; }
     @media print {
-      @page { margin: 0; }
-      body * { visibility:hidden; }
-      #ticketArea, #ticketArea * { visibility:visible; }
+      @page { margin: 0; size: auto; }
+      html, body { margin:0 !important; padding:0 !important; background:#fff !important; height:auto !important; min-height:0 !important; overflow:visible !important; }
+      .app-shell, .modal-bg { display:none !important; }
       #ticketArea {
         display:flex !important;
         flex-direction:column;
         justify-content:space-between;
-        position:fixed;
-        inset:0;
+        position:static !important;
         width:100%;
-        min-height:100vh;
+        min-height:94vh;
         color:#000;
         background:#fff;
         font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
         padding:12mm 14mm;
+        box-sizing:border-box;
+        page-break-after:avoid;
       }
       .t-top-bar { width:100%; display:flex; justify-content:flex-end; margin-bottom:2px; }
       .t-date-blue { font-size:13px; font-weight:800; color:#0d3b7a; }
@@ -434,7 +435,7 @@ function acceptCode(raw, source) {
       el("laserLine").classList.add("hit");
       setTimeout(() => el("laserLine").classList.remove("hit"), 450);
       el("ocrStatus").textContent = "✅ Validé (" + clean.length + " chiffres) : " + fmtCode(clean);
-      scheduleAutoTpe();
+      sessionScannedCount++;
       return true;
     }
 
@@ -609,6 +610,10 @@ function acceptCode(raw, source) {
         el("startBtn").textContent = "📷 Caméra";
         el("startBtn").className = "btn green";
         el("ocrStatus").textContent = "Caméra arrêtée.";
+        if (el("autoPrintTpe").checked && sessionScannedCount > 0 && cards.length > 0) {
+          sessionScannedCount = 0;
+          setTimeout(() => el("printAllBtn").click(), 250);
+        }
         return;
       }
 
@@ -651,6 +656,7 @@ function acceptCode(raw, source) {
 
         scanning = true;
         voteHistory = [];
+        sessionScannedCount = 0;
         el("startBtn").textContent = "⏹ Arrêter";
         el("startBtn").className = "btn red";
         el("ocrStatus").textContent = "Lecture active • Alignez les codes dans le cadre vert";
@@ -705,7 +711,8 @@ function acceptCode(raw, source) {
     });
     el("addManualBtn").onclick = () => { if (acceptCode(el("manualCode").value, "MANUEL")) el("manualCode").value = ""; };
     el("manualCode").addEventListener("keydown", e => { if (e.key === "Enter") el("addManualBtn").click(); });
-    el("clearAllBtn").onclick = () => { if (cards.length && confirm("Effacer toutes les cartes scannées ?")) { cards = []; voteHistory = []; saveLocal(); setDetectedFormat(0); } };
+    el("clearAllBtn").onclick = () => { if (cards.length && confirm("Effacer toutes les cartes scannées ?")) { cards = []; voteHistory = [];
+        sessionScannedCount = 0; saveLocal(); setDetectedFormat(0); } };
 
     el("exportTxtBtn").onclick = () => {
       if (!cards.length) return;
@@ -833,6 +840,7 @@ function acceptCode(raw, source) {
   </script>
 </body>
 </html>
+
 
 
 
