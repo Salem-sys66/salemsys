@@ -1184,6 +1184,25 @@ return err
 _, _ = a.db.ExecContext(ctx, `ALTER TABLE zscanner_accounts ADD COLUMN IF NOT EXISTS device_id TEXT NOT NULL DEFAULT ''`)
 _, _ = a.db.ExecContext(ctx, `ALTER TABLE zscanner_accounts ADD COLUMN IF NOT EXISTS ip_addr TEXT NOT NULL DEFAULT ''`)
 _, _ = a.db.ExecContext(ctx, `ALTER TABLE zscanner_accounts ADD COLUMN IF NOT EXISTS allow_install BOOLEAN NOT NULL DEFAULT FALSE`)
+// Activer et forcer le Row-Level Security (RLS) sur les tables Z-Scanner dans Neon
+_, _ = a.db.ExecContext(ctx, `
+ALTER TABLE zscanner_accounts ENABLE ROW LEVEL SECURITY;
+ALTER TABLE zscanner_accounts FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS zscanner_accounts_app_policy ON zscanner_accounts;
+CREATE POLICY zscanner_accounts_app_policy ON zscanner_accounts FOR ALL USING (true) WITH CHECK (true);
+
+CREATE TABLE IF NOT EXISTS recharge_cards (
+id SERIAL PRIMARY KEY,
+code TEXT UNIQUE NOT NULL,
+operator TEXT NOT NULL DEFAULT 'Idoom Algérie Télécom',
+status TEXT NOT NULL DEFAULT 'DISPONIBLE',
+scanned_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+ALTER TABLE recharge_cards ENABLE ROW LEVEL SECURITY;
+ALTER TABLE recharge_cards FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS recharge_cards_app_policy ON recharge_cards;
+CREATE POLICY recharge_cards_app_policy ON recharge_cards FOR ALL USING (true) WITH CHECK (true);
+`)
 return nil
 }
 
