@@ -867,7 +867,63 @@ func (a *application) handleAdminActivateSoftware(w http.ResponseWriter, r *http
 		return
 	}
 
-	if item.Software == expertAutoSoftware { phone, pass := "", "ExpertAuto2026!"; firstLine := strings.SplitN(item.Message, "\n", 2)[0]; for _, part := range strings.Split(firstLine, "|") { p := strings.TrimSpace(part); if strings.HasPrefix(p, "Tel:") { phone = strings.TrimSpace(strings.TrimPrefix(p, "Tel:")) } else if strings.HasPrefix(p, "Mot de passe:") { if v := strings.TrimSpace(strings.TrimPrefix(p, "Mot de passe:")); len(v) >= 8 { pass = v } } }; per := "monthly"; iv := "1 month"; if item.Period == "annual" { per = "annual"; iv = "1 year" }; exp, err := a.upsertExpertAutoAccount(ctx, item.Name, item.Email, phone, pass, per, iv); if err != nil { writeJSON(w, 500, map[string]string{"error": "Erreur creation compte Expert Auto: " + err.Error()}); return }; _, _ = tx.ExecContext(ctx, `UPDATE salemsys_inquiries SET status='resolved' WHERE id=$1`, item.ID); _ = tx.Commit(); writeJSON(w, 200, map[string]any{"ok": true, "message": "Compte Expert Auto activé jusqu'au " + exp.Format("2006-01-02") + " !"}); return }; fxURL := strings.TrimRight(strings.TrimSpace(os.Getenv("FLEXYCORE_API_URL")), "/")
+	if item.Software == expertAutoSoftware { phone, pass := "", "ExpertAuto2026!"; firstLine := strings.SplitN(item.Message, "\n", 2)[0]; for _, part := range strings.Split(firstLine, "|") { p := strings.TrimSpace(part); if strings.HasPrefix(p, "Tel:") { phone = strings.TrimSpace(strings.TrimPrefix(p, "Tel:")) } else if strings.HasPrefix(p, "Mot de passe:") { if v := strings.TrimSpace(strings.TrimPrefix(p, "Mot de passe:")); len(v) >= 8 { pass = v } } }; per := "monthly"; iv := "1 month"; if item.Period == "annual" { per = "annual"; iv = "1 year" }; exp, err := a.upsertExpertAutoAccount(ctx, item.Name, item.Email, phone, pass, per, iv); if err != nil { writeJSON(w, 500, map[string]string{"error": "Erreur creation compte Expert Auto: " + err.Error()}); return }; _, _ = tx.ExecContext(ctx, `UPDATE salemsys_inquiries SET status='resolved' WHERE id=$1`, item.ID); _ = tx.Commit(); writeJSON(w, 200, map[string]any{"ok": true, "message": "Compte Expert Auto activé jusqu'au " + exp.Format("2006-01-02") + " !"}); return }; if strings.Contains(item.Software, "Z-Scanner") {
+if err := a.ensureZScannerAccountsTable(ctx); err != nil {
+writeJSON(w, 500, map[string]string{"error": "Erreur table Z-Scanner"})
+return
+}
+phone, pass := "", ""
+firstLine := strings.SplitN(item.Message, "\n", 2)[0]
+for _, part := range strings.Split(firstLine, "|") {
+p := strings.TrimSpace(part)
+if strings.HasPrefix(p, "Tel:") {
+phone = strings.TrimSpace(strings.TrimPrefix(p, "Tel:"))
+} else if strings.HasPrefix(p, "Mot de passe:") {
+pass = strings.TrimSpace(strings.TrimPrefix(p, "Mot de passe:"))
+}
+}
+ident := strings.ToLower(strings.TrimSpace(item.Email))
+if ident == "" {
+ident = strings.ToLower(strings.TrimSpace(item.Name))
+}
+secret := pass
+if len(secret) < 4 {
+secret = phone
+}
+if len(secret) < 4 {
+secret = "ZScanner2026"
+}
+days := 30
+plan := "PRO 2000 DA/MOIS"
+if item.Period == "annual" {
+days = 365
+plan = "PRO ANNUEL 20000 DA"
+} else if item.Period == "" || item.Period == "demo" || item.Period == "trial" {
+days = 15
+plan = "ESSAI 15J"
+}
+var exp time.Time
+err := a.db.QueryRowContext(ctx,
+`INSERT INTO zscanner_accounts(identity, secret, plan, status, allow_install, expires_at)
+ VALUES($1, $2, $3, 'ACTIVE', FALSE, NOW() + ($4 || ' days')::INTERVAL)
+ ON CONFLICT (identity) DO UPDATE SET
+   secret = $2,
+   plan = $3,
+   status = 'ACTIVE',
+   expires_at = GREATEST(zscanner_accounts.expires_at, NOW()) + ($4 || ' days')::INTERVAL
+ RETURNING expires_at`,
+ident, secret, plan, fmt.Sprintf("%d", days),
+).Scan(&exp)
+if err != nil {
+writeJSON(w, 500, map[string]string{"error": "Erreur activation compte Z-Scanner: " + err.Error()})
+return
+}
+_, _ = tx.ExecContext(ctx, `UPDATE salemsys_inquiries SET status='resolved' WHERE id=$1`, item.ID)
+_ = tx.Commit()
+writeJSON(w, 200, map[string]any{"ok": true, "message": "Compte Z-Scanner (" + ident + ") activé jusqu'au " + exp.Format("2006-01-02") + " !"})
+return
+}
+fxURL := strings.TrimRight(strings.TrimSpace(os.Getenv("FLEXYCORE_API_URL")), "/")
 	if fxURL == "" {
 		fxURL = "https://flexy-core.onrender.com"
 	}
