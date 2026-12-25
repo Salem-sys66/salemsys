@@ -362,6 +362,8 @@
             <div style="display:flex;gap:6px;flex-wrap:wrap">
               <button type="button" onclick="updateZsAccount('${a.identity}', 30, 'ACTIVE')" style="padding:6px 10px;border-radius:8px;border:none;background:#10b981;color:#04130d;font-weight:800;font-size:12px;cursor:pointer">+30j (2 000 DA)</button>
               <button type="button" onclick="updateZsAccount('${a.identity}', 365, 'ACTIVE')" style="padding:6px 10px;border-radius:8px;border:1px solid rgba(56,189,248,.4);background:rgba(56,189,248,.16);color:#7dd3fc;font-weight:700;font-size:12px;cursor:pointer">+1 An (20 000 DA)</button>
+              <button type="button" onclick="toggleZsInstall('${a.identity}', ${!a.allow_install})" style="padding:6px 10px;border-radius:8px;border:1px solid rgba(245,158,11,.45);background:rgba(245,158,11,.16);color:#fcd34d;font-weight:700;font-size:12px;cursor:pointer">${a.allow_install ? "✅ Install OK" : "📲 Autoriser Install"}</button>
+              <button type="button" onclick="resetZsDevice('${a.identity}')" style="padding:6px 10px;border-radius:8px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#cbd5e1;font-weight:700;font-size:12px;cursor:pointer">🔓 Changer PC/Tél</button>
               <button type="button" onclick="updateZsAccount('${a.identity}', 0, 'SUSPENDED')" style="padding:6px 10px;border-radius:8px;border:1px solid rgba(239,68,68,.4);background:rgba(239,68,68,.15);color:#fca5a5;font-weight:700;font-size:12px;cursor:pointer">Suspendre</button>
             </div>
           </div>
@@ -371,6 +373,15 @@
       }
     }
 
+        window.toggleZsInstall = async (identity, allow) => {
+      await api("/api/admin/z-scanner/accounts", { method: "POST", body: JSON.stringify({ identity, allow_install: allow }) });
+      loadZScannerAccounts();
+    };
+    window.resetZsDevice = async (identity) => {
+      if (!confirm(`Autoriser ${identity} à se connecter sur un nouveau téléphone ou PC ?`)) return;
+      await api("/api/admin/z-scanner/accounts", { method: "POST", body: JSON.stringify({ identity, reset_device: true }) });
+      loadZScannerAccounts();
+    };
     window.updateZsAccount = async (identity, days, status) => {
       const label = status === "SUSPENDED" ? `Suspendre ${identity} ?` : `Prolonger ${identity} de ${days} jours ?`;
       if (!confirm(label)) return;

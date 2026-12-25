@@ -4,8 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
   <meta name="theme-color" content="#0d3b7a">
-  <link rel="manifest" href="/z-scanner-manifest.json">
-  <link rel="icon" href="/salemsys-logo.svg" type="image/svg+xml">
+    <link rel="icon" href="/salemsys-logo.svg" type="image/svg+xml">
   <title>Z-Scanner v24 — Cartes Idoom DZ Pro</title>
   <style>
     :root { --bg:#070612; --card:#101528; --line:rgba(255,255,255,.14); --txt:#f8fafc; --muted:#94a3b8; --green:#10b981; --blue:#38bdf8; --gold:#f59e0b; --red:#ef4444; }
@@ -219,12 +218,51 @@
     window.addEventListener("online", updateNetBadge);
     window.addEventListener("offline", updateNetBadge);
     updateNetBadge();
+    function getDeviceFingerprint() {
+      let id = localStorage.getItem("zscanner_hw_id");
+      if (!id) {
+        const raw = [navigator.userAgent, screen.width + "x" + screen.height, Intl.DateTimeFormat().resolvedOptions().timeZone, navigator.hardwareConcurrency || 1].join("|");
+        let h = 0;
+        for (let i = 0; i < raw.length; i++) h = ((h << 5) - h + raw.charCodeAt(i)) | 0;
+        id = "DEV-" + Math.abs(h).toString(16) + "-" + Math.random().toString(36).slice(2, 8);
+        localStorage.setItem("zscanner_hw_id", id);
+      }
+      return id;
+    }
+
+    // Bloque l'installation PWA sur l'ecran d'accueil sauf si autorisee par l'administrateur
+    window.addEventListener("beforeinstallprompt", e => {
+      if (!zsAccount || !zsAccount.allow_install) {
+        e.preventDefault();
+      }
+    });
+
+    function syncInstallPermission() {
+      const existing = document.querySelector('link[rel="manifest"]');
+      if (zsAccount && zsAccount.allow_install) {
+        if (!existing) {
+          const lk = document.createElement("link");
+          lk.rel = "manifest";
+          lk.href = "/z-scanner-manifest.json";
+          document.head.appendChild(lk);
+        }
+      } else if (existing) {
+        existing.remove();
+      }
+    }
+
     let zsAccount = JSON.parse(localStorage.getItem("zscanner_account_v1") || "null");
 
     function updateAuthUI() {
+      syncInstallPermission();
       if (zsAccount && zsAccount.active) {
-        el("zsSignInBtn").textContent = "👤 " + zsAccount.identity.slice(0, 10) + " (" + zsAccount.days_left + "j)";
-        el("zsSignInBtn").className = "btn green";
+        if (zsAccount.is_admin) {
+          el("zsSignInBtn").textContent = "👑 Admin (Illimité)";
+          el("zsSignInBtn").className = "btn gold";
+        } else {
+          el("zsSignInBtn").textContent = "👤 " + zsAccount.identity.slice(0, 10) + " (" + zsAccount.days_left + "j)";
+          el("zsSignInBtn").className = "btn green";
+        }
         el("zSignInModal").classList.remove("open");
       } else {
         el("zsSignInBtn").textContent = "🔑 Sign In";
@@ -238,15 +276,17 @@
         const res = await fetch("/api/z-scanner/auth", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ identity, secret })
+          body: JSON.stringify({ identity, secret, device_id: getDeviceFingerprint() })
         });
         const data = await res.json();
         if (res.ok && data.active) {
-          zsAccount = { ...data, identity, secret };
+          zsAccount = { ...data, identity, secret, checked_at: Date.now() };
           localStorage.setItem("zscanner_account_v1", JSON.stringify(zsAccount));
           updateAuthUI();
           if (!silent) {
-            el("ocrStatus").textContent = `✅ ${data.plan} actif (${data.days_left}j restants • exp. ${data.expires_at})`;
+            el("ocrStatus").textContent = data.is_admin
+              ? "✅ Mode Administrateur SalemSys (Accès illimité)"
+              : `✅ ${data.plan} actif (${data.days_left}j restants • exp. ${data.expires_at})`;
           }
           return true;
         } else {
@@ -260,18 +300,22 @@
           return false;
         }
       } catch {
-        // Autorise le mode hors-ligne uniquement si le compte etait deja valide localement et non expire
-        if (zsAccount && zsAccount.expires_at && new Date(zsAccount.expires_at) >= new Date()) {
-          updateAuthUI();
-          return true;
+        // Pour l'admin ou un abonne verifie il y a moins de 24h et non expire
+        if (zsAccount && zsAccount.active) {
+          if (zsAccount.is_admin) { updateAuthUI(); return true; }
+          const within24h = zsAccount.checked_at && (Date.now() - zsAccount.checked_at < 86400000);
+          if (within24h && zsAccount.expires_at && new Date(zsAccount.expires_at) >= new Date()) {
+            updateAuthUI();
+            return true;
+          }
         }
+        zsAccount = null;
+        updateAuthUI();
         if (!silent) alert("Connexion Internet requise pour vérifier votre abonnement SalemSys.");
         return false;
       }
     }
 
-    el("zsFieldA").name = "u_" + Math.random().toString(36).slice(2);
-    el("zsFieldB").name = "p_" + Math.random().toString(36).slice(2);
     el("zsSignInBtn").onclick = () => el("zSignInModal").classList.add("open");
     el("closeZSignInBtn").onclick = () => {
       if (zsAccount && zsAccount.active) el("zSignInModal").classList.remove("open");
@@ -283,7 +327,7 @@
       if (!u || !p) { alert("Entrez votre E-mail/Nom et votre Mot de passe/N° Téléphone."); return; }
       el("zsConfirmLoginBtn").textContent = "⏳ Vérification...";
       await verifySubscription(u, p, false);
-      el("zsConfirmLoginBtn").textContent = "🔑 Se connecter / Essai 15j";
+      el("zsConfirmLoginBtn").textContent = "🔑 Se connecter";
     };
 
     if (zsAccount && zsAccount.identity) {

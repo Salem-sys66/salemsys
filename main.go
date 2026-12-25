@@ -1151,11 +1151,19 @@ methodNotAllowed(w, "GET, POST")
 }
 }
 
-
-
-
-
-
+func clientIPFromRequest(r *http.Request) string {
+if xff := strings.TrimSpace(r.Header.Get("X-Forwarded-For")); xff != "" {
+parts := strings.Split(xff, ",")
+if len(parts) > 0 && strings.TrimSpace(parts[0]) != "" {
+return strings.TrimSpace(parts[0])
+}
+}
+host := r.RemoteAddr
+if idx := strings.LastIndex(host, ":"); idx != -1 {
+host = host[:idx]
+}
+return strings.TrimSpace(host)
+}
 
 func (a *application) ensureZScannerAccountsTable(ctx context.Context) error {
 _, err := a.db.ExecContext(ctx, `CREATE TABLE IF NOT EXISTS zscanner_accounts (
@@ -1164,10 +1172,19 @@ identity TEXT UNIQUE NOT NULL,
 secret TEXT NOT NULL,
 plan TEXT NOT NULL DEFAULT 'ESSAI 15J',
 status TEXT NOT NULL DEFAULT 'ACTIVE',
+device_id TEXT NOT NULL DEFAULT '',
+ip_addr TEXT NOT NULL DEFAULT '',
+allow_install BOOLEAN NOT NULL DEFAULT FALSE,
 created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
 expires_at TIMESTAMPTZ NOT NULL DEFAULT (NOW() + INTERVAL '15 days')
 )`)
+if err != nil {
 return err
+}
+_, _ = a.db.ExecContext(ctx, `ALTER TABLE zscanner_accounts ADD COLUMN IF NOT EXISTS device_id TEXT NOT NULL DEFAULT ''`)
+_, _ = a.db.ExecContext(ctx, `ALTER TABLE zscanner_accounts ADD COLUMN IF NOT EXISTS ip_addr TEXT NOT NULL DEFAULT ''`)
+_, _ = a.db.ExecContext(ctx, `ALTER TABLE zscanner_accounts ADD COLUMN IF NOT EXISTS allow_install BOOLEAN NOT NULL DEFAULT FALSE`)
+return nil
 }
 
 func (a *application) handleZScannerAuth(w http.ResponseWriter, r *http.Request) {
@@ -1182,6 +1199,7 @@ return
 var in struct {
 Identity string `json:"identity"`
 Secret   string `json:"secret"`
+DeviceID string `json:"device_id"`
 }
 if err := json.NewDecoder(r.Body).Decode(&in); err != nil {
 writeJSON(w, 400, map[string]string{"error": "Requête invalide"})
@@ -1189,27 +1207,58 @@ return
 }
 ident := strings.ToLower(strings.TrimSpace(in.Identity))
 secret := strings.TrimSpace(in.Secret)
+devID := strings.TrimSpace(in.DeviceID)
+ip := clientIPFromRequest(r)
+
 if len(ident) < 2 || len(secret) < 4 {
 writeJSON(w, 400, map[string]string{"error": "Entrez un E-mail/Nom valide et un mot de passe ou téléphone (4 caractères min)."})
 return
 }
 
+if a.adminEmail != "" && strings.EqualFold(ident, strings.TrimSpace(a.adminEmail)) && secret == a.adminPassword {
+writeJSON(w, 200, map[string]any{
+"active":        true,
+"is_admin":      true,
+"identity":      ident,
+"plan":          "ADMIN SALEMSYS",
+"days_left":     9999,
+"allow_install": true,
+"expires_at":    "2099-12-31",
+})
+return
+}
+
 var id int
-var dbSecret, plan, status string
+var dbSecret, plan, status, dbDevice string
+var allowInstall bool
 var expiresAt time.Time
 err := a.db.QueryRowContext(r.Context(),
-`SELECT id, secret, plan, status, expires_at FROM zscanner_accounts WHERE identity = $1`,
+`SELECT id, secret, plan, status, device_id, allow_install, expires_at FROM zscanner_accounts WHERE identity = $1`,
 ident,
-).Scan(&id, &dbSecret, &plan, &status, &expiresAt)
+).Scan(&id, &dbSecret, &plan, &status, &dbDevice, &allowInstall, &expiresAt)
 
 if err == sql.ErrNoRows {
-// Nouvel utilisateur : creation automatique de l'essai gratuit de 15 jours
+var priorTrials int
+_ = a.db.QueryRowContext(r.Context(),
+`SELECT COUNT(*) FROM zscanner_accounts WHERE (device_id <> '' AND device_id = $1) OR (ip_addr <> '' AND ip_addr = $2)`,
+devID, ip,
+).Scan(&priorTrials)
+
+if priorTrials > 0 {
+writeJSON(w, 402, map[string]any{
+"active":  false,
+"blocked": true,
+"error":   "Cet appareil ou cette connexion a déjà utilisé un essai gratuit de 15 jours. Activez votre abonnement (2 000 DA/mois) auprès de SalemSys.",
+})
+return
+}
+
 err = a.db.QueryRowContext(r.Context(),
-`INSERT INTO zscanner_accounts(identity, secret, plan, status, expires_at)
- VALUES($1, $2, 'ESSAI 15J', 'ACTIVE', NOW() + INTERVAL '15 days')
- RETURNING plan, status, expires_at`,
-ident, secret,
-).Scan(&plan, &status, &expiresAt)
+`INSERT INTO zscanner_accounts(identity, secret, plan, status, device_id, ip_addr, allow_install, expires_at)
+ VALUES($1, $2, 'ESSAI 15J', 'ACTIVE', $3, $4, FALSE, NOW() + INTERVAL '15 days')
+ RETURNING plan, status, allow_install, expires_at`,
+ident, secret, devID, ip,
+).Scan(&plan, &status, &allowInstall, &expiresAt)
 if err != nil {
 writeJSON(w, 500, map[string]string{"error": "Impossible de créer l'essai gratuit"})
 return
@@ -1223,8 +1272,15 @@ writeJSON(w, 401, map[string]string{"error": "Mot de passe ou numéro de télép
 return
 }
 if status != "ACTIVE" {
-writeJSON(w, 403, map[string]string{"error": "Compte suspendu. Contactez SalemSys pour réactiver."})
+writeJSON(w, 403, map[string]string{"error": "Compte suspendu. Contactez SalemSys."})
 return
+}
+if dbDevice != "" && devID != "" && dbDevice != devID {
+writeJSON(w, 403, map[string]string{"error": "Ce compte est déjà lié à un autre téléphone ou PC. Contactez SalemSys pour transférer la licence."})
+return
+}
+if dbDevice == "" && devID != "" {
+_, _ = a.db.ExecContext(r.Context(), `UPDATE zscanner_accounts SET device_id = $1, ip_addr = $2 WHERE id = $3`, devID, ip, id)
 }
 }
 
@@ -1246,11 +1302,13 @@ return
 }
 
 writeJSON(w, 200, map[string]any{
-"active":     true,
-"identity":   ident,
-"plan":       plan,
-"days_left":  daysLeft,
-"expires_at": expiresAt.Format("2006-01-02"),
+"active":        true,
+"is_admin":      false,
+"identity":      ident,
+"plan":          plan,
+"days_left":     daysLeft,
+"allow_install": allowInstall,
+"expires_at":    expiresAt.Format("2006-01-02"),
 })
 }
 
@@ -1262,7 +1320,7 @@ return
 switch r.Method {
 case http.MethodGet:
 rows, err := a.db.QueryContext(r.Context(),
-`SELECT id, identity, plan, status, to_char(expires_at, 'YYYY-MM-DD HH24:MI'), to_char(created_at, 'YYYY-MM-DD')
+`SELECT id, identity, plan, status, ip_addr, allow_install, to_char(expires_at, 'YYYY-MM-DD HH24:MI'), to_char(created_at, 'YYYY-MM-DD')
  FROM zscanner_accounts ORDER BY created_at DESC LIMIT 200`)
 if err != nil {
 writeJSON(w, 500, map[string]string{"error": "Erreur lecture comptes"})
@@ -1272,30 +1330,39 @@ defer rows.Close()
 out := []map[string]any{}
 for rows.Next() {
 var id int
-var ident, plan, status, exp, created string
-if rows.Scan(&id, &ident, &plan, &status, &exp, &created) == nil {
-out = append(out, map[string]any{"id": id, "identity": ident, "plan": plan, "status": status, "expires_at": exp, "created_at": created})
+var ident, plan, status, ipAddr, exp, created string
+var allowInst bool
+if rows.Scan(&id, &ident, &plan, &status, &ipAddr, &allowInst, &exp, &created) == nil {
+out = append(out, map[string]any{"id": id, "identity": ident, "plan": plan, "status": status, "ip_addr": ipAddr, "allow_install": allowInst, "expires_at": exp, "created_at": created})
 }
 }
 writeJSON(w, 200, map[string]any{"accounts": out})
 
 case http.MethodPost:
 var in struct {
-Identity string `json:"identity"`
-Days     int    `json:"days"`
-Status   string `json:"status"`
+Identity     string `json:"identity"`
+Days         int    `json:"days"`
+Status       string `json:"status"`
+AllowInstall *bool  `json:"allow_install"`
+ResetDevice  bool   `json:"reset_device"`
 }
 if err := json.NewDecoder(r.Body).Decode(&in); err != nil || strings.TrimSpace(in.Identity) == "" {
 writeJSON(w, 400, map[string]string{"error": "Identifiant requis"})
 return
 }
 ident := strings.ToLower(strings.TrimSpace(in.Identity))
-if in.Status == "SUSPENDED" {
-_, err := a.db.ExecContext(r.Context(), `UPDATE zscanner_accounts SET status = 'SUSPENDED' WHERE identity = $1`, ident)
-if err != nil {
-writeJSON(w, 500, map[string]string{"error": "Erreur suspension"})
+if in.ResetDevice {
+_, _ = a.db.ExecContext(r.Context(), `UPDATE zscanner_accounts SET device_id = '' WHERE identity = $1`, ident)
+writeJSON(w, 200, map[string]bool{"ok": true})
 return
 }
+if in.AllowInstall != nil {
+_, _ = a.db.ExecContext(r.Context(), `UPDATE zscanner_accounts SET allow_install = $2 WHERE identity = $1`, ident, *in.AllowInstall)
+writeJSON(w, 200, map[string]bool{"ok": true})
+return
+}
+if in.Status == "SUSPENDED" {
+_, _ = a.db.ExecContext(r.Context(), `UPDATE zscanner_accounts SET status = 'SUSPENDED' WHERE identity = $1`, ident)
 writeJSON(w, 200, map[string]bool{"ok": true})
 return
 }
