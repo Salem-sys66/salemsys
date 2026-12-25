@@ -190,41 +190,54 @@
     {
         "id":  "z-scanner",
         "name":  "Z-Scanner",
-        "option_label":  "Z-Scanner (Cartes Idoom)",
-        "option_label_ar":  "Z-Scanner",
+        "option_label":  "Z-Scanner (Cartes Idoom 14 \u0026 16 chiffres)",
+        "option_label_ar":  "Z-Scanner (ماسح بطاقات إيدوم)",
         "tab_label":  "⚡ Z-Scanner",
         "icon":  "⚡",
         "card_title":  "Z-Scanner",
-        "card_summary":  "Scanner OCR haute précision pour cartes Idoom (14 \u0026 16 chiffres), mode hors-ligne PWA et impression TPE.",
+        "card_summary":  "Scanner OCR haute précision pour cartes Idoom (14 \u0026 16 chiffres), dictée vocale, anti-doublons et impression TPE.",
         "live":  true,
-        "badge":  "PWA + HORS-LIGNE + TPE",
+        "badge":  "EN LIGNE • SAAS \u0026 TPE",
         "title":  "Z-Scanner — Scanner Cartes Idoom DZ Pro",
-        "description":  "Balayage laser caméra haute précision pour cartes de recharge Idoom Algérie Télécom (14 et 16 chiffres), anti-doublons, impression directe TPE Bluetooth et export TXT/CSV.",
+        "description":  "Balayage laser caméra haute précision pour cartes de recharge Idoom Algérie Télécom (14 et 16 chiffres), détection anti-doublons intelligente, recherche vocale avec correction et impression directe TPE.",
         "features":  [
-                         "Balayage laser haute précision des codes Idoom 14 et 16 chiffres avec double vérification anti-faute",
-                         "Impression directe TPE thermique (58/80 mm), mode Auto-TPE au scan et Bluetooth ESC/POS",
-                         "Application PWA installable sur mobile/TPE avec fonctionnement 100 % hors-ligne et export TXT/CSV"
+                         "Balayage laser haute précision des codes Idoom 14 et 16 chiffres avec triple vérification anti-faute",
+                         "Rejet instantané des doublons et des cartes déjà enregistrées avec alertes sonores distinctes",
+                         "Impression directe TPE thermique (58/80 mm), fiche groupée par montant, Auto-TPE et Bluetooth ESC/POS",
+                         "Recherche rapide et dictée vocale continue avec correction vocale (\u0027efface\u0027) + export TXT"
                      ],
         "specs":  [
                       [
+                          "Plateformes",
+                          "Application Web Cloud \u0026 PWA (Android, iPhone, PC, TPE Sunmi/PAX)"
+                      ],
+                      [
                           "Formats lus",
-                          "Idoom 14 chiffres \u0026 16 chiffres (Auto)"
+                          "Idoom 14 chiffres \u0026 16 chiffres (détection automatique)"
                       ],
                       [
-                          "Compatibilité",
-                          "Android, iPhone, PC, TPE Sunmi / PAX \u0026 Bluetooth ESC/POS"
+                          "Essai",
+                          "15 jours gratuits, puis abonnement"
                       ],
                       [
-                          "Mode",
-                          "PWA Hors-ligne + Synchronisation Cloud Neon"
+                          "Abonnement mensuel",
+                          "200 DA / mois"
+                      ],
+                      [
+                          "Abonnement annuel",
+                          "2 000 DA / an (2 mois offerts)"
+                      ],
+                      [
+                          "Activation",
+                          "Après vérification manuelle de la demande"
                       ]
                   ],
-        "trial_days":  0,
+        "trial_days":  15,
         "demo":  {
+                     "url":  "https://onrender.com",
                      "type":  "link",
-                     "text":  "Ouvrir Z-Scanner en direct",
-                     "url":  "https://onrender.com/z-scanner"
+                     "text":  "⚡ Ouvrir Z-Scanner en direct"
                  },
-        "subscription_text":  "Demander Z-Scanner Pro"
+        "subscription_text":  "Choisir un abonnement Z-Scanner"
     }
 ]
