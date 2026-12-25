@@ -344,8 +344,8 @@
     });
   
 </html>
-</script>
-    async function loadZScannerAccounts() {
+
+async function loadZScannerAccounts() {
       const box = document.getElementById("zsAccountsList");
       const st = document.getElementById("zsAccountsStatus");
       if (!box) return;
@@ -400,4 +400,5 @@
 
     const refZsBtn = document.getElementById("refreshZsAccountsBtn");
     if (refZsBtn) refZsBtn.onclick = loadZScannerAccounts;
+</script>
 </body>
