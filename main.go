@@ -1,4 +1,4 @@
-﻿package main
+package main
 
 import (
 	"context"
@@ -231,6 +231,8 @@ _, _ = w.Write([]byte(`{"name":"Z-Scanner — Cartes Idoom DZ Pro","short_name":
 })
 mux.HandleFunc("/z-scanner-sw.js", func(w http.ResponseWriter, r *http.Request) { w.Header().Set("Content-Type", "application/javascript; charset=utf-8"); w.Header().Set("Cache-Control", "no-store"); _, _ = w.Write([]byte(`const C="zscanner-v24";self.addEventListener("install",e=>{self.skipWaiting()});self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.map(k=>k!==C?caches.delete(k):null))).then(()=>self.clients.claim()))});self.addEventListener("fetch",e=>{if(e.request.method!=="GET"||!e.request.url.startsWith("http")||e.request.url.includes("/api/"))return;e.respondWith(fetch(e.request).then(res=>{const cp=res.clone();caches.open(C).then(c=>c.put(e.request,cp));return res}).catch(()=>caches.match(e.request)))});`)) })
 mux.HandleFunc("/api/z-scanner/cards", app.handleZScannerCards)
+mux.HandleFunc("/api/z-scanner/auth", app.handleZScannerAuth)
+mux.Handle("/api/admin/z-scanner/accounts", app.requireAdmin(http.HandlerFunc(app.handleAdminZScannerAccounts)))
 mux.HandleFunc("/logo_expauto.png", func(w http.ResponseWriter, r *http.Request) { w.Header().Set("Content-Type", "image/png"); w.Header().Set("Cache-Control", "public, max-age=86400"); _, _ = w.Write(expertAutoLogoPNG) }); mux.HandleFunc("/expert-auto", func(w http.ResponseWriter, r *http.Request) { w.Header().Set("Content-Type", "text/html; charset=utf-8"); _, _ = w.Write(expertAutoAppHTML) }); mux.HandleFunc("/api/expert-auto/login", app.handleExpertAutoLogin); mux.HandleFunc("/api/expert-auto/logout", app.handleExpertAutoLogout); mux.HandleFunc("/api/expert-auto/me", app.handleExpertAutoMe); mux.HandleFunc("/api/expert-auto/dossiers", app.handleExpertAutoDossiers); mux.Handle("/api/admin/expert-auto/accounts", app.requireAdmin(http.HandlerFunc(app.handleAdminExpertAutoAccounts))); mux.HandleFunc("/demo-expert-auto", func(w http.ResponseWriter, r *http.Request) { w.Header().Set("Content-Type", "text/html; charset=utf-8"); _, _ = w.Write(demoExpertAutoHTML) }); mux.HandleFunc("/api/public/catalog", app.handleCatalog); mux.HandleFunc("/api/public/expert-auto/check", app.handleExpertAutoCheck)
 	mux.Handle("/api/admin/requests", app.requireAdmin(http.HandlerFunc(app.handleAdminRequests)))
 	mux.Handle("/api/admin/requests/", app.requireAdmin(http.HandlerFunc(app.handleAdminRequests)))
@@ -1153,3 +1155,173 @@ methodNotAllowed(w, "GET, POST")
 
 
 
+
+
+func (a *application) ensureZScannerAccountsTable(ctx context.Context) error {
+_, err := a.db.ExecContext(ctx, `CREATE TABLE IF NOT EXISTS zscanner_accounts (
+id SERIAL PRIMARY KEY,
+identity TEXT UNIQUE NOT NULL,
+secret TEXT NOT NULL,
+plan TEXT NOT NULL DEFAULT 'ESSAI 15J',
+status TEXT NOT NULL DEFAULT 'ACTIVE',
+created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+expires_at TIMESTAMPTZ NOT NULL DEFAULT (NOW() + INTERVAL '15 days')
+)`)
+return err
+}
+
+func (a *application) handleZScannerAuth(w http.ResponseWriter, r *http.Request) {
+if r.Method != http.MethodPost {
+methodNotAllowed(w, http.MethodPost)
+return
+}
+if err := a.ensureZScannerAccountsTable(r.Context()); err != nil {
+writeJSON(w, 500, map[string]string{"error": "Erreur base de données Neon"})
+return
+}
+var in struct {
+Identity string `json:"identity"`
+Secret   string `json:"secret"`
+}
+if err := json.NewDecoder(r.Body).Decode(&in); err != nil {
+writeJSON(w, 400, map[string]string{"error": "Requête invalide"})
+return
+}
+ident := strings.ToLower(strings.TrimSpace(in.Identity))
+secret := strings.TrimSpace(in.Secret)
+if len(ident) < 2 || len(secret) < 4 {
+writeJSON(w, 400, map[string]string{"error": "Entrez un E-mail/Nom valide et un mot de passe ou téléphone (4 caractères min)."})
+return
+}
+
+var id int
+var dbSecret, plan, status string
+var expiresAt time.Time
+err := a.db.QueryRowContext(r.Context(),
+`SELECT id, secret, plan, status, expires_at FROM zscanner_accounts WHERE identity = $1`,
+ident,
+).Scan(&id, &dbSecret, &plan, &status, &expiresAt)
+
+if err == sql.ErrNoRows {
+// Nouvel utilisateur : creation automatique de l'essai gratuit de 15 jours
+err = a.db.QueryRowContext(r.Context(),
+`INSERT INTO zscanner_accounts(identity, secret, plan, status, expires_at)
+ VALUES($1, $2, 'ESSAI 15J', 'ACTIVE', NOW() + INTERVAL '15 days')
+ RETURNING plan, status, expires_at`,
+ident, secret,
+).Scan(&plan, &status, &expiresAt)
+if err != nil {
+writeJSON(w, 500, map[string]string{"error": "Impossible de créer l'essai gratuit"})
+return
+}
+} else if err != nil {
+writeJSON(w, 500, map[string]string{"error": "Erreur vérification compte"})
+return
+} else {
+if dbSecret != secret {
+writeJSON(w, 401, map[string]string{"error": "Mot de passe ou numéro de téléphone incorrect"})
+return
+}
+if status != "ACTIVE" {
+writeJSON(w, 403, map[string]string{"error": "Compte suspendu. Contactez SalemSys pour réactiver."})
+return
+}
+}
+
+now := time.Now()
+daysLeft := int(expiresAt.Sub(now).Hours() / 24)
+if expiresAt.After(now) && daysLeft == 0 {
+daysLeft = 1
+}
+if !expiresAt.After(now) {
+writeJSON(w, 402, map[string]any{
+"active":     false,
+"expired":    true,
+"identity":   ident,
+"plan":       plan,
+"expires_at": expiresAt.Format("2006-01-02"),
+"error":      "Votre essai gratuit de 15 jours ou abonnement (2 000 DA/mois) est expiré depuis le " + expiresAt.Format("02/01/2006") + ".",
+})
+return
+}
+
+writeJSON(w, 200, map[string]any{
+"active":     true,
+"identity":   ident,
+"plan":       plan,
+"days_left":  daysLeft,
+"expires_at": expiresAt.Format("2006-01-02"),
+})
+}
+
+func (a *application) handleAdminZScannerAccounts(w http.ResponseWriter, r *http.Request) {
+if err := a.ensureZScannerAccountsTable(r.Context()); err != nil {
+writeJSON(w, 500, map[string]string{"error": "Erreur table zscanner_accounts"})
+return
+}
+switch r.Method {
+case http.MethodGet:
+rows, err := a.db.QueryContext(r.Context(),
+`SELECT id, identity, plan, status, to_char(expires_at, 'YYYY-MM-DD HH24:MI'), to_char(created_at, 'YYYY-MM-DD')
+ FROM zscanner_accounts ORDER BY created_at DESC LIMIT 200`)
+if err != nil {
+writeJSON(w, 500, map[string]string{"error": "Erreur lecture comptes"})
+return
+}
+defer rows.Close()
+out := []map[string]any{}
+for rows.Next() {
+var id int
+var ident, plan, status, exp, created string
+if rows.Scan(&id, &ident, &plan, &status, &exp, &created) == nil {
+out = append(out, map[string]any{"id": id, "identity": ident, "plan": plan, "status": status, "expires_at": exp, "created_at": created})
+}
+}
+writeJSON(w, 200, map[string]any{"accounts": out})
+
+case http.MethodPost:
+var in struct {
+Identity string `json:"identity"`
+Days     int    `json:"days"`
+Status   string `json:"status"`
+}
+if err := json.NewDecoder(r.Body).Decode(&in); err != nil || strings.TrimSpace(in.Identity) == "" {
+writeJSON(w, 400, map[string]string{"error": "Identifiant requis"})
+return
+}
+ident := strings.ToLower(strings.TrimSpace(in.Identity))
+if in.Status == "SUSPENDED" {
+_, err := a.db.ExecContext(r.Context(), `UPDATE zscanner_accounts SET status = 'SUSPENDED' WHERE identity = $1`, ident)
+if err != nil {
+writeJSON(w, 500, map[string]string{"error": "Erreur suspension"})
+return
+}
+writeJSON(w, 200, map[string]bool{"ok": true})
+return
+}
+days := in.Days
+if days <= 0 {
+days = 30
+}
+plan := "PRO 2000 DA/MOIS"
+if days >= 360 {
+plan = "PRO ANNUEL 20000 DA"
+}
+_, err := a.db.ExecContext(r.Context(),
+`UPDATE zscanner_accounts
+ SET status = 'ACTIVE',
+     plan = $2,
+     expires_at = GREATEST(expires_at, NOW()) + ($3 || ' days')::INTERVAL
+ WHERE identity = $1`,
+ident, plan, fmt.Sprintf("%d", days),
+)
+if err != nil {
+writeJSON(w, 500, map[string]string{"error": "Erreur activation abonnement"})
+return
+}
+writeJSON(w, 200, map[string]bool{"ok": true})
+
+default:
+methodNotAllowed(w, "GET, POST")
+}
+}

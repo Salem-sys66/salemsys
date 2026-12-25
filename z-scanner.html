@@ -219,18 +219,79 @@
     window.addEventListener("online", updateNetBadge);
     window.addEventListener("offline", updateNetBadge);
     updateNetBadge();
+    let zsAccount = JSON.parse(localStorage.getItem("zscanner_account_v1") || "null");
+
+    function updateAuthUI() {
+      if (zsAccount && zsAccount.active) {
+        el("zsSignInBtn").textContent = "👤 " + zsAccount.identity.slice(0, 10) + " (" + zsAccount.days_left + "j)";
+        el("zsSignInBtn").className = "btn green";
+        el("zSignInModal").classList.remove("open");
+      } else {
+        el("zsSignInBtn").textContent = "🔑 Sign In";
+        el("zsSignInBtn").className = "btn blue";
+        el("zSignInModal").classList.add("open");
+      }
+    }
+
+    async function verifySubscription(identity, secret, silent = false) {
+      try {
+        const res = await fetch("/api/z-scanner/auth", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ identity, secret })
+        });
+        const data = await res.json();
+        if (res.ok && data.active) {
+          zsAccount = { ...data, identity, secret };
+          localStorage.setItem("zscanner_account_v1", JSON.stringify(zsAccount));
+          updateAuthUI();
+          if (!silent) {
+            el("ocrStatus").textContent = `✅ ${data.plan} actif (${data.days_left}j restants • exp. ${data.expires_at})`;
+          }
+          return true;
+        } else {
+          zsAccount = null;
+          localStorage.removeItem("zscanner_account_v1");
+          updateAuthUI();
+          if (scanning) stopStreamOnly();
+          const msg = data.error || "Abonnement requis (2 000 DA/mois ou essai 15j).";
+          el("ocrStatus").textContent = "🔒 " + msg;
+          if (!silent) alert(msg);
+          return false;
+        }
+      } catch {
+        // Autorise le mode hors-ligne uniquement si le compte etait deja valide localement et non expire
+        if (zsAccount && zsAccount.expires_at && new Date(zsAccount.expires_at) >= new Date()) {
+          updateAuthUI();
+          return true;
+        }
+        if (!silent) alert("Connexion Internet requise pour vérifier votre abonnement SalemSys.");
+        return false;
+      }
+    }
+
     el("zsSignInBtn").onclick = () => el("zSignInModal").classList.add("open");
-    el("closeZSignInBtn").onclick = () => el("zSignInModal").classList.remove("open");
-    el("zsConfirmLoginBtn").onclick = () => {
-      const u = (el("zsLoginUser").value || "").trim();
-      if (!u) { alert("Entrez votre e-mail ou votre nom."); return; }
-      localStorage.setItem("zscanner_user", u);
-      el("zsSignInBtn").textContent = "👤 " + u.slice(0, 12);
-      el("zSignInModal").classList.remove("open");
-      el("ocrStatus").textContent = "✅ Connecté : " + u;
+    el("closeZSignInBtn").onclick = () => {
+      if (zsAccount && zsAccount.active) el("zSignInModal").classList.remove("open");
+      else alert("Connectez-vous ou entrez votre E-mail/Nom pour démarrer votre essai gratuit de 15 jours.");
     };
-    const savedUser = localStorage.getItem("zscanner_user");
-    if (savedUser) el("zsSignInBtn").textContent = "👤 " + savedUser.slice(0, 12);
+    el("zsConfirmLoginBtn").onclick = async () => {
+      const u = (el("zsLoginUser").value || "").trim();
+      const p = (el("zsLoginPass").value || "").trim();
+      if (!u || !p) { alert("Entrez votre E-mail/Nom et votre Mot de passe/N° Téléphone."); return; }
+      el("zsConfirmLoginBtn").textContent = "⏳ Vérification...";
+      await verifySubscription(u, p, false);
+      el("zsConfirmLoginBtn").textContent = "🔑 Se connecter / Essai 15j";
+    };
+
+    if (zsAccount && zsAccount.identity) {
+      el("zsLoginUser").value = zsAccount.identity;
+      el("zsLoginPass").value = zsAccount.secret || "";
+      updateAuthUI();
+      verifySubscription(zsAccount.identity, zsAccount.secret, true);
+    } else {
+      updateAuthUI();
+    }
 
     function fmtCode(c) { return (c || "").replace(/\D/g, "").replace(/(\d{4})(?=\d)/g, "$1 ").trim(); }
 
@@ -448,6 +509,7 @@ window.printOne = async idx => {
       return true;
     }
 function acceptCode(raw, source) {
+      if (!zsAccount || !zsAccount.active) { el("zSignInModal").classList.add("open"); return false; }
       const clean = (raw || "").replace(/\D/g, "");
       if (clean.length !== 14 && clean.length !== 16) {
         invalidBeep();
@@ -653,6 +715,7 @@ function acceptCode(raw, source) {
     }
 
     async function startCamera(forceDeviceId = null) {
+      if (!zsAccount || !zsAccount.active) { el("zSignInModal").classList.add("open"); return; }
       if (scanning && !forceDeviceId) {
         stopStreamOnly();
         torchOn = false;
