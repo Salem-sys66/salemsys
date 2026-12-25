@@ -186,8 +186,8 @@
         <button type="button" class="btn" id="closeZSignInBtn" style="padding:4px 9px">✕</button>
       </div>
       <p style="color:#94a3b8;font-size:12.5px;margin:0 0 10px">Connectez-vous à votre espace abonné SalemSys (2 000 DA/mois) ou utilisez votre essai gratuit de 15 jours.</p>
-      <input id="zsLoginUser" placeholder="E-mail ou Nom" style="width:100%;padding:9px;margin-bottom:8px">
-      <input id="zsLoginPass" type="password" placeholder="Mot de passe ou N° Téléphone" style="width:100%;padding:9px;margin-bottom:10px">
+      <input id="zsLoginUser" name="zs_user_nofill" autocomplete="off" readonly onfocus="this.removeAttribute('readonly')" placeholder="E-mail ou Nom" style="width:100%;padding:9px;margin-bottom:8px">
+      <input id="zsLoginPass" name="zs_pass_nofill" type="password" autocomplete="new-password" readonly onfocus="this.removeAttribute('readonly')" placeholder="Mot de passe ou N° Téléphone" style="width:100%;padding:9px;margin-bottom:10px">
       <div style="display:grid;gap:8px">
         <button type="button" class="btn green" id="zsConfirmLoginBtn" style="padding:10px;font-size:13px">🔑 Se connecter</button>
         <a href="/#contact" class="btn blue" style="padding:9px;font-size:12.5px;text-decoration:none">📝 Demander un abonnement (15j gratuits)</a>
