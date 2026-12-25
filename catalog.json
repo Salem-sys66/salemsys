@@ -234,7 +234,7 @@
                   ],
         "trial_days":  15,
         "demo":  {
-                     "url":  "https://onrender.com",
+                     "url": "https://onrender.com",
                      "type":  "link",
                      "text":  "⚡ Ouvrir Z-Scanner en direct"
                  },
