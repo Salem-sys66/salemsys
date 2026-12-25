@@ -126,11 +126,6 @@
           <select id="camSelect" style="flex:1;padding:6px;font-size:11.5px"><option value="">Caméra Arrière (Auto)</option></select>
         </div>
         <div class="status-bar" id="ocrStatus">Prêt (v24). Appuyez sur Caméra.</div>
-        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-top:5px">
-          <button type="button" class="btn green" style="padding:5px;font-size:11px" onclick="beep()">🔊 Bip Validé</button>
-          <button type="button" class="btn gold" style="padding:5px;font-size:11px" onclick="dupBeep()">🔁 Bip Doublon</button>
-          <button type="button" class="btn red" style="padding:5px;font-size:11px" onclick="lastInvalidAt=0;invalidBeep()">⛔ Bip Ignoré</button>
-        </div>
         <div class="manual-row">
           <input id="manualCode" placeholder="Saisie manuelle (14 ou 16 chiffres)" inputmode="numeric" maxlength="19" autocomplete="off" style="flex:1">
           <select id="manualAmt" style="width:94px"><option>500 DA</option><option>1000 DA</option><option selected>2000 DA</option><option>3000 DA</option><option>5000 DA</option></select>
@@ -436,6 +431,11 @@ function acceptCode(raw, source) {
       setTimeout(() => el("laserLine").classList.remove("hit"), 450);
       el("ocrStatus").textContent = "✅ Validé (" + clean.length + " chiffres) : " + fmtCode(clean);
       sessionScannedCount++;
+      const nowPerf = performance.now();
+      if (!firstDetectAt) firstDetectAt = nowPerf;
+      lastDetectAt = nowPerf;
+      const elapsedSec = Math.max(0.2, (lastDetectAt - firstDetectAt) / 1000).toFixed(1);
+      el("ocrStatus").textContent = "✅ " + sessionScannedCount + " carte" + (sessionScannedCount > 1 ? "s" : "") + " lue" + (sessionScannedCount > 1 ? "s" : "") + " en " + elapsedSec + " s !";
       return true;
     }
 
@@ -609,10 +609,14 @@ function acceptCode(raw, source) {
         el("torchBtn").textContent = "🔦 Torche";
         el("startBtn").textContent = "📷 Caméra";
         el("startBtn").className = "btn green";
-        el("ocrStatus").textContent = "Caméra arrêtée.";
+        const totalSec = firstDetectAt ? Math.max(0.2, (lastDetectAt - firstDetectAt) / 1000).toFixed(1) : "0.0";
+        el("ocrStatus").textContent = sessionScannedCount > 0
+          ? `⏹ Terminé : ${sessionScannedCount} carte${sessionScannedCount > 1 ? "s" : ""} lue${sessionScannedCount > 1 ? "s" : ""} en ${totalSec} s !`
+          : "Caméra arrêtée.";
         if (el("autoPrintTpe").checked && sessionScannedCount > 0 && cards.length > 0) {
           sessionScannedCount = 0;
-        scanStartedAt = performance.now();
+        firstDetectAt = 0;
+        lastDetectAt = 0;
           setTimeout(() => el("printAllBtn").click(), 250);
         }
         return;
@@ -658,7 +662,8 @@ function acceptCode(raw, source) {
         scanning = true;
         voteHistory = [];
         sessionScannedCount = 0;
-        scanStartedAt = performance.now();
+        firstDetectAt = 0;
+        lastDetectAt = 0;
         el("startBtn").textContent = "⏹ Arrêter";
         el("startBtn").className = "btn red";
         el("ocrStatus").textContent = "Lecture active • Alignez les codes dans le cadre vert";
@@ -715,7 +720,8 @@ function acceptCode(raw, source) {
     el("manualCode").addEventListener("keydown", e => { if (e.key === "Enter") el("addManualBtn").click(); });
     el("clearAllBtn").onclick = () => { if (cards.length && confirm("Effacer toutes les cartes scannées ?")) { cards = []; voteHistory = [];
         sessionScannedCount = 0;
-        scanStartedAt = performance.now(); saveLocal(); setDetectedFormat(0); } };
+        firstDetectAt = 0;
+        lastDetectAt = 0; saveLocal(); setDetectedFormat(0); } };
 
     el("exportTxtBtn").onclick = () => {
       if (!cards.length) return;
@@ -843,6 +849,7 @@ function acceptCode(raw, source) {
   </script>
 </body>
 </html>
+
 
 
 
