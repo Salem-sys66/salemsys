@@ -169,9 +169,9 @@
         </div>
         <div class="btn-grid4">
           <button type="button" class="btn green" id="startBtn">&#x1F4F7; Caméra</button>
-          <button type="button" class="btn" id="fsBtn" title="Ouvrir le mode scan Plein écran">&#x26F6; Plein écran</button>
+          <button type="button" class="btn" id="fsBtn" data-tip="Activer le scan Plein écran" title="Ouvrir le mode scan Plein écran">&#x26F6; Plein écran</button>
           <button type="button" class="btn" id="flipCamBtn" title="Basculer Arrière / Avant">&#x1F504; Caméra</button>
-          <button type="button" class="btn" id="torchBtn" title="Allumer ou éteindre la lampe torche / lumière">&#x1F526; Torche</button>
+          <button type="button" class="btn" id="torchBtn" data-tip="Allumer / Éteindre la lumière" title="Allumer ou éteindre la lampe torche / lumière">&#x1F526; Torche</button>
         </div>
         <div style="display:flex;gap:6px;margin-top:5px;flex-shrink:0">
           <select id="camSelect" style="flex:1;padding:6px;font-size:11.5px"><option value="">Caméra Arrière (Auto)</option></select>
@@ -189,11 +189,11 @@
         <div class="btn-grid3" style="margin-bottom:5px">
           <button type="button" class="btn blue" id="btConnectBtn">&#x1F4E1; Impr. BT</button>
           <label class="btn" style="display:flex;align-items:center;justify-content:center;gap:4px;margin:0;cursor:pointer"><input type="checkbox" id="autoPrintTpe" style="width:auto;margin:0"> Auto-TPE</label>
-          <button type="button" class="btn gold" id="printAllBtn" title="Imprimer le ticket du lot en cours (TPE ou A4)">&#x1F5A8;&#xFE0F; Ticket</button>
+          <button type="button" class="btn gold" id="printAllBtn" data-tip="Imprimer le ticket du lot en cours" title="Imprimer le ticket du lot en cours (TPE ou A4)">&#x1F5A8;&#xFE0F; Ticket</button>
         </div>
         <div class="btn-grid2" style="margin-bottom:8px">
-          <button type="button" class="btn gold" id="exportTxtBtn" title="Télécharger la liste des cartes en fichier texte (.txt)">&#x1F4BE; TXT</button>
-          <button type="button" class="btn red" id="clearAllBtn" title="Effacer toute la liste des cartes enregistrées">&#x1F5D1;&#xFE0F; Vider</button>
+          <button type="button" class="btn gold" id="exportTxtBtn" data-tip="Télécharger la liste en fichier TXT" title="Télécharger la liste des cartes en fichier texte (.txt)">&#x1F4BE; TXT</button>
+          <button type="button" class="btn red" id="clearAllBtn" data-tip="Effacer toute la liste enregistrée" title="Effacer toute la liste des cartes enregistrées">&#x1F5D1;&#xFE0F; Vider</button>
         </div>
         <div class="side-title" style="border-top:1px solid var(--line);padding-top:6px;margin-bottom:0">
           <span id="listHeaderLabel">Dernier scanné (<span id="cardCount">0</span>)</span>
@@ -207,8 +207,8 @@
     </div>
 
     <div class="bottom-bar">
-      <input id="searchCard" placeholder="&#x1F50D; Rechercher ou dicter (dites 'efface' pour corriger)..." autocomplete="off" style="flex:1;padding:8px 10px;font-size:13px">
-      <button type="button" class="btn blue" id="voiceSearchBtn" style="padding:8px 14px;font-size:13px" title="Recherche vocale">&#x1F399;&#xFE0F; Dictée</button>
+      <input id="searchCard" placeholder="&#x1F50D; Rechercher ou vocal (dites 'efface' pour corriger)..." autocomplete="off" style="flex:1;padding:8px 10px;font-size:13px">
+      <button type="button" class="btn blue" id="voiceSearchBtn" style="padding:8px 14px;font-size:13px" title="Recherche vocale">&#x1F399;&#xFE0F; Vocal</button>
       <button type="button" class="btn" id="clearSearchBtn" style="padding:8px 11px" title="Effacer recherche" title="Supprimer cette carte de la liste">✕</button>
     </div>
   </div>
@@ -332,6 +332,30 @@
           zsAccount = { ...data, identity, secret, checked_at: Date.now() };
           localStorage.setItem("zscanner_account_v1", JSON.stringify(zsAccount));
           updateAuthUI();
+        (function initInstantHoverTip() {
+      const tip = document.createElement("div");
+      tip.id = "zsHoverTip";
+      tip.style.cssText = "position:fixed;z-index:99999;pointer-events:none;background:#0f172a;color:#f8fafc;border:1px solid #38bdf8;border-radius:8px;padding:5px 10px;font-size:12px;font-weight:700;box-shadow:0 6px 18px rgba(0,0,0,.55);display:none;white-space:nowrap";
+      document.body.appendChild(tip);
+      document.addEventListener("mouseover", e => {
+        const target = e.target.closest("[data-tip],[title]");
+        const text = target ? (target.getAttribute("data-tip") || target.getAttribute("title")) : "";
+        if (!text) { tip.style.display = "none"; return; }
+        tip.textContent = text;
+        tip.style.display = "block";
+      });
+      document.addEventListener("mousemove", e => {
+        if (tip.style.display === "block") {
+          const x = Math.min(window.innerWidth - tip.offsetWidth - 10, e.clientX + 12);
+          const y = Math.max(10, e.clientY - 34);
+          tip.style.left = Math.max(10, x) + "px";
+          tip.style.top = y + "px";
+        }
+      });
+      document.addEventListener("mouseout", e => {
+        if (!e.relatedTarget || !e.relatedTarget.closest("[data-tip],[title]")) tip.style.display = "none";
+      });
+    })();
         document.querySelectorAll("button[title], a[title], label[title]").forEach(b => {
       b.setAttribute("aria-label", b.getAttribute("title"));
     });
@@ -345,6 +369,30 @@
           zsAccount = null;
           localStorage.removeItem("zscanner_account_v1");
           updateAuthUI();
+        (function initInstantHoverTip() {
+      const tip = document.createElement("div");
+      tip.id = "zsHoverTip";
+      tip.style.cssText = "position:fixed;z-index:99999;pointer-events:none;background:#0f172a;color:#f8fafc;border:1px solid #38bdf8;border-radius:8px;padding:5px 10px;font-size:12px;font-weight:700;box-shadow:0 6px 18px rgba(0,0,0,.55);display:none;white-space:nowrap";
+      document.body.appendChild(tip);
+      document.addEventListener("mouseover", e => {
+        const target = e.target.closest("[data-tip],[title]");
+        const text = target ? (target.getAttribute("data-tip") || target.getAttribute("title")) : "";
+        if (!text) { tip.style.display = "none"; return; }
+        tip.textContent = text;
+        tip.style.display = "block";
+      });
+      document.addEventListener("mousemove", e => {
+        if (tip.style.display === "block") {
+          const x = Math.min(window.innerWidth - tip.offsetWidth - 10, e.clientX + 12);
+          const y = Math.max(10, e.clientY - 34);
+          tip.style.left = Math.max(10, x) + "px";
+          tip.style.top = y + "px";
+        }
+      });
+      document.addEventListener("mouseout", e => {
+        if (!e.relatedTarget || !e.relatedTarget.closest("[data-tip],[title]")) tip.style.display = "none";
+      });
+    })();
         document.querySelectorAll("button[title], a[title], label[title]").forEach(b => {
       b.setAttribute("aria-label", b.getAttribute("title"));
     });
@@ -358,12 +406,60 @@
         // Pour l'admin ou un abonne verifie il y a moins de 24h et non expire
         if (zsAccount && zsAccount.active) {
           if (zsAccount.is_admin) { updateAuthUI();
+        (function initInstantHoverTip() {
+      const tip = document.createElement("div");
+      tip.id = "zsHoverTip";
+      tip.style.cssText = "position:fixed;z-index:99999;pointer-events:none;background:#0f172a;color:#f8fafc;border:1px solid #38bdf8;border-radius:8px;padding:5px 10px;font-size:12px;font-weight:700;box-shadow:0 6px 18px rgba(0,0,0,.55);display:none;white-space:nowrap";
+      document.body.appendChild(tip);
+      document.addEventListener("mouseover", e => {
+        const target = e.target.closest("[data-tip],[title]");
+        const text = target ? (target.getAttribute("data-tip") || target.getAttribute("title")) : "";
+        if (!text) { tip.style.display = "none"; return; }
+        tip.textContent = text;
+        tip.style.display = "block";
+      });
+      document.addEventListener("mousemove", e => {
+        if (tip.style.display === "block") {
+          const x = Math.min(window.innerWidth - tip.offsetWidth - 10, e.clientX + 12);
+          const y = Math.max(10, e.clientY - 34);
+          tip.style.left = Math.max(10, x) + "px";
+          tip.style.top = y + "px";
+        }
+      });
+      document.addEventListener("mouseout", e => {
+        if (!e.relatedTarget || !e.relatedTarget.closest("[data-tip],[title]")) tip.style.display = "none";
+      });
+    })();
         document.querySelectorAll("button[title], a[title], label[title]").forEach(b => {
       b.setAttribute("aria-label", b.getAttribute("title"));
     }); return true; }
           const within24h = zsAccount.checked_at && (Date.now() - zsAccount.checked_at < 86400000);
           if (within24h && zsAccount.expires_at && new Date(zsAccount.expires_at) >= new Date()) {
             updateAuthUI();
+        (function initInstantHoverTip() {
+      const tip = document.createElement("div");
+      tip.id = "zsHoverTip";
+      tip.style.cssText = "position:fixed;z-index:99999;pointer-events:none;background:#0f172a;color:#f8fafc;border:1px solid #38bdf8;border-radius:8px;padding:5px 10px;font-size:12px;font-weight:700;box-shadow:0 6px 18px rgba(0,0,0,.55);display:none;white-space:nowrap";
+      document.body.appendChild(tip);
+      document.addEventListener("mouseover", e => {
+        const target = e.target.closest("[data-tip],[title]");
+        const text = target ? (target.getAttribute("data-tip") || target.getAttribute("title")) : "";
+        if (!text) { tip.style.display = "none"; return; }
+        tip.textContent = text;
+        tip.style.display = "block";
+      });
+      document.addEventListener("mousemove", e => {
+        if (tip.style.display === "block") {
+          const x = Math.min(window.innerWidth - tip.offsetWidth - 10, e.clientX + 12);
+          const y = Math.max(10, e.clientY - 34);
+          tip.style.left = Math.max(10, x) + "px";
+          tip.style.top = y + "px";
+        }
+      });
+      document.addEventListener("mouseout", e => {
+        if (!e.relatedTarget || !e.relatedTarget.closest("[data-tip],[title]")) tip.style.display = "none";
+      });
+    })();
         document.querySelectorAll("button[title], a[title], label[title]").forEach(b => {
       b.setAttribute("aria-label", b.getAttribute("title"));
     });
@@ -372,6 +468,30 @@
         }
         zsAccount = null;
         updateAuthUI();
+        (function initInstantHoverTip() {
+      const tip = document.createElement("div");
+      tip.id = "zsHoverTip";
+      tip.style.cssText = "position:fixed;z-index:99999;pointer-events:none;background:#0f172a;color:#f8fafc;border:1px solid #38bdf8;border-radius:8px;padding:5px 10px;font-size:12px;font-weight:700;box-shadow:0 6px 18px rgba(0,0,0,.55);display:none;white-space:nowrap";
+      document.body.appendChild(tip);
+      document.addEventListener("mouseover", e => {
+        const target = e.target.closest("[data-tip],[title]");
+        const text = target ? (target.getAttribute("data-tip") || target.getAttribute("title")) : "";
+        if (!text) { tip.style.display = "none"; return; }
+        tip.textContent = text;
+        tip.style.display = "block";
+      });
+      document.addEventListener("mousemove", e => {
+        if (tip.style.display === "block") {
+          const x = Math.min(window.innerWidth - tip.offsetWidth - 10, e.clientX + 12);
+          const y = Math.max(10, e.clientY - 34);
+          tip.style.left = Math.max(10, x) + "px";
+          tip.style.top = y + "px";
+        }
+      });
+      document.addEventListener("mouseout", e => {
+        if (!e.relatedTarget || !e.relatedTarget.closest("[data-tip],[title]")) tip.style.display = "none";
+      });
+    })();
         document.querySelectorAll("button[title], a[title], label[title]").forEach(b => {
       b.setAttribute("aria-label", b.getAttribute("title"));
     });
@@ -398,12 +518,60 @@
       el("zsFieldA").value = zsAccount.identity;
       el("zsFieldB").value = zsAccount.secret || "";
       updateAuthUI();
+        (function initInstantHoverTip() {
+      const tip = document.createElement("div");
+      tip.id = "zsHoverTip";
+      tip.style.cssText = "position:fixed;z-index:99999;pointer-events:none;background:#0f172a;color:#f8fafc;border:1px solid #38bdf8;border-radius:8px;padding:5px 10px;font-size:12px;font-weight:700;box-shadow:0 6px 18px rgba(0,0,0,.55);display:none;white-space:nowrap";
+      document.body.appendChild(tip);
+      document.addEventListener("mouseover", e => {
+        const target = e.target.closest("[data-tip],[title]");
+        const text = target ? (target.getAttribute("data-tip") || target.getAttribute("title")) : "";
+        if (!text) { tip.style.display = "none"; return; }
+        tip.textContent = text;
+        tip.style.display = "block";
+      });
+      document.addEventListener("mousemove", e => {
+        if (tip.style.display === "block") {
+          const x = Math.min(window.innerWidth - tip.offsetWidth - 10, e.clientX + 12);
+          const y = Math.max(10, e.clientY - 34);
+          tip.style.left = Math.max(10, x) + "px";
+          tip.style.top = y + "px";
+        }
+      });
+      document.addEventListener("mouseout", e => {
+        if (!e.relatedTarget || !e.relatedTarget.closest("[data-tip],[title]")) tip.style.display = "none";
+      });
+    })();
         document.querySelectorAll("button[title], a[title], label[title]").forEach(b => {
       b.setAttribute("aria-label", b.getAttribute("title"));
     });
       verifySubscription(zsAccount.identity, zsAccount.secret, true);
     } else {
       updateAuthUI();
+        (function initInstantHoverTip() {
+      const tip = document.createElement("div");
+      tip.id = "zsHoverTip";
+      tip.style.cssText = "position:fixed;z-index:99999;pointer-events:none;background:#0f172a;color:#f8fafc;border:1px solid #38bdf8;border-radius:8px;padding:5px 10px;font-size:12px;font-weight:700;box-shadow:0 6px 18px rgba(0,0,0,.55);display:none;white-space:nowrap";
+      document.body.appendChild(tip);
+      document.addEventListener("mouseover", e => {
+        const target = e.target.closest("[data-tip],[title]");
+        const text = target ? (target.getAttribute("data-tip") || target.getAttribute("title")) : "";
+        if (!text) { tip.style.display = "none"; return; }
+        tip.textContent = text;
+        tip.style.display = "block";
+      });
+      document.addEventListener("mousemove", e => {
+        if (tip.style.display === "block") {
+          const x = Math.min(window.innerWidth - tip.offsetWidth - 10, e.clientX + 12);
+          const y = Math.max(10, e.clientY - 34);
+          tip.style.left = Math.max(10, x) + "px";
+          tip.style.top = y + "px";
+        }
+      });
+      document.addEventListener("mouseout", e => {
+        if (!e.relatedTarget || !e.relatedTarget.closest("[data-tip],[title]")) tip.style.display = "none";
+      });
+    })();
         document.querySelectorAll("button[title], a[title], label[title]").forEach(b => {
       b.setAttribute("aria-label", b.getAttribute("title"));
     });
@@ -1018,7 +1186,7 @@ function acceptCode(raw, source) {
 
     el("voiceSearchBtn").onclick = () => {
       const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SpeechRec) { el("ocrStatus").textContent = "Dictée vocale non supportée sur ce navigateur."; return; }
+      if (!SpeechRec) { el("ocrStatus").textContent = "Vocal vocale non supportée sur ce navigateur."; return; }
       if (voiceKeep && activeRec) {
         voiceKeep = false;
         try { activeRec.stop(); } catch {}
@@ -1037,7 +1205,7 @@ function acceptCode(raw, source) {
         if (!low) return;
         if (/\b(tout effacer|vider|annuler tout|مسح الكل)\b/.test(low)) {
           committedDigits = "";
-          el("ocrStatus").textContent = "🎙️ Tout effacé, continuez la dictée...";
+          el("ocrStatus").textContent = "🎙️ Tout effacé, continuez la Vocal...";
           return;
         }
         if (/\b(efface|effacer|corrige|corriger|retour|supprime|supprimer|erreur|مسح|امسح)\b/.test(low)) {
@@ -1086,7 +1254,7 @@ function acceptCode(raw, source) {
           } else {
             el("voiceSearchBtn").textContent = "🎙️ Vocal";
             el("voiceSearchBtn").className = "btn blue";
-            el("ocrStatus").textContent = "Dictée terminée.";
+            el("ocrStatus").textContent = "Vocal terminée.";
           }
         };
 
