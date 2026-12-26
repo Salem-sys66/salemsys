@@ -1116,8 +1116,7 @@ function acceptCode(raw, source) {
             btn.onclick = (e) => {
               e.stopPropagation();
               const row = btn.closest("div")?.parentElement || btn.parentElement;
-              const rawText = (row ? row.innerText : "").replace(/#\d+\s*•/g, "");
-              const digits = (rawText.match(/\d[\d\s]{12,20}\d/) || [""])[0].replace(/\D/g, "");
+              const firstLine = (row ? row.innerText.split("\n")[0] : "").replace(/#\d+\s*•/g, ""); const digits = firstLine.replace(/\D/g, "");
               if (!digits) return;
               const finish = () => {
                 const orig = btn.textContent;
@@ -1140,6 +1139,24 @@ function acceptCode(raw, source) {
             btn.dataset.boundTip = "1";
             btn.setAttribute("title", "Imprimer ce numéro");
             btn.setAttribute("data-tip", "Imprimer ce numéro");
+            btn.onclick = async (e) => {
+              e.stopPropagation();
+              const row = btn.closest("div")?.parentElement || btn.parentElement;
+              const firstLine = (row ? row.innerText.split("\n")[0] : "").replace(/#\d+\s*•/g, "");
+              const digits = firstLine.replace(/\D/g, "");
+              const cardObj = cards.find(c => c.code === digits) || { code: digits, amount: "2000 DA", digits: digits.length, ts: Date.now() };
+              if (!cardObj.code) return;
+              if (typeof zsAccount !== "undefined" && (!zsAccount || !zsAccount.active)) {
+                alert("Impression réservée aux abonnés SalemSys.");
+                return;
+              }
+              if (typeof buildTicketHtml === "function" && typeof printTicketHtml === "function") {
+                await printTicketHtml(buildTicketHtml([cardObj], "Carte " + fmtCode(cardObj.code)));
+              } else {
+                const printAll = document.getElementById("printAllBtn");
+                if (printAll) printAll.click();
+              }
+            };
           } else if ((txt === "✕" || txt === "×") && !btn.dataset.boundTip) {
             btn.dataset.boundTip = "1";
             btn.setAttribute("title", "Supprimer ce numéro");
