@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
   <meta name="theme-color" content="#0d3b7a">
     <link rel="icon" href="/salemsys-logo.svg" type="image/svg+xml">
-  <title>Z-Scanner v24 — Cartes Idoom DZ Pro</title>
+  <title>Z-Scanner v30 — Cartes Idoom DZ Pro</title>
   <style>
     :root { --bg:#070612; --card:#101528; --line:rgba(255,255,255,.14); --txt:#f8fafc; --muted:#94a3b8; --green:#10b981; --blue:#38bdf8; --gold:#f59e0b; --red:#ef4444; }
     * { box-sizing:border-box; }
@@ -146,7 +146,7 @@
       <div class="brand" style="gap:5px;font-size:14px">
         <img src="/salemsys-logo.svg" alt="ZS" style="width:26px;height:26px;object-fit:contain;flex-shrink:0">
         <span class="brand-title">Z-Scanner</span>
-        <span class="pill" id="formatBadge" style="font-size:10px;padding:2px 7px"><span id="netDot" style="color:#10b981">●</span> v24 • AUTO</span>
+        <span class="pill" id="formatBadge" style="font-size:10px;padding:2px 7px"><span id="netDot" style="color:#10b981">●</span> v30 • AUTO</span>
       </div>
       <div style="display:flex;align-items:center;gap:4px;flex-shrink:0">
         <button type="button" class="btn blue" id="zsSignInBtn" style="padding:4px 8px;font-size:11px">🔑 Sign In</button>
@@ -176,7 +176,7 @@
         <div style="display:flex;gap:6px;margin-top:5px;flex-shrink:0">
           <select id="camSelect" style="flex:1;padding:6px;font-size:11.5px"><option value="">Caméra Arrière (Auto)</option></select>
         </div>
-        <div class="status-bar" id="ocrStatus">Prêt (v24). Appuyez sur Caméra.</div>
+        <div class="status-bar" id="ocrStatus">Prêt (v30). Appuyez sur Caméra.</div>
         <div class="manual-row">
           <input id="manualCode" placeholder="Saisie manuelle (14 ou 16 chiffres)" inputmode="numeric" maxlength="19" autocomplete="off" style="flex:1">
           <select id="manualAmt" style="width:94px"><option>500 DA</option><option>1000 DA</option><option selected>2000 DA</option><option>3000 DA</option><option>5000 DA</option></select>
@@ -583,9 +583,9 @@
       const fb = el("formatBadge");
       if (!fb) return;
       const dot = `<span id="netDot" style="color:${navigator.onLine ? "#10b981" : "#f59e0b"}">●</span>`;
-      if (len === 16) fb.innerHTML = `${dot} v24 • 16 CH`;
-      else if (len === 14) fb.innerHTML = `${dot} v24 • 14 CH`;
-      else fb.innerHTML = `${dot} v24 • AUTO`;
+      if (len === 16) fb.innerHTML = `${dot} v30 • 16 CH`;
+      else if (len === 14) fb.innerHTML = `${dot} v30 • 14 CH`;
+      else fb.innerHTML = `${dot} v30 • AUTO`;
     }
 
     function beep() {
@@ -1362,6 +1362,19 @@ function acceptCode(raw, source) {
       </div>`;
     };
     if (typeof render === "function") render();
+
+    (function ensureSignInWorks() {
+      const btn = document.getElementById("zsSignInBtn");
+      const modal = document.getElementById("zSignInModal");
+      if (btn && modal) {
+        btn.onclick = () => modal.classList.add("open");
+      }
+      // Si l'administrateur est deja connecte sur SalemSys (/admin), l'activer automatiquement sur Z-Scanner
+      const adminSaved = JSON.parse(localStorage.getItem("salemsys_admin_remember") || "null");
+      if ((!zsAccount || !zsAccount.active) && adminSaved && adminSaved.email && adminSaved.password) {
+        verifySubscription(adminSaved.email, adminSaved.password, true);
+      }
+    })();
 </script>
 </body>
 </html>
