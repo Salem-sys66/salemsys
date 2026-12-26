@@ -633,10 +633,52 @@
       renderList();
     }
 
+    function copyIdoomCode(code) {
+      const txt = String(code || "").trim();
+      const done = () => {
+        const st = el("ocrStatus");
+        if (st) st.textContent = "📋 Numéro copié : " + fmtCode(txt);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(done).catch(() => {
+          const ta = document.createElement("textarea");
+          ta.value = txt;
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          try { document.execCommand("copy"); } catch {}
+          ta.remove();
+          done();
+        });
+      } else {
+        const ta = document.createElement("textarea");
+        ta.value = txt;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand("copy"); } catch {}
+        ta.remove();
+        done();
+      }
+    }
+
     function renderCardRow(c, idx) {
-      return `
-        <div class="code-item">
-          <div style="min-width:0"><div class="code-val"><span style="color:#94a3b8;font-size:11px">#${cards.length - idx}</span> ${fmtCode(c.code)}</div><small style="color:#94a3b8;font-size:11px">${c.digits} ch · ${c.amount} · ${c.at}</small></div>
+      const num = cards.length - idx;
+      const dt = new Date(c.ts || Date.now()).toLocaleTimeString("fr-DZ", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+      return `<div class="card-row" style="display:flex;justify-content:space-between;align-items:center;gap:6px;padding:7px 9px;border:1px solid rgba(255,255,255,.12);border-radius:10px;background:rgba(255,255,255,.03);margin-bottom:5px">
+        <div style="min-width:0">
+          <div style="font-family:monospace;font-size:13.5px;font-weight:800;color:#fff;letter-spacing:.03em">#${num} • ${fmtCode(c.code)}</div>
+          <div style="font-size:11px;color:#94a3b8;margin-top:2px"><strong style="color:#6ee7b7">${c.amount}</strong> • ${c.digits} ch • ${dt}</div>
+        </div>
+        <div style="display:flex;gap:4px;flex-shrink:0">
+          <button type="button" class="btn" data-tip="Copier ce numéro Idoom" style="padding:5px 8px;font-size:12px" onclick="copyIdoomCode('${c.code}')">📋</button>
+          <button type="button" class="btn gold" data-tip="Imprimer uniquement cette carte" style="padding:5px 8px;font-size:12px" onclick="printSingleCard(${idx})">🖨️</button>
+          <button type="button" class="btn red" data-tip="Supprimer cette carte" style="padding:5px 8px;font-size:12px" onclick="removeCardAt(${idx})">✕</button>
+        </div>
+      </div>`;
+    }</span> ${fmtCode(c.code)}</div><small style="color:#94a3b8;font-size:11px">${c.digits} ch · ${c.amount} · ${c.at}</small></div>
           <div style="display:flex;gap:4px;flex-shrink:0">
             <button type="button" class="btn" style="padding:5px 7px;font-size:11.5px" onclick="navigator.clipboard?.writeText(fmtCode('${c.code}'))">&#x1F4CB;</button>
             <button type="button" class="btn gold" style="padding:5px 7px;font-size:11.5px" onclick="printOne(${idx})">&#x1F5A8;</button>
@@ -1263,7 +1305,24 @@ function acceptCode(raw, source) {
 
       launchRec();
     };
-  </script>
+  
+    window.printSingleCard = async (idx) => {
+      const c = cards[idx];
+      if (!c) return;
+      if (typeof zsAccount !== "undefined" && (!zsAccount || !zsAccount.active)) {
+        alert("Impression réservée aux abonnés SalemSys.");
+        return;
+      }
+      const html = buildTicketHtml([c], "Carte " + fmtCode(c.code));
+      await printTicketHtml(html);
+    };
+    window.removeCardAt = (idx) => {
+      if (!confirm("Supprimer cette carte de la liste ?")) return;
+      cards.splice(idx, 1);
+      saveCards();
+      render();
+    };
+</script>
 </body>
 </html>
 
