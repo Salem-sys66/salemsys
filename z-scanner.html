@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
   <meta name="theme-color" content="#0d3b7a">
     <link rel="icon" href="/salemsys-logo.svg" type="image/svg+xml">
-  <title>Z-Scanner v35 — Cartes Idoom DZ Pro</title>
+  <title>Z-Scanner {{APP_VERSION}} — Cartes Idoom DZ Pro</title>
   <style>
     :root { --bg:#070612; --card:#101528; --line:rgba(255,255,255,.14); --txt:#f8fafc; --muted:#94a3b8; --green:#10b981; --blue:#38bdf8; --gold:#f59e0b; --red:#ef4444; }
     * { box-sizing:border-box; }
@@ -107,7 +107,7 @@
       <div class="brand" style="gap:5px;font-size:14px">
         <img src="/salemsys-logo.svg" alt="ZS" style="width:26px;height:26px;object-fit:contain;flex-shrink:0">
         <span class="brand-title">Z-Scanner</span>
-        <span class="pill" id="formatBadge" style="font-size:10px;padding:2px 7px"><span id="netDot" style="color:#10b981">●</span> v35 • AUTO</span>
+        <span class="pill" id="formatBadge" style="font-size:10px;padding:2px 7px"><span id="netDot" style="color:#10b981">●</span> {{APP_VERSION}} • AUTO</span>
       </div>
       <div style="display:flex;align-items:center;gap:4px;flex-shrink:0">
         <button type="button" class="btn blue" id="zsSignInBtn" style="padding:4px 8px;font-size:11px">🔑 Sign In</button>
@@ -137,7 +137,7 @@
         <div style="display:flex;gap:6px;margin-top:5px;flex-shrink:0">
           <select id="camSelect" style="flex:1;padding:6px;font-size:11.5px"><option value="">Caméra Arrière (Auto)</option></select>
         </div>
-        <div class="status-bar" id="ocrStatus">Prêt (v35). Appuyez sur Caméra.</div>
+        <div class="status-bar" id="ocrStatus">Prêt ({{APP_VERSION}}). Appuyez sur Caméra.</div>
         <div class="manual-row">
           <input id="manualCode" placeholder="Saisie manuelle (14 ou 16 chiffres)" inputmode="numeric" maxlength="19" autocomplete="off" style="flex:1">
           <select id="manualAmt" style="width:94px"><option>500 DA</option><option>1000 DA</option><option selected>2000 DA</option><option>3000 DA</option><option>5000 DA</option></select>
@@ -362,9 +362,9 @@
       const fb = el("formatBadge");
       if (!fb) return;
       const dot = `<span id="netDot" style="color:${navigator.onLine ? "#10b981" : "#f59e0b"}">●</span>`;
-      if (len === 16) fb.innerHTML = `${dot} v35 • 16 CH`;
-      else if (len === 14) fb.innerHTML = `${dot} v35 • 14 CH`;
-      else fb.innerHTML = `${dot} v35 • AUTO`;
+      if (len === 16) fb.innerHTML = `${dot} {{APP_VERSION}} • 16 CH`;
+      else if (len === 14) fb.innerHTML = `${dot} {{APP_VERSION}} • 14 CH`;
+      else fb.innerHTML = `${dot} {{APP_VERSION}} • AUTO`;
     }
 
     function beep() {
@@ -1184,15 +1184,30 @@ function acceptCode(raw, source) {
               const cardObj = extractExactCard(btn);
               if (!cardObj || !cardObj.code) return;
               if (!confirm("Supprimer le numéro " + fmtCode(cardObj.code) + " ?")) return;
-              const targetCode = cardObj.code.replace(/\D/g, ""); const idx = cards.findIndex(c => String(c.code || "").replace(/\D/g, "") === targetCode);
-              if (idx !== -1) {
-                cards.splice(idx, 1);
-                if (typeof saveCards === "function") saveCards();
-                else localStorage.setItem("zscanner_cards_v1", JSON.stringify(cards));
-                if (typeof render === "function") render();
-                const st = document.getElementById("ocrStatus");
-                if (st) st.textContent = "🗑️ Numéro supprimé : " + fmtCode(cardObj.code);
+              const targetCode = cardObj.code.replace(/\D/g, "");
+              if (typeof cards !== "undefined" && Array.isArray(cards)) {
+                for (let i = cards.length - 1; i >= 0; i--) {
+                  if (String(cards[i].code || "").replace(/\D/g, "") === targetCode) {
+                    cards.splice(i, 1);
+                  }
+                }
               }
+              Object.keys(localStorage).forEach(k => {
+                if (k.includes("zscanner") && k.includes("card")) {
+                  try {
+                    const arr = JSON.parse(localStorage.getItem(k) || "[]");
+                    if (Array.isArray(arr)) {
+                      const filtered = arr.filter(x => String(x.code || "").replace(/\D/g, "") !== targetCode);
+                      localStorage.setItem(k, JSON.stringify(filtered));
+                    }
+                  } catch {}
+                }
+              });
+              const rowEl = btn.closest(".card-row") || btn.closest("div")?.parentElement;
+              if (rowEl) rowEl.remove();
+              if (typeof render === "function") render();
+              const st = document.getElementById("ocrStatus");
+              if (st) st.textContent = "🗑️ Numéro supprimé : " + fmtCode(targetCode);
             };
           }
         });

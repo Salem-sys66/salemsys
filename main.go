@@ -221,15 +221,21 @@ func main() {
 	mux.HandleFunc("/admin", app.servePage("admin.html"))
 	mux.HandleFunc("/salemsys-logo.svg", app.serveLogo)
 	mux.HandleFunc("/api/public/requests", app.handlePublicRequest)
-	mux.Handle("/ocr/", http.FileServer(http.FS(ocrFS))); mux.HandleFunc("/z-scanner", func(w http.ResponseWriter, r *http.Request) { w.Header().Set("Cache-Control", "no-store, no-cache, must-revalidate"); w.Header().Set("Cache-Control", "no-store, no-cache, must-revalidate");
+	mux.Handle("/ocr/", http.FileServer(http.FS(ocrFS))); mux.HandleFunc("/z-scanner", func(w http.ResponseWriter, r *http.Request) {
+w.Header().Set("Cache-Control", "no-store, no-cache, must-revalidate")
 w.Header().Set("Content-Type", "text/html; charset=utf-8")
-_, _ = w.Write(zScannerHTML)
+ver := "v38"
+if c := strings.TrimSpace(os.Getenv("RENDER_GIT_COMMIT")); len(c) >= 6 {
+ver = "v38-" + c[:6]
+}
+html := strings.ReplaceAll(string(zScannerHTML), "{{APP_VERSION}}", ver)
+_, _ = io.WriteString(w, html)
 })
 mux.HandleFunc("/z-scanner-manifest.json", func(w http.ResponseWriter, r *http.Request) {
 w.Header().Set("Content-Type", "application/manifest+json; charset=utf-8")
 _, _ = w.Write([]byte(`{"name":"Z-Scanner — Cartes Idoom DZ Pro","short_name":"Z-Scanner","start_url":"/z-scanner","display":"standalone","background_color":"#070612","theme_color":"#0d3b7a","icons":[{"src":"/logo_expauto.png","sizes":"192x192","type":"image/png"}]}`))
 })
-mux.HandleFunc("/z-scanner-sw.js", func(w http.ResponseWriter, r *http.Request) { w.Header().Set("Content-Type", "application/javascript; charset=utf-8"); w.Header().Set("Cache-Control", "no-store"); _, _ = w.Write([]byte(`const C="zscanner-v37";self.addEventListener("install",e=>{self.skipWaiting()});self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.map(k=>k!==C?caches.delete(k):null))).then(()=>self.clients.claim()))});self.addEventListener("fetch",e=>{if(e.request.method!=="GET"||!e.request.url.startsWith("http")||e.request.url.includes("/api/"))return;e.respondWith(fetch(e.request).then(res=>{const cp=res.clone();caches.open(C).then(c=>c.put(e.request,cp));return res}).catch(()=>caches.match(e.request)))});`)) })
+mux.HandleFunc("/z-scanner-sw.js", func(w http.ResponseWriter, r *http.Request) { w.Header().Set("Content-Type", "application/javascript; charset=utf-8"); w.Header().Set("Cache-Control", "no-store"); _, _ = w.Write([]byte(`const C="zscanner-v38";self.addEventListener("install",e=>{self.skipWaiting()});self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.map(k=>k!==C?caches.delete(k):null))).then(()=>self.clients.claim()))});self.addEventListener("fetch",e=>{if(e.request.method!=="GET"||!e.request.url.startsWith("http")||e.request.url.includes("/api/"))return;e.respondWith(fetch(e.request).then(res=>{const cp=res.clone();caches.open(C).then(c=>c.put(e.request,cp));return res}).catch(()=>caches.match(e.request)))});`)) })
 mux.HandleFunc("/api/z-scanner/cards", app.handleZScannerCards)
 mux.HandleFunc("/api/z-scanner/auth", app.handleZScannerAuth)
 mux.Handle("/api/admin/z-scanner/accounts", app.requireAdmin(http.HandlerFunc(app.handleAdminZScannerAccounts)))
