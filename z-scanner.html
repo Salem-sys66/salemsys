@@ -115,6 +115,30 @@
       min-height: 0 !important;
     }
   </style>
+  <style id="fsUniversalTransparent">
+    .cam-box.fs > div:not(.fs-hud):not(.scan-frame):not(.cam-guide):not(:first-of-type),
+    .cam-box.fs [id*="fs" i][id*="list" i],
+    .cam-box.fs [class*="fs-"][class*="list"],
+    .cam-box.fs [class*="fs-"][class*="card"],
+    .cam-box.fs [class*="fs-"][class*="box"] {
+      background: transparent !important;
+      background-color: transparent !important;
+      border: none !important;
+      box-shadow: none !important;
+      backdrop-filter: none !important;
+      max-height: 14vh !important;
+      overflow-y: auto !important;
+    }
+    .cam-box.fs > div:not(.fs-hud):not(.scan-frame):not(.cam-guide):not(:first-of-type) *,
+    .cam-box.fs [id*="fs" i][id*="list" i] *,
+    .cam-box.fs [class*="fs-"][class*="list"] * {
+      background: transparent !important;
+      background-color: transparent !important;
+      border: none !important;
+      box-shadow: none !important;
+      text-shadow: 0 1px 3px #000, 0 0 6px #000, 1px 1px 2px #000 !important;
+    }
+  </style>
 </head>
 <body>
   <div class="app-shell">
