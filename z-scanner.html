@@ -1184,7 +1184,7 @@ function acceptCode(raw, source) {
               const cardObj = extractExactCard(btn);
               if (!cardObj || !cardObj.code) return;
               if (!confirm("Supprimer le numéro " + fmtCode(cardObj.code) + " ?")) return;
-              const idx = cards.findIndex(c => c.code === cardObj.code);
+              const targetCode = cardObj.code.replace(/\D/g, ""); const idx = cards.findIndex(c => String(c.code || "").replace(/\D/g, "") === targetCode);
               if (idx !== -1) {
                 cards.splice(idx, 1);
                 if (typeof saveCards === "function") saveCards();
