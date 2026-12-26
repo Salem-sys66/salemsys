@@ -1103,6 +1103,59 @@ function acceptCode(raw, source) {
       });
     }
     if (typeof render === "function") render();
+
+    (function enhanceCardButtons() {
+      function bindRowButtons(root) {
+        if (!root) return;
+        root.querySelectorAll("button").forEach(btn => {
+          const txt = (btn.textContent || "").trim();
+          if (txt.includes("📋") && !btn.dataset.boundCopy) {
+            btn.dataset.boundCopy = "1";
+            btn.setAttribute("title", "Copier ce numéro");
+            btn.setAttribute("data-tip", "Copier ce numéro");
+            btn.onclick = (e) => {
+              e.stopPropagation();
+              const row = btn.closest("div")?.parentElement || btn.parentElement;
+              const rawText = (row ? row.innerText : "").replace(/#\d+\s*•/g, "");
+              const digits = (rawText.match(/\d[\d\s]{12,20}\d/) || [""])[0].replace(/\D/g, "");
+              if (!digits) return;
+              const finish = () => {
+                const orig = btn.textContent;
+                btn.textContent = "✅";
+                const st = document.getElementById("ocrStatus");
+                if (st) st.textContent = "📋 Numéro copié : " + fmtCode(digits);
+                setTimeout(() => { btn.textContent = orig; }, 1200);
+              };
+              if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(digits).then(finish).catch(() => {
+                  const ta = document.createElement("textarea"); ta.value = digits; ta.style.position = "fixed"; ta.style.opacity = "0";
+                  document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); } catch {} ta.remove(); finish();
+                });
+              } else {
+                const ta = document.createElement("textarea"); ta.value = digits; ta.style.position = "fixed"; ta.style.opacity = "0";
+                document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); } catch {} ta.remove(); finish();
+              }
+            };
+          } else if (txt.includes("🖨") && !btn.dataset.boundTip) {
+            btn.dataset.boundTip = "1";
+            btn.setAttribute("title", "Imprimer ce numéro");
+            btn.setAttribute("data-tip", "Imprimer ce numéro");
+          } else if ((txt === "✕" || txt === "×") && !btn.dataset.boundTip) {
+            btn.dataset.boundTip = "1";
+            btn.setAttribute("title", "Supprimer ce numéro");
+            btn.setAttribute("data-tip", "Supprimer ce numéro");
+          }
+        });
+      }
+
+      const obs = new MutationObserver(() => {
+        bindRowButtons(document.getElementById("cardsList"));
+        bindRowButtons(document.getElementById("modalCardsList"));
+      });
+      obs.observe(document.body, { childList: true, subtree: true });
+      bindRowButtons(document.getElementById("cardsList"));
+      bindRowButtons(document.getElementById("modalCardsList"));
+    })();
 </script>
 </body>
 </html>
