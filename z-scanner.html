@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
   <meta name="theme-color" content="#0d3b7a">
     <link rel="icon" href="/salemsys-logo.svg" type="image/svg+xml">
-  <title>Z-Scanner v30 — Cartes Idoom DZ Pro</title>
+  <title>Z-Scanner v24 — Cartes Idoom DZ Pro</title>
   <style>
     :root { --bg:#070612; --card:#101528; --line:rgba(255,255,255,.14); --txt:#f8fafc; --muted:#94a3b8; --green:#10b981; --blue:#38bdf8; --gold:#f59e0b; --red:#ef4444; }
     * { box-sizing:border-box; }
@@ -90,53 +90,14 @@
       .t-sep { margin:10px auto 4px; color:#64748b; font-family:monospace; letter-spacing:2px; font-size:12px; text-align:center; }
       .t-ftr { border-top:1px solid #cbd5e1; padding-top:8px; margin-top:12px; text-align:center; font-size:11px; color:#475569; font-weight:600; }
     }</style>
-  <style id="fsTransparentOverride">
-    .cam-box.fs .fs-list, .cam-box.fs #fsList {
-      background: transparent !important;
-      background-color: transparent !important;
-      border: none !important;
-      box-shadow: none !important;
-      backdrop-filter: none !important;
-      max-height: 14vh !important;
-      bottom: 42px !important;
-      padding: 0 6px !important;
-      overflow-y: auto !important;
+  <style id="fsClean">
+    .cam-box.fs .fs-live-list, .cam-box.fs #fsLiveList {
+      background: transparent !important; border: none !important; box-shadow: none !important;
+      max-height: 15vh !important; overflow-y: auto !important;
     }
-    .cam-box.fs .fs-list *, .cam-box.fs #fsList * {
-      background: transparent !important;
-      background-color: transparent !important;
-      border: none !important;
-      box-shadow: none !important;
-      text-shadow: 0 1px 3px #000, 0 0 6px #000, 1px 1px 2px #000 !important;
-    }
-    .cam-box.fs .fs-list .item, .cam-box.fs #fsList .item {
-      padding: 1px 2px !important;
-      margin: 0 !important;
-      min-height: 0 !important;
-    }
-  </style>
-  <style id="fsUniversalTransparent">
-    .cam-box.fs .fs-live-list,
-    .cam-box.fs #fsLiveList,
-    .cam-box.fs [id*="fs" i][id*="list" i],
-    .cam-box.fs [class*="fs-"][class*="list"] {
-      background: transparent !important;
-      background-color: transparent !important;
-      border: none !important;
-      box-shadow: none !important;
-      backdrop-filter: none !important;
-      max-height: 15vh !important;
-      overflow-y: auto !important;
-    }
-    .cam-box.fs .fs-live-list *,
-    .cam-box.fs #fsLiveList *,
-    .cam-box.fs [id*="fs" i][id*="list" i] *,
-    .cam-box.fs [class*="fs-"][class*="list"] * {
-      background: transparent !important;
-      background-color: transparent !important;
-      border: none !important;
-      box-shadow: none !important;
-      text-shadow: 0 1px 3px #000, 0 0 6px #000, 1px 1px 2px #000 !important;
+    .cam-box.fs .fs-live-list *, .cam-box.fs #fsLiveList * {
+      background: transparent !important; border: none !important; box-shadow: none !important;
+      text-shadow: 0 1px 3px #000, 0 0 6px #000 !important;
     }
   </style>
 </head>
@@ -146,10 +107,10 @@
       <div class="brand" style="gap:5px;font-size:14px">
         <img src="/salemsys-logo.svg" alt="ZS" style="width:26px;height:26px;object-fit:contain;flex-shrink:0">
         <span class="brand-title">Z-Scanner</span>
-        <span class="pill" id="formatBadge" style="font-size:10px;padding:2px 7px"><span id="netDot" style="color:#10b981">●</span> v30 • AUTO</span>
+        <span class="pill" id="formatBadge" style="font-size:10px;padding:2px 7px"><span id="netDot" style="color:#10b981">●</span> v24 • AUTO</span>
       </div>
       <div style="display:flex;align-items:center;gap:4px;flex-shrink:0">
-        <button type="button" class="btn blue" id="zsSignInBtn" onclick="document.getElementById('zSignInModal').classList.add('open')" style="padding:4px 8px;font-size:11px">🔑 Sign In</button>
+        <button type="button" class="btn blue" id="zsSignInBtn" style="padding:4px 8px;font-size:11px">🔑 Sign In</button>
         <a href="/" class="btn" style="padding:4px 8px;font-size:11px;text-decoration:none">← Salem-Sys</a>
       </div>
     </div>
@@ -169,14 +130,14 @@
         </div>
         <div class="btn-grid4">
           <button type="button" class="btn green" id="startBtn">&#x1F4F7; Caméra</button>
-          <button type="button" class="btn" id="fsBtn" data-tip="Activer le scan Plein écran" title="Ouvrir le mode scan Plein écran">&#x26F6; Plein écran</button>
+          <button type="button" class="btn" id="fsBtn" data-tip="Activer le scan Plein écran">&#x26F6; Plein écran</button>
           <button type="button" class="btn" id="flipCamBtn" title="Basculer Arrière / Avant">&#x1F504; Caméra</button>
-          <button type="button" class="btn" id="torchBtn" data-tip="Allumer / Éteindre la lumière" title="Allumer ou éteindre la lampe torche / lumière">&#x1F526; Torche</button>
+          <button type="button" class="btn" id="torchBtn" data-tip="Allumer / Éteindre la lumière">&#x1F526; Torche</button>
         </div>
         <div style="display:flex;gap:6px;margin-top:5px;flex-shrink:0">
           <select id="camSelect" style="flex:1;padding:6px;font-size:11.5px"><option value="">Caméra Arrière (Auto)</option></select>
         </div>
-        <div class="status-bar" id="ocrStatus">Prêt (v30). Appuyez sur Caméra.</div>
+        <div class="status-bar" id="ocrStatus">Prêt (v24). Appuyez sur Caméra.</div>
         <div class="manual-row">
           <input id="manualCode" placeholder="Saisie manuelle (14 ou 16 chiffres)" inputmode="numeric" maxlength="19" autocomplete="off" style="flex:1">
           <select id="manualAmt" style="width:94px"><option>500 DA</option><option>1000 DA</option><option selected>2000 DA</option><option>3000 DA</option><option>5000 DA</option></select>
@@ -189,11 +150,11 @@
         <div class="btn-grid3" style="margin-bottom:5px">
           <button type="button" class="btn blue" id="btConnectBtn">&#x1F4E1; Impr. BT</button>
           <label class="btn" style="display:flex;align-items:center;justify-content:center;gap:4px;margin:0;cursor:pointer"><input type="checkbox" id="autoPrintTpe" style="width:auto;margin:0"> Auto-TPE</label>
-          <button type="button" class="btn gold" id="printAllBtn" data-tip="Imprimer le ticket du lot en cours" title="Imprimer le ticket du lot en cours (TPE ou A4)">&#x1F5A8;&#xFE0F; Ticket</button>
+          <button type="button" class="btn gold" id="printAllBtn" data-tip="Imprimer le ticket du lot en cours">&#x1F5A8;&#xFE0F; Ticket</button>
         </div>
         <div class="btn-grid2" style="margin-bottom:8px">
-          <button type="button" class="btn gold" id="exportTxtBtn" data-tip="Télécharger la liste en fichier TXT" title="Télécharger la liste des cartes en fichier texte (.txt)">&#x1F4BE; TXT</button>
-          <button type="button" class="btn blue" id="newBatchBtn" style="padding:8px" data-tip="Démarrer un nouveau ticket sans effacer l'historique">🆕 Nouveau lot</button><button type="button" class="btn red" id="clearAllBtn" data-tip="Effacer toute la liste enregistrée" title="Effacer toute la liste des cartes enregistrées">&#x1F5D1;&#xFE0F; Vider</button>
+          <button type="button" class="btn gold" id="exportTxtBtn" data-tip="Télécharger la liste en fichier TXT">&#x1F4BE; TXT</button>
+          <button type="button" class="btn blue" id="newBatchBtn" style="padding:8px" data-tip="Démarrer un nouveau ticket sans effacer l'historique">🆕 Nouveau lot</button><button type="button" class="btn red" id="clearAllBtn" data-tip="Effacer toute la liste enregistrée">&#x1F5D1;&#xFE0F; Vider</button>
         </div>
         <div class="side-title" style="border-top:1px solid var(--line);padding-top:6px;margin-bottom:0">
           <span id="listHeaderLabel">Dernier scanné (<span id="cardCount">0</span>)</span>
@@ -209,7 +170,7 @@
     <div class="bottom-bar">
       <input id="searchCard" placeholder="&#x1F50D; Rechercher ou vocal (dites 'efface' pour corriger)..." autocomplete="off" style="flex:1;padding:8px 10px;font-size:13px">
       <button type="button" class="btn blue" id="voiceSearchBtn" style="padding:8px 14px;font-size:13px" title="Recherche vocale">&#x1F399;&#xFE0F; Vocal</button>
-      <button type="button" class="btn" id="clearSearchBtn" style="padding:8px 11px" title="Effacer recherche" title="Supprimer cette carte de la liste" data-tip="Supprimer cette carte">✕</button>
+      <button type="button" class="btn" id="clearSearchBtn" style="padding:8px 11px" title="Effacer recherche">✕</button>
     </div>
   </div>
 
@@ -231,15 +192,22 @@
           <img src="/salemsys-logo.svg" alt="SalemSys" style="width:28px;height:28px">
           <strong style="font-size:16px">Connexion Z-Scanner</strong>
         </div>
-        <button type="button" class="btn" id="closeZSignInBtn" style="padding:4px 9px" title="Supprimer cette carte de la liste" data-tip="Supprimer cette carte">✕</button>
+        <button type="button" class="btn" id="closeZSignInBtn" style="padding:4px 9px">✕</button>
       </div>
       <p style="color:#94a3b8;font-size:12.5px;margin:0 0 10px">Connectez-vous à votre espace abonné SalemSys (2 000 DA/mois) ou utilisez votre essai gratuit de 15 jours.</p>
       <input id="zsFieldA" type="search" inputmode="email" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="E-mail ou Nom" style="width:100%;padding:9px;margin-bottom:8px">
-      <input id="zsFieldB" type="search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Mot de passe ou N° Téléphone" style="width:100%;padding:9px;margin-bottom:10px;-webkit-text-security:disc">
+      <div style="position:relative;width:100%;margin-bottom:8px">
+        <input id="zsFieldB" type="search" autocomplete="off" spellcheck="false" placeholder="Mot de passe ou N° Téléphone" style="width:100%;padding:9px;padding-right:38px;margin:0;-webkit-text-security:disc">
+        <button type="button" onclick="var p=document.getElementById('zsFieldB');var s=p.style.getPropertyValue('-webkit-text-security')==='none';p.style.setProperty('-webkit-text-security',s?'disc':'none');this.textContent=s?'👁️':'🙈';" style="position:absolute;right:8px;top:50%;transform:translateY(-50%);width:auto;min-width:0;margin:0;background:transparent;border:none;color:#cbd5e1;font-size:16px;cursor:pointer;padding:4px">👁️</button>
+      </div>
+      <label style="display:flex;align-items:center;gap:8px;margin-bottom:10px;font-size:13px;color:#cbd5e1;cursor:pointer;user-select:none">
+        <input type="checkbox" id="zsRememberMe" checked style="width:16px;height:16px;accent-color:#10b981;cursor:pointer">
+        <span>Remember me</span>
+      </label>
       <div style="display:grid;gap:8px">
         <button type="button" class="btn green" id="zsConfirmLoginBtn" style="padding:10px;font-size:13px">🔑 Se connecter</button>
         <a href="/#contact" class="btn blue" style="padding:9px;font-size:12.5px;text-decoration:none">📝 Demander un abonnement (15j gratuits)</a>
-        <button type="button" class="btn red" id="zsLogoutBtn" style="padding:8px;font-size:12px" onclick="localStorage.removeItem('zscanner_account_v1');location.reload();">🚪 Déconnexion</button><a href="/" class="btn" style="padding:8px;font-size:12px;text-decoration:none">← Retour au portail Salem-Sys</a>
+        <a href="/" class="btn" style="padding:8px;font-size:12px;text-decoration:none">← Retour au portail Salem-Sys</a>
       </div>
     </div>
   </div>
@@ -332,33 +300,6 @@
           zsAccount = { ...data, identity, secret, checked_at: Date.now() };
           localStorage.setItem("zscanner_account_v1", JSON.stringify(zsAccount));
           updateAuthUI();
-        (function initInstantHoverTip() {
-      const tip = document.createElement("div");
-      tip.id = "zsHoverTip";
-      tip.style.cssText = "position:fixed;z-index:99999;pointer-events:none;background:#0f172a;color:#f8fafc;border:1px solid #38bdf8;border-radius:8px;padding:5px 10px;font-size:12px;font-weight:700;box-shadow:0 6px 18px rgba(0,0,0,.55);display:none;white-space:nowrap";
-      document.body.appendChild(tip);
-      document.addEventListener("mouseover", e => {
-        const target = e.target.closest("[data-tip],[title]");
-        const text = target ? (target.getAttribute("data-tip") || target.getAttribute("title")) : "";
-        if (!text) { tip.style.display = "none"; return; }
-        tip.textContent = text;
-        tip.style.display = "block";
-      });
-      document.addEventListener("mousemove", e => {
-        if (tip.style.display === "block") {
-          const x = Math.min(window.innerWidth - tip.offsetWidth - 10, e.clientX + 12);
-          const y = Math.max(10, e.clientY - 34);
-          tip.style.left = Math.max(10, x) + "px";
-          tip.style.top = y + "px";
-        }
-      });
-      document.addEventListener("mouseout", e => {
-        if (!e.relatedTarget || !e.relatedTarget.closest("[data-tip],[title]")) tip.style.display = "none";
-      });
-    })();
-        document.querySelectorAll("button[title], a[title], label[title]").forEach(b => {
-      b.setAttribute("aria-label", b.getAttribute("title"));
-    });
           if (!silent) {
             el("ocrStatus").textContent = data.is_admin
               ? "✅ Mode Administrateur SalemSys (Accès illimité)"
@@ -369,33 +310,6 @@
           zsAccount = null;
           localStorage.removeItem("zscanner_account_v1");
           updateAuthUI();
-        (function initInstantHoverTip() {
-      const tip = document.createElement("div");
-      tip.id = "zsHoverTip";
-      tip.style.cssText = "position:fixed;z-index:99999;pointer-events:none;background:#0f172a;color:#f8fafc;border:1px solid #38bdf8;border-radius:8px;padding:5px 10px;font-size:12px;font-weight:700;box-shadow:0 6px 18px rgba(0,0,0,.55);display:none;white-space:nowrap";
-      document.body.appendChild(tip);
-      document.addEventListener("mouseover", e => {
-        const target = e.target.closest("[data-tip],[title]");
-        const text = target ? (target.getAttribute("data-tip") || target.getAttribute("title")) : "";
-        if (!text) { tip.style.display = "none"; return; }
-        tip.textContent = text;
-        tip.style.display = "block";
-      });
-      document.addEventListener("mousemove", e => {
-        if (tip.style.display === "block") {
-          const x = Math.min(window.innerWidth - tip.offsetWidth - 10, e.clientX + 12);
-          const y = Math.max(10, e.clientY - 34);
-          tip.style.left = Math.max(10, x) + "px";
-          tip.style.top = y + "px";
-        }
-      });
-      document.addEventListener("mouseout", e => {
-        if (!e.relatedTarget || !e.relatedTarget.closest("[data-tip],[title]")) tip.style.display = "none";
-      });
-    })();
-        document.querySelectorAll("button[title], a[title], label[title]").forEach(b => {
-      b.setAttribute("aria-label", b.getAttribute("title"));
-    });
           if (scanning) stopStreamOnly();
           const msg = data.error || "Abonnement requis (2 000 DA/mois ou essai 15j).";
           el("ocrStatus").textContent = "🔒 " + msg;
@@ -405,96 +319,15 @@
       } catch {
         // Pour l'admin ou un abonne verifie il y a moins de 24h et non expire
         if (zsAccount && zsAccount.active) {
-          if (zsAccount.is_admin) { updateAuthUI();
-        (function initInstantHoverTip() {
-      const tip = document.createElement("div");
-      tip.id = "zsHoverTip";
-      tip.style.cssText = "position:fixed;z-index:99999;pointer-events:none;background:#0f172a;color:#f8fafc;border:1px solid #38bdf8;border-radius:8px;padding:5px 10px;font-size:12px;font-weight:700;box-shadow:0 6px 18px rgba(0,0,0,.55);display:none;white-space:nowrap";
-      document.body.appendChild(tip);
-      document.addEventListener("mouseover", e => {
-        const target = e.target.closest("[data-tip],[title]");
-        const text = target ? (target.getAttribute("data-tip") || target.getAttribute("title")) : "";
-        if (!text) { tip.style.display = "none"; return; }
-        tip.textContent = text;
-        tip.style.display = "block";
-      });
-      document.addEventListener("mousemove", e => {
-        if (tip.style.display === "block") {
-          const x = Math.min(window.innerWidth - tip.offsetWidth - 10, e.clientX + 12);
-          const y = Math.max(10, e.clientY - 34);
-          tip.style.left = Math.max(10, x) + "px";
-          tip.style.top = y + "px";
-        }
-      });
-      document.addEventListener("mouseout", e => {
-        if (!e.relatedTarget || !e.relatedTarget.closest("[data-tip],[title]")) tip.style.display = "none";
-      });
-    })();
-        document.querySelectorAll("button[title], a[title], label[title]").forEach(b => {
-      b.setAttribute("aria-label", b.getAttribute("title"));
-    }); return true; }
+          if (zsAccount.is_admin) { updateAuthUI(); return true; }
           const within24h = zsAccount.checked_at && (Date.now() - zsAccount.checked_at < 86400000);
           if (within24h && zsAccount.expires_at && new Date(zsAccount.expires_at) >= new Date()) {
             updateAuthUI();
-        (function initInstantHoverTip() {
-      const tip = document.createElement("div");
-      tip.id = "zsHoverTip";
-      tip.style.cssText = "position:fixed;z-index:99999;pointer-events:none;background:#0f172a;color:#f8fafc;border:1px solid #38bdf8;border-radius:8px;padding:5px 10px;font-size:12px;font-weight:700;box-shadow:0 6px 18px rgba(0,0,0,.55);display:none;white-space:nowrap";
-      document.body.appendChild(tip);
-      document.addEventListener("mouseover", e => {
-        const target = e.target.closest("[data-tip],[title]");
-        const text = target ? (target.getAttribute("data-tip") || target.getAttribute("title")) : "";
-        if (!text) { tip.style.display = "none"; return; }
-        tip.textContent = text;
-        tip.style.display = "block";
-      });
-      document.addEventListener("mousemove", e => {
-        if (tip.style.display === "block") {
-          const x = Math.min(window.innerWidth - tip.offsetWidth - 10, e.clientX + 12);
-          const y = Math.max(10, e.clientY - 34);
-          tip.style.left = Math.max(10, x) + "px";
-          tip.style.top = y + "px";
-        }
-      });
-      document.addEventListener("mouseout", e => {
-        if (!e.relatedTarget || !e.relatedTarget.closest("[data-tip],[title]")) tip.style.display = "none";
-      });
-    })();
-        document.querySelectorAll("button[title], a[title], label[title]").forEach(b => {
-      b.setAttribute("aria-label", b.getAttribute("title"));
-    });
             return true;
           }
         }
         zsAccount = null;
         updateAuthUI();
-        (function initInstantHoverTip() {
-      const tip = document.createElement("div");
-      tip.id = "zsHoverTip";
-      tip.style.cssText = "position:fixed;z-index:99999;pointer-events:none;background:#0f172a;color:#f8fafc;border:1px solid #38bdf8;border-radius:8px;padding:5px 10px;font-size:12px;font-weight:700;box-shadow:0 6px 18px rgba(0,0,0,.55);display:none;white-space:nowrap";
-      document.body.appendChild(tip);
-      document.addEventListener("mouseover", e => {
-        const target = e.target.closest("[data-tip],[title]");
-        const text = target ? (target.getAttribute("data-tip") || target.getAttribute("title")) : "";
-        if (!text) { tip.style.display = "none"; return; }
-        tip.textContent = text;
-        tip.style.display = "block";
-      });
-      document.addEventListener("mousemove", e => {
-        if (tip.style.display === "block") {
-          const x = Math.min(window.innerWidth - tip.offsetWidth - 10, e.clientX + 12);
-          const y = Math.max(10, e.clientY - 34);
-          tip.style.left = Math.max(10, x) + "px";
-          tip.style.top = y + "px";
-        }
-      });
-      document.addEventListener("mouseout", e => {
-        if (!e.relatedTarget || !e.relatedTarget.closest("[data-tip],[title]")) tip.style.display = "none";
-      });
-    })();
-        document.querySelectorAll("button[title], a[title], label[title]").forEach(b => {
-      b.setAttribute("aria-label", b.getAttribute("title"));
-    });
         if (!silent) alert("Connexion Internet requise pour vérifier votre abonnement SalemSys.");
         return false;
       }
@@ -518,63 +351,9 @@
       el("zsFieldA").value = zsAccount.identity;
       el("zsFieldB").value = zsAccount.secret || "";
       updateAuthUI();
-        (function initInstantHoverTip() {
-      const tip = document.createElement("div");
-      tip.id = "zsHoverTip";
-      tip.style.cssText = "position:fixed;z-index:99999;pointer-events:none;background:#0f172a;color:#f8fafc;border:1px solid #38bdf8;border-radius:8px;padding:5px 10px;font-size:12px;font-weight:700;box-shadow:0 6px 18px rgba(0,0,0,.55);display:none;white-space:nowrap";
-      document.body.appendChild(tip);
-      document.addEventListener("mouseover", e => {
-        const target = e.target.closest("[data-tip],[title]");
-        const text = target ? (target.getAttribute("data-tip") || target.getAttribute("title")) : "";
-        if (!text) { tip.style.display = "none"; return; }
-        tip.textContent = text;
-        tip.style.display = "block";
-      });
-      document.addEventListener("mousemove", e => {
-        if (tip.style.display === "block") {
-          const x = Math.min(window.innerWidth - tip.offsetWidth - 10, e.clientX + 12);
-          const y = Math.max(10, e.clientY - 34);
-          tip.style.left = Math.max(10, x) + "px";
-          tip.style.top = y + "px";
-        }
-      });
-      document.addEventListener("mouseout", e => {
-        if (!e.relatedTarget || !e.relatedTarget.closest("[data-tip],[title]")) tip.style.display = "none";
-      });
-    })();
-        document.querySelectorAll("button[title], a[title], label[title]").forEach(b => {
-      b.setAttribute("aria-label", b.getAttribute("title"));
-    });
       verifySubscription(zsAccount.identity, zsAccount.secret, true);
     } else {
       updateAuthUI();
-        (function initInstantHoverTip() {
-      const tip = document.createElement("div");
-      tip.id = "zsHoverTip";
-      tip.style.cssText = "position:fixed;z-index:99999;pointer-events:none;background:#0f172a;color:#f8fafc;border:1px solid #38bdf8;border-radius:8px;padding:5px 10px;font-size:12px;font-weight:700;box-shadow:0 6px 18px rgba(0,0,0,.55);display:none;white-space:nowrap";
-      document.body.appendChild(tip);
-      document.addEventListener("mouseover", e => {
-        const target = e.target.closest("[data-tip],[title]");
-        const text = target ? (target.getAttribute("data-tip") || target.getAttribute("title")) : "";
-        if (!text) { tip.style.display = "none"; return; }
-        tip.textContent = text;
-        tip.style.display = "block";
-      });
-      document.addEventListener("mousemove", e => {
-        if (tip.style.display === "block") {
-          const x = Math.min(window.innerWidth - tip.offsetWidth - 10, e.clientX + 12);
-          const y = Math.max(10, e.clientY - 34);
-          tip.style.left = Math.max(10, x) + "px";
-          tip.style.top = y + "px";
-        }
-      });
-      document.addEventListener("mouseout", e => {
-        if (!e.relatedTarget || !e.relatedTarget.closest("[data-tip],[title]")) tip.style.display = "none";
-      });
-    })();
-        document.querySelectorAll("button[title], a[title], label[title]").forEach(b => {
-      b.setAttribute("aria-label", b.getAttribute("title"));
-    });
     }
 
     function fmtCode(c) { return (c || "").replace(/\D/g, "").replace(/(\d{4})(?=\d)/g, "$1 ").trim(); }
@@ -583,9 +362,9 @@
       const fb = el("formatBadge");
       if (!fb) return;
       const dot = `<span id="netDot" style="color:${navigator.onLine ? "#10b981" : "#f59e0b"}">●</span>`;
-      if (len === 16) fb.innerHTML = `${dot} v30 • 16 CH`;
-      else if (len === 14) fb.innerHTML = `${dot} v30 • 14 CH`;
-      else fb.innerHTML = `${dot} v30 • AUTO`;
+      if (len === 16) fb.innerHTML = `${dot} v24 • 16 CH`;
+      else if (len === 14) fb.innerHTML = `${dot} v24 • 14 CH`;
+      else fb.innerHTML = `${dot} v24 • AUTO`;
     }
 
     function beep() {
@@ -633,56 +412,14 @@
       renderList();
     }
 
-    function copyIdoomCode(code) {
-      const txt = String(code || "").trim();
-      const done = () => {
-        const st = el("ocrStatus");
-        if (st) st.textContent = "📋 Numéro copié : " + fmtCode(txt);
-      };
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(txt).then(done).catch(() => {
-          const ta = document.createElement("textarea");
-          ta.value = txt;
-          ta.style.position = "fixed";
-          ta.style.opacity = "0";
-          document.body.appendChild(ta);
-          ta.select();
-          try { document.execCommand("copy"); } catch {}
-          ta.remove();
-          done();
-        });
-      } else {
-        const ta = document.createElement("textarea");
-        ta.value = txt;
-        ta.style.position = "fixed";
-        ta.style.opacity = "0";
-        document.body.appendChild(ta);
-        ta.select();
-        try { document.execCommand("copy"); } catch {}
-        ta.remove();
-        done();
-      }
-    }
-
     function renderCardRow(c, idx) {
-      const num = cards.length - idx;
-      const dt = new Date(c.ts || Date.now()).toLocaleTimeString("fr-DZ", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
-      return `<div class="card-row" style="display:flex;justify-content:space-between;align-items:center;gap:6px;padding:7px 9px;border:1px solid rgba(255,255,255,.12);border-radius:10px;background:rgba(255,255,255,.03);margin-bottom:5px">
-        <div style="min-width:0">
-          <div style="font-family:monospace;font-size:13.5px;font-weight:800;color:#fff;letter-spacing:.03em">#${num} • ${fmtCode(c.code)}</div>
-          <div style="font-size:11px;color:#94a3b8;margin-top:2px"><strong style="color:#6ee7b7">${c.amount}</strong> • ${c.digits} ch • ${dt}</div>
-        </div>
-        <div style="display:flex;gap:4px;flex-shrink:0">
-          <button type="button" class="btn" data-tip="Copier ce numéro Idoom" style="padding:5px 8px;font-size:12px" onclick="copyIdoomCode('${c.code}')">📋</button>
-          <button type="button" class="btn gold" data-tip="Imprimer uniquement cette carte" style="padding:5px 8px;font-size:12px" onclick="printSingleCard(${idx})">🖨️</button>
-          <button type="button" class="btn red" data-tip="Supprimer cette carte" style="padding:5px 8px;font-size:12px" onclick="removeCardAt(${idx})">✕</button>
-        </div>
-      </div>`;
-    }</span> ${fmtCode(c.code)}</div><small style="color:#94a3b8;font-size:11px">${c.digits} ch · ${c.amount} · ${c.at}</small></div>
+      return `
+        <div class="code-item">
+          <div style="min-width:0"><div class="code-val"><span style="color:#94a3b8;font-size:11px">#${cards.length - idx}</span> ${fmtCode(c.code)}</div><small style="color:#94a3b8;font-size:11px">${c.digits} ch · ${c.amount} · ${c.at}</small></div>
           <div style="display:flex;gap:4px;flex-shrink:0">
             <button type="button" class="btn" style="padding:5px 7px;font-size:11.5px" onclick="navigator.clipboard?.writeText(fmtCode('${c.code}'))">&#x1F4CB;</button>
             <button type="button" class="btn gold" style="padding:5px 7px;font-size:11.5px" onclick="printOne(${idx})">&#x1F5A8;</button>
-            <button type="button" class="btn red" style="padding:5px 7px;font-size:11.5px" onclick="cards.splice(${idx},1);saveLocal()" title="Supprimer cette carte de la liste" data-tip="Supprimer cette carte">✕</button>
+            <button type="button" class="btn red" style="padding:5px 7px;font-size:11.5px" onclick="cards.splice(${idx},1);saveLocal()">✕</button>
           </div>
         </div>`;
     }
@@ -1168,15 +905,6 @@ function acceptCode(raw, source) {
     });
     el("addManualBtn").onclick = () => { if (acceptCode(el("manualCode").value, "MANUEL")) el("manualCode").value = ""; };
     el("manualCode").addEventListener("keydown", e => { if (e.key === "Enter") el("addManualBtn").click(); });
-        let batchStartTime = Number(localStorage.getItem("zscanner_batch_start") || "0");
-    el("newBatchBtn").onclick = () => {
-      batchStartTime = Date.now();
-      localStorage.setItem("zscanner_batch_start", String(batchStartTime));
-      sessionScannedCount = 0;
-      firstDetectAt = 0;
-      lastDetectAt = 0;
-      el("ocrStatus").textContent = "🆕 Nouveau lot prêt (l'historique complet reste sauvegardé).";
-    };
     el("clearAllBtn").onclick = () => { if (cards.length && confirm("Effacer toutes les cartes scannées ?")) { cards = []; voteHistory = [];
         sessionScannedCount = 0;
         firstDetectAt = 0;
@@ -1306,43 +1034,40 @@ function acceptCode(raw, source) {
       launchRec();
     };
   
-    window.printSingleCard = async (idx) => {
-      const c = cards[idx];
-      if (!c) return;
-      if (typeof zsAccount !== "undefined" && (!zsAccount || !zsAccount.active)) {
-        alert("Impression réservée aux abonnés SalemSys.");
-        return;
-      }
-      const html = buildTicketHtml([c], "Carte " + fmtCode(c.code));
-      await printTicketHtml(html);
-    };
-    window.removeCardAt = (idx) => {
-      if (!confirm("Supprimer cette carte de la liste ?")) return;
-      cards.splice(idx, 1);
-      saveCards();
-      render();
-    };
+    // 1. Bulle visuelle instantanee au survol de la souris
+    (function() {
+      const tip = document.createElement("div");
+      tip.style.cssText = "position:fixed;z-index:99999;pointer-events:none;background:#0f172a;color:#f8fafc;border:1px solid #38bdf8;border-radius:8px;padding:6px 11px;font-size:12.5px;font-weight:700;box-shadow:0 6px 18px rgba(0,0,0,.6);display:none;white-space:nowrap";
+      document.body.appendChild(tip);
+      document.addEventListener("mouseover", e => {
+        const t = e.target.closest("[data-tip],[title]");
+        const txt = t ? (t.getAttribute("data-tip") || t.getAttribute("title")) : "";
+        if (!txt) { tip.style.display = "none"; return; }
+        tip.textContent = txt; tip.style.display = "block";
+      });
+      document.addEventListener("mousemove", e => {
+        if (tip.style.display === "block") {
+          tip.style.left = Math.max(10, Math.min(window.innerWidth - tip.offsetWidth - 10, e.clientX + 12)) + "px";
+          tip.style.top = Math.max(10, e.clientY - 36) + "px";
+        }
+      });
+      document.addEventListener("mouseout", e => {
+        if (!e.relatedTarget || !e.relatedTarget.closest("[data-tip],[title]")) tip.style.display = "none";
+      });
+    })();
 
+    // 2. Copie fiable + infobulles sur les 3 boutons de chaque carte
     window.copyIdoomCode = function(code) {
       const txt = String(code || "").trim();
-      const done = () => {
-        const st = el("ocrStatus");
-        if (st) st.textContent = "📋 Numéro copié : " + fmtCode(txt);
-      };
+      const done = () => { const st = el("ocrStatus"); if (st) st.textContent = "📋 Numéro copié : " + fmtCode(txt); };
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(txt).then(done).catch(() => {
-          const ta = document.createElement("textarea");
-          ta.value = txt; ta.style.position = "fixed"; ta.style.opacity = "0";
-          document.body.appendChild(ta); ta.select();
-          try { document.execCommand("copy"); } catch {}
-          ta.remove(); done();
+          const ta = document.createElement("textarea"); ta.value = txt; ta.style.position = "fixed"; ta.style.opacity = "0";
+          document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); } catch {} ta.remove(); done();
         });
       } else {
-        const ta = document.createElement("textarea");
-        ta.value = txt; ta.style.position = "fixed"; ta.style.opacity = "0";
-        document.body.appendChild(ta); ta.select();
-        try { document.execCommand("copy"); } catch {}
-        ta.remove(); done();
+        const ta = document.createElement("textarea"); ta.value = txt; ta.style.position = "fixed"; ta.style.opacity = "0";
+        document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); } catch {} ta.remove(); done();
       }
     };
 
@@ -1361,20 +1086,23 @@ function acceptCode(raw, source) {
         </div>
       </div>`;
     };
-    if (typeof render === "function") render();
 
-    (function ensureSignInWorks() {
-      const btn = document.getElementById("zsSignInBtn");
-      const modal = document.getElementById("zSignInModal");
-      if (btn && modal) {
-        btn.onclick = () => modal.classList.add("open");
-      }
-      // Si l'administrateur est deja connecte sur SalemSys (/admin), l'activer automatiquement sur Z-Scanner
-      const adminSaved = JSON.parse(localStorage.getItem("salemsys_admin_remember") || "null");
-      if ((!zsAccount || !zsAccount.active) && adminSaved && adminSaved.email && adminSaved.password) {
-        verifySubscription(adminSaved.email, adminSaved.password, true);
-      }
-    })();
+    // 3. Nouveau lot sans effacer l'historique + Remember me
+    let batchStartTime = Number(localStorage.getItem("zscanner_batch_start") || "0");
+    if (el("newBatchBtn")) {
+      el("newBatchBtn").onclick = () => {
+        batchStartTime = Date.now();
+        localStorage.setItem("zscanner_batch_start", String(batchStartTime));
+        el("ocrStatus").textContent = "🆕 Nouveau lot prêt (l'historique complet reste sauvegardé).";
+      };
+    }
+    const remChk = el("zsRememberMe");
+    if (remChk && el("zsConfirmLoginBtn")) {
+      el("zsConfirmLoginBtn").addEventListener("click", () => {
+        if (!remChk.checked) setTimeout(() => localStorage.removeItem("zscanner_account_v1"), 1500);
+      });
+    }
+    if (typeof render === "function") render();
 </script>
 </body>
 </html>
