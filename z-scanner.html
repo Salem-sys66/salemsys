@@ -1179,6 +1179,21 @@ function acceptCode(raw, source) {
             btn.dataset.boundTip = "1";
             btn.setAttribute("title", "Supprimer ce numéro");
             btn.setAttribute("data-tip", "Supprimer ce numéro");
+            btn.onclick = (e) => {
+              e.stopPropagation();
+              const cardObj = extractExactCard(btn);
+              if (!cardObj || !cardObj.code) return;
+              if (!confirm("Supprimer le numéro " + fmtCode(cardObj.code) + " ?")) return;
+              const idx = cards.findIndex(c => c.code === cardObj.code);
+              if (idx !== -1) {
+                cards.splice(idx, 1);
+                if (typeof saveCards === "function") saveCards();
+                else localStorage.setItem("zscanner_cards_v1", JSON.stringify(cards));
+                if (typeof render === "function") render();
+                const st = document.getElementById("ocrStatus");
+                if (st) st.textContent = "🗑️ Numéro supprimé : " + fmtCode(cardObj.code);
+              }
+            };
           }
         });
       }
