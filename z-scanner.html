@@ -193,7 +193,7 @@
         </div>
         <div class="btn-grid2" style="margin-bottom:8px">
           <button type="button" class="btn gold" id="exportTxtBtn" data-tip="Télécharger la liste en fichier TXT" title="Télécharger la liste des cartes en fichier texte (.txt)">&#x1F4BE; TXT</button>
-          <button type="button" class="btn red" id="clearAllBtn" data-tip="Effacer toute la liste enregistrée" title="Effacer toute la liste des cartes enregistrées">&#x1F5D1;&#xFE0F; Vider</button>
+          <button type="button" class="btn blue" id="newBatchBtn" style="padding:8px" data-tip="Démarrer un nouveau ticket sans effacer l'historique">🆕 Nouveau lot</button><button type="button" class="btn red" id="clearAllBtn" data-tip="Effacer toute la liste enregistrée" title="Effacer toute la liste des cartes enregistrées">&#x1F5D1;&#xFE0F; Vider</button>
         </div>
         <div class="side-title" style="border-top:1px solid var(--line);padding-top:6px;margin-bottom:0">
           <span id="listHeaderLabel">Dernier scanné (<span id="cardCount">0</span>)</span>
@@ -209,7 +209,7 @@
     <div class="bottom-bar">
       <input id="searchCard" placeholder="&#x1F50D; Rechercher ou vocal (dites 'efface' pour corriger)..." autocomplete="off" style="flex:1;padding:8px 10px;font-size:13px">
       <button type="button" class="btn blue" id="voiceSearchBtn" style="padding:8px 14px;font-size:13px" title="Recherche vocale">&#x1F399;&#xFE0F; Vocal</button>
-      <button type="button" class="btn" id="clearSearchBtn" style="padding:8px 11px" title="Effacer recherche" title="Supprimer cette carte de la liste">✕</button>
+      <button type="button" class="btn" id="clearSearchBtn" style="padding:8px 11px" title="Effacer recherche" title="Supprimer cette carte de la liste" data-tip="Supprimer cette carte">✕</button>
     </div>
   </div>
 
@@ -231,7 +231,7 @@
           <img src="/salemsys-logo.svg" alt="SalemSys" style="width:28px;height:28px">
           <strong style="font-size:16px">Connexion Z-Scanner</strong>
         </div>
-        <button type="button" class="btn" id="closeZSignInBtn" style="padding:4px 9px" title="Supprimer cette carte de la liste">✕</button>
+        <button type="button" class="btn" id="closeZSignInBtn" style="padding:4px 9px" title="Supprimer cette carte de la liste" data-tip="Supprimer cette carte">✕</button>
       </div>
       <p style="color:#94a3b8;font-size:12.5px;margin:0 0 10px">Connectez-vous à votre espace abonné SalemSys (2 000 DA/mois) ou utilisez votre essai gratuit de 15 jours.</p>
       <input id="zsFieldA" type="search" inputmode="email" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="E-mail ou Nom" style="width:100%;padding:9px;margin-bottom:8px">
@@ -640,7 +640,7 @@
           <div style="display:flex;gap:4px;flex-shrink:0">
             <button type="button" class="btn" style="padding:5px 7px;font-size:11.5px" onclick="navigator.clipboard?.writeText(fmtCode('${c.code}'))">&#x1F4CB;</button>
             <button type="button" class="btn gold" style="padding:5px 7px;font-size:11.5px" onclick="printOne(${idx})">&#x1F5A8;</button>
-            <button type="button" class="btn red" style="padding:5px 7px;font-size:11.5px" onclick="cards.splice(${idx},1);saveLocal()" title="Supprimer cette carte de la liste">✕</button>
+            <button type="button" class="btn red" style="padding:5px 7px;font-size:11.5px" onclick="cards.splice(${idx},1);saveLocal()" title="Supprimer cette carte de la liste" data-tip="Supprimer cette carte">✕</button>
           </div>
         </div>`;
     }
