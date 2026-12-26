@@ -1322,6 +1322,46 @@ function acceptCode(raw, source) {
       saveCards();
       render();
     };
+
+    window.copyIdoomCode = function(code) {
+      const txt = String(code || "").trim();
+      const done = () => {
+        const st = el("ocrStatus");
+        if (st) st.textContent = "📋 Numéro copié : " + fmtCode(txt);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(done).catch(() => {
+          const ta = document.createElement("textarea");
+          ta.value = txt; ta.style.position = "fixed"; ta.style.opacity = "0";
+          document.body.appendChild(ta); ta.select();
+          try { document.execCommand("copy"); } catch {}
+          ta.remove(); done();
+        });
+      } else {
+        const ta = document.createElement("textarea");
+        ta.value = txt; ta.style.position = "fixed"; ta.style.opacity = "0";
+        document.body.appendChild(ta); ta.select();
+        try { document.execCommand("copy"); } catch {}
+        ta.remove(); done();
+      }
+    };
+
+    window.renderCardRow = function(c, idx) {
+      const num = cards.length - idx;
+      const dt = new Date(c.ts || Date.now()).toLocaleTimeString("fr-DZ", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+      return `<div class="card-row" style="display:flex;justify-content:space-between;align-items:center;gap:6px;padding:7px 9px;border:1px solid rgba(255,255,255,.12);border-radius:10px;background:rgba(255,255,255,.03);margin-bottom:5px">
+        <div style="min-width:0">
+          <div style="font-family:monospace;font-size:13.5px;font-weight:800;color:#fff;letter-spacing:.03em">#${num} • ${fmtCode(c.code)}</div>
+          <div style="font-size:11px;color:#94a3b8;margin-top:2px"><strong style="color:#6ee7b7">${c.amount}</strong> • ${c.digits} ch • ${dt}</div>
+        </div>
+        <div style="display:flex;gap:4px;flex-shrink:0">
+          <button type="button" class="btn" data-tip="Copier ce numéro Idoom" style="padding:5px 8px;font-size:12px" onclick="copyIdoomCode('${c.code}')">📋</button>
+          <button type="button" class="btn gold" data-tip="Imprimer uniquement cette carte" style="padding:5px 8px;font-size:12px" onclick="printSingleCard(${idx})">🖨️</button>
+          <button type="button" class="btn red" data-tip="Supprimer cette carte" style="padding:5px 8px;font-size:12px" onclick="removeCardAt(${idx})">✕</button>
+        </div>
+      </div>`;
+    };
+    if (typeof render === "function") render();
 </script>
 </body>
 </html>
