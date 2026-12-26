@@ -1105,6 +1105,18 @@ function acceptCode(raw, source) {
     if (typeof render === "function") render();
 
     (function enhanceCardButtons() {
+      function extractExactCard(btn) {
+        const row = btn.closest("div")?.parentElement || btn.parentElement;
+        const txt = row ? row.innerText : "";
+        const mNum = txt.match(/#(\d+)/);
+        if (mNum) {
+          const idx = cards.length - parseInt(mNum[1], 10);
+          if (cards[idx]) return cards[idx];
+        }
+        const cleaned = txt.split("\n")[0].replace(/^#\d+\s*[^\d]*/, "").replace(/\D/g, "");
+        return cards.find(c => c.code === cleaned) || { code: cleaned, amount: "2000 DA", digits: cleaned.length, ts: Date.now() };
+      }
+
       function bindRowButtons(root) {
         if (!root) return;
         root.querySelectorAll("button").forEach(btn => {
@@ -1115,8 +1127,8 @@ function acceptCode(raw, source) {
             btn.setAttribute("data-tip", "Copier ce numéro");
             btn.onclick = (e) => {
               e.stopPropagation();
-              const row = btn.closest("div")?.parentElement || btn.parentElement;
-              const firstLine = (row ? row.innerText.split("\n")[0] : "").replace(/#\d+\s*•/g, ""); const digits = firstLine.replace(/\D/g, "");
+              const cardObj = extractExactCard(btn);
+              const digits = cardObj ? cardObj.code : "";
               if (!digits) return;
               const finish = () => {
                 const orig = btn.textContent;
@@ -1139,22 +1151,28 @@ function acceptCode(raw, source) {
             btn.dataset.boundTip = "1";
             btn.setAttribute("title", "Imprimer ce numéro");
             btn.setAttribute("data-tip", "Imprimer ce numéro");
-            btn.onclick = async (e) => {
+            btn.onclick = (e) => {
               e.stopPropagation();
-              const row = btn.closest("div")?.parentElement || btn.parentElement;
-              const firstLine = (row ? row.innerText.split("\n")[0] : "").replace(/#\d+\s*•/g, "");
-              const digits = firstLine.replace(/\D/g, "");
-              const cardObj = cards.find(c => c.code === digits) || { code: digits, amount: "2000 DA", digits: digits.length, ts: Date.now() };
-              if (!cardObj.code) return;
+              const cardObj = extractExactCard(btn);
+              if (!cardObj || !cardObj.code) return;
               if (typeof zsAccount !== "undefined" && (!zsAccount || !zsAccount.active)) {
                 alert("Impression réservée aux abonnés SalemSys.");
                 return;
               }
-              if (typeof buildTicketHtml === "function" && typeof printTicketHtml === "function") {
-                await printTicketHtml(buildTicketHtml([cardObj], "Carte " + fmtCode(cardObj.code)));
-              } else {
-                const printAll = document.getElementById("printAllBtn");
-                if (printAll) printAll.click();
+              const ta = document.getElementById("ticketArea");
+              const logo = document.querySelector('img[src*="salemsys-logo"]')?.src || "/salemsys-logo.svg";
+              const now = new Date();
+              const dStr = now.toLocaleDateString("fr-DZ") + " - Heure : " + now.toLocaleTimeString("fr-DZ");
+              if (ta) {
+                ta.innerHTML = `<div style="font-family:Arial,sans-serif;padding:12px;color:#000">
+                  <div style="text-align:right;font-size:11px;font-weight:bold;color:#1d4ed8">Date : ${dStr}</div>
+                  <div style="text-align:center;margin:6px 0"><img src="${logo}" style="width:42px;height:42px"><div style="font-size:18px;font-weight:900">SalemSys Z-Scanner</div></div>
+                  <hr style="border:none;border-top:2px solid #000;margin:8px 0">
+                  <div style="text-align:center;font-weight:bold;margin:10px 0">Quantité : 1 carte • Prix unitaire : ${cardObj.amount}</div>
+                  <div style="text-align:center;font-family:monospace;font-size:18px;font-weight:900;letter-spacing:1px;margin:14px 0">1. ${fmtCode(cardObj.code)}</div>
+                  <div style="text-align:center;font-size:10px;color:#555;margin-top:24px;border-top:1px dashed #999;padding-top:6px">© 2026 SalemSys-Éditeur de logiciels métiers &amp; plateformes SaaS</div>
+                </div>`;
+                setTimeout(() => window.print(), 100);
               }
             };
           } else if ((txt === "✕" || txt === "×") && !btn.dataset.boundTip) {
