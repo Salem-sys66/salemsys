@@ -937,6 +937,15 @@ function acceptCode(raw, source) {
     });
     el("addManualBtn").onclick = () => { if (acceptCode(el("manualCode").value, "MANUEL")) el("manualCode").value = ""; };
     el("manualCode").addEventListener("keydown", e => { if (e.key === "Enter") el("addManualBtn").click(); });
+        let batchStartTime = Number(localStorage.getItem("zscanner_batch_start") || "0");
+    el("newBatchBtn").onclick = () => {
+      batchStartTime = Date.now();
+      localStorage.setItem("zscanner_batch_start", String(batchStartTime));
+      sessionScannedCount = 0;
+      firstDetectAt = 0;
+      lastDetectAt = 0;
+      el("ocrStatus").textContent = "🆕 Nouveau lot prêt (l'historique complet reste sauvegardé).";
+    };
     el("clearAllBtn").onclick = () => { if (cards.length && confirm("Effacer toutes les cartes scannées ?")) { cards = []; voteHistory = [];
         sessionScannedCount = 0;
         firstDetectAt = 0;
