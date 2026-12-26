@@ -107,7 +107,7 @@
       <div class="brand" style="gap:5px;font-size:14px">
         <img src="/salemsys-logo.svg" alt="ZS" style="width:26px;height:26px;object-fit:contain;flex-shrink:0">
         <span class="brand-title">Z-Scanner</span>
-        <span class="pill" id="formatBadge" style="font-size:10px;padding:2px 7px"><span id="netDot" style="color:#10b981">●</span> {{APP_VERSION}} • AUTO</span>
+        <span class="pill" id="formatBadge" style="font-size:10px;padding:2px 7px"><span id="netDot" style="color:#10b981">●</span> {{APP_VERSION}} • IDOOM AUTO</span>
       </div>
       <div style="display:flex;align-items:center;gap:4px;flex-shrink:0">
         <button type="button" class="btn blue" id="zsSignInBtn" style="padding:4px 8px;font-size:11px">🔑 Sign In</button>
@@ -364,7 +364,7 @@
       const dot = `<span id="netDot" style="color:${navigator.onLine ? "#10b981" : "#f59e0b"}">●</span>`;
       if (len === 16) fb.innerHTML = `${dot} {{APP_VERSION}} • 16 CH`;
       else if (len === 14) fb.innerHTML = `${dot} {{APP_VERSION}} • 14 CH`;
-      else fb.innerHTML = `${dot} {{APP_VERSION}} • AUTO`;
+      else fb.innerHTML = `${dot} {{APP_VERSION}} • IDOOM AUTO`;
     }
 
     function beep() {
