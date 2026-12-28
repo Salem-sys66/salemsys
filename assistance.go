@@ -15,6 +15,9 @@ _ "embed"
 var assistanceAppHTML []byte
 
 //go:embed chauffeur.html
+
+//go:embed assure.html
+var assureAppHTML []byte
 var chauffeurAppHTML []byte
 
 func haversineKm(lat1, lon1, lat2, lon2 float64) float64 {
@@ -101,7 +104,8 @@ created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 `ALTER TABLE depanneurs ADD COLUMN IF NOT EXISTS wilaya TEXT NOT NULL DEFAULT '16 - Alger'`,
 `ALTER TABLE partenaires_auto ADD COLUMN IF NOT EXISTS wilaya TEXT NOT NULL DEFAULT '16 - Alger'`,
 `ALTER TABLE stock_pieces ADD COLUMN IF NOT EXISTS categorie TEXT NOT NULL DEFAULT 'Carrosserie'`,
-`ALTER TABLE interventions ADD COLUMN IF NOT EXISTS wilaya TEXT NOT NULL DEFAULT '16 - Alger'`,
+CREATE TABLE IF NOT EXISTS sos_assures (id TEXT PRIMARY KEY, assure_nom TEXT, assure_tel TEXT, matricule TEXT, modele TEXT, type_sinistre TEXT, gabarit TEXT, lat DOUBLE PRECISION, lng DOUBLE PRECISION, statut TEXT DEFAULT 'EN_ATTENTE', created_at TIMESTAMPTZ DEFAULT NOW()),
+		ALTER TABLE interventions ADD COLUMN IF NOT EXISTS wilaya TEXT NOT NULL DEFAULT '16 - Alger'`,
 }
 for _, q := range queries {
 if _, err := a.db.ExecContext(ctx, q); err != nil {
@@ -151,7 +155,9 @@ mux.HandleFunc("/demo-assistance", func(w http.ResponseWriter, r *http.Request) 
 w.Header().Set("Content-Type", "text/html; charset=utf-8")
 _, _ = w.Write(assistanceAppHTML)
 })
-mux.HandleFunc("/chauffeur", func(w http.ResponseWriter, r *http.Request) {
+mux.HandleFunc("/assure", func(w http.ResponseWriter, r *http.Request) { w.Header().Set("Content-Type", "text/html; charset=utf-8"); _, _ = w.Write(assureAppHTML) })
+	mux.HandleFunc("/api/assistance/sos-assure", a.handleAssistanceSOS)
+	mux.HandleFunc("/chauffeur", func(w http.ResponseWriter, r *http.Request) {
 w.Header().Set("Content-Type", "text/html; charset=utf-8")
 _, _ = w.Write(chauffeurAppHTML)
 })
@@ -564,4 +570,49 @@ ON CONFLICT (id) DO NOTHING
 }
 
 writeJSON(w, 200, map[string]any{"ok": true, "expert_synced": true})
+}
+func (a *application) handleAssistanceSOS(w http.ResponseWriter, r *http.Request) {
+ctx := r.Context()
+_ = a.ensureAssistanceTables(ctx)
+if r.Method == http.MethodGet {
+var id, nom, tel, mat, mod, sin, gab string
+var lat, lng float64
+err := a.db.QueryRowContext(ctx, `SELECT id, assure_nom, assure_tel, matricule, modele, type_sinistre, gabarit, lat, lng FROM sos_assures WHERE statut = 'EN_ATTENTE' ORDER BY created_at DESC LIMIT 1`).Scan(&id, &nom, &tel, &mat, &mod, &sin, &gab, &lat, &lng)
+if err != nil {
+writeJSON(w, 200, map[string]any{"pending": false})
+return
+}
+writeJSON(w, 200, map[string]any{"pending": true, "id": id, "assure_nom": nom, "assure_tel": tel, "matricule": mat, "modele": mod, "type_sinistre": sin, "gabarit": gab, "lat": lat, "lng": lng})
+return
+}
+if r.Method == http.MethodPost {
+var req struct {
+Action       string  `json:"action"`
+ID           string  `json:"id"`
+AssureNom    string  `json:"assure_nom"`
+AssureTel    string  `json:"assure_tel"`
+Matricule    string  `json:"matricule"`
+Modele       string  `json:"modele"`
+TypeSinistre string  `json:"type_sinistre"`
+Gabarit      string  `json:"gabarit"`
+Lat          float64 `json:"lat"`
+Lng          float64 `json:"lng"`
+}
+_ = json.NewDecoder(r.Body).Decode(&req)
+if req.Action == "ack" && req.ID != "" {
+_, _ = a.db.ExecContext(ctx, `UPDATE sos_assures SET statut = 'TRAITE' WHERE id = $1`, req.ID)
+writeJSON(w, 200, map[string]bool{"ok": true})
+return
+}
+id := fmt.Sprintf("SOS-%d", time.Now().UnixMilli())
+_, err := a.db.ExecContext(ctx, `INSERT INTO sos_assures (id, assure_nom, assure_tel, matricule, modele, type_sinistre, gabarit, lat, lng) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)`,
+id, req.AssureNom, req.AssureTel, req.Matricule, req.Modele, req.TypeSinistre, req.Gabarit, req.Lat, req.Lng)
+if err != nil {
+writeJSON(w, 500, map[string]string{"error": err.Error()})
+return
+}
+writeJSON(w, 200, map[string]any{"ok": true, "id": id})
+return
+}
+methodNotAllowed(w, "GET, POST")
 }

@@ -47,7 +47,7 @@
     <button onclick="resetFlotte()" style="background:#fef3c7;border-color:#fde68a">🔄 Libérer Flotte</button><button onclick="openModal('depModal')">+ Dépanneur</button>
     <button onclick="openModal('partModal')">+ Garage / Magasin</button>
     <button onclick="openModal('stkModal')">+ Pièce Stock</button>
-    <a href="/chauffeur" target="_blank">📱 Terminal Chauffeur</a>
+    <button onclick="copierLienAssure()" style="background:#fef2f2;color:#dc2626;border-color:#fecaca">📲 Lien GPS Assuré</button><a href="/chauffeur" target="_blank">📱 Terminal Chauffeur</a>
     <a href="/expert-auto" target="_blank">🚗 Expert Auto</a>
   </div>
 </header>
@@ -252,6 +252,38 @@ function centrerWilaya() {
   }
 }
 window.addEventListener('load', initRealMap);
+let routeSourceReady = false;
+function distanceKm(lat1, lon1, lat2, lon2) {
+  const R = 6371, dLat = (lat2-lat1)*Math.PI/180, dLon = (lon2-lon1)*Math.PI/180;
+  const a = Math.sin(dLat/2)**2 + Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*Math.sin(dLon/2)**2;
+  return Math.round(R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a)) * 10) / 10;
+}
+function copierLienAssure() {
+  const url = window.location.origin + '/assure';
+  navigator.clipboard?.writeText(url);
+  window.open('/assure', '_blank');
+}
+async function verifierSOSAssure() {
+  try {
+    const r = await fetch('/api/assistance/sos-assure');
+    const sos = await r.json();
+    if (sos && sos.pending) {
+      document.getElementById('assure').value = sos.assure_nom;
+      document.getElementById('tel').value = sos.assure_tel;
+      document.getElementById('plate').value = sos.matricule;
+      document.getElementById('modele').value = sos.modele;
+      document.getElementById('gabarit').value = sos.gabarit || 'Plateau';
+      document.getElementById('lat').value = sos.lat;
+      document.getElementById('lng').value = sos.lng;
+      if (sinistreMarker) sinistreMarker.setLngLat([sos.lng, sos.lat]);
+      if (glMap) glMap.flyTo({ center: [sos.lng, sos.lat], zoom: 13 });
+      await fetch('/api/assistance/sos-assure', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ action:'ack', id:sos.id }) });
+      renderTables();
+      alert(`🚨 NOUVELLE POSITION ASSURÉ REÇUE !\nAssuré : ${sos.assure_nom} (${sos.matricule})\nLa carte affiche maintenant : Compagnie + Sinistré + Dépanneur le plus proche.`);
+    }
+  } catch(e) {}
+}
+setInterval(verifierSOSAssure, 4000);
 function openModal(id){ document.getElementById(id).style.display='flex'; }
 function closeModal(id){ document.getElementById(id).style.display='none'; }
 
@@ -271,11 +303,45 @@ function renderTables() {
       el.innerHTML = `<div style="background:#0284c7;color:#fff;padding:3px 7px;border-radius:8px;font-size:10.5px;font-weight:700;border:1.5px solid #fff;box-shadow:0 2px 5px rgba(0,0,0,.25)">🏥 ${p.Nom}</div>`;
       fleetMarkers.push(new maplibregl.Marker({ element: el }).setLngLat([p.Lng, p.Lat]).addTo(glMap));
     });
+    const sLat = parseFloat(document.getElementById('lat').value) || 36.7667;
+    const sLng = parseFloat(document.getElementById('lng').value) || 3.0333;
+    const wFound = WILAYAS.find(w => w[0] === document.getElementById('wilayaSel').value) || ["16 - Alger", 36.7667, 3.0333];
+    // Marqueur Compagnie / Agence Assurance
+    const elAg = document.createElement('div');
+    elAg.innerHTML = `<div style="background:#1e293b;color:#fff;padding:4px 8px;border-radius:8px;font-size:11px;font-weight:800;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35)">🏢 Agence Assurance (${wFound[0].split(' - ')[1]})</div>`;
+    fleetMarkers.push(new maplibregl.Marker({ element: elAg }).setLngLat([wFound[2], wFound[1]]).addTo(glMap));
+
+    // Identifier le camion libre le plus proche du sinistre
+    const gabReq = document.getElementById('gabarit').value;
+    let nearestId = '', minD = 999999, nearestDep = null;
+    deps.filter(d => d.Statut === 'LIBRE' && d.Gabarit === gabReq).forEach(d => {
+      const dist = distanceKm(sLat, sLng, d.Lat, d.Lng);
+      if (dist < minD) { minD = dist; nearestId = d.ID; nearestDep = d; }
+    });
+
+    // Tracer les lignes (Compagnie <-> Sinistre <-> Depanneur le plus proche)
+    const lineCoords = [[wFound[2], wFound[1]], [sLng, sLat]];
+    if (nearestDep) lineCoords.push([nearestDep.Lng, nearestDep.Lat]);
+    const geo = { type: 'Feature', geometry: { type: 'LineString', coordinates: lineCoords } };
+    if (glMap.getSource('mission-line')) {
+      glMap.getSource('mission-line').setData(geo);
+    } else if (glMap.isStyleLoaded()) {
+      glMap.addSource('mission-line', { type: 'geojson', data: geo });
+      glMap.addLayer({ id: 'mission-line-layer', type: 'line', source: 'mission-line', paint: { 'line-color': '#dc2626', 'line-width': 3, 'line-dasharray': [2, 2] } });
+    }
+
     deps.forEach(d => {
+      const dist = distanceKm(sLat, sLng, d.Lat, d.Lng);
+      const isBest = d.ID === nearestId;
+      const bg = isBest ? '#15803d' : (d.Statut === 'LIBRE' ? '#16a34a' : '#d97706');
+      const badge = isBest ? `⭐ PLUS PROCHE (${dist} km)` : `${d.Statut} (${dist} km)`;
+      const el = document.createElement('div');
+      el.innerHTML = `<div style="background:${bg};color:#fff;padding:4px 9px;border-radius:999px;font-size:11px;font-weight:800;border:${isBest?'3px solid #fef08a':'2px solid #fff'};box-shadow:0 2px 8px rgba(0,0,0,.35)">🚛 ${d.Nom} • ${badge}</div>`;
+      fleetMarkers.push(new maplibregl.Marker({ element: el }).setLngLat([d.Lng, d.Lat]).addTo(glMap));
+      return;
       const bg = d.Statut === 'LIBRE' ? '#16a34a' : '#d97706';
       const el = document.createElement('div');
       el.innerHTML = `<div style="background:${bg};color:#fff;padding:4px 8px;border-radius:999px;font-size:11px;font-weight:800;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.3)">🚛 ${d.Nom} (${d.Statut})</div>`;
-      fleetMarkers.push(new maplibregl.Marker({ element: el }).setLngLat([d.Lng, d.Lat]).addTo(glMap));
     });
   }
   document.getElementById('tbDeps').innerHTML = deps.map(d => {

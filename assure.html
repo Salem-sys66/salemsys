@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Assistance Sinistre GPS — Salem-Sys Assurance DZ</title>
+<style>
+  *{box-sizing:border-box;font-family:'Segoe UI',system-ui,sans-serif}
+  body{margin:0;background:#f4f7fb;color:#0f172a;padding:16px}
+  .box{max-width:440px;margin:auto;background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:20px;box-shadow:0 4px 16px rgba(0,0,0,.06)}
+  h1{font-size:18px;margin:0 0 6px;color:#0b5ed7}
+  label{display:block;font-size:12px;font-weight:700;color:#64748b;margin:9px 0 4px}
+  input,select{width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:9px;font-size:14px}
+  .btn{width:100%;padding:13px;border:none;border-radius:10px;background:#dc2626;color:#fff;font-weight:800;font-size:15px;cursor:pointer;margin-top:14px}
+  .gps{background:#eff6ff;color:#0b5ed7;padding:8px 10px;border-radius:8px;font-size:12.5px;font-weight:700;margin:10px 0}
+</style>
+</head>
+<body>
+<div class="box">
+  <h1>🚨 Demande d'Assistance GPS ("Zéro Appel")</h1>
+  <p style="font-size:13px;color:#475569;margin:0 0 10px">Partagez votre position exacte pour recevoir immédiatement la dépanneuse la plus proche.</p>
+  <div id="gpsInfo" class="gps">📡 Localisation GPS en cours...</div>
+  <label>Nom & Prénom *</label><input id="nom" placeholder="Ex: Mohamed Amrani">
+  <label>Téléphone *</label><input id="tel" placeholder="0550...">
+  <label>Immatriculation (6-3-2)</label><input id="mat" maxlength="13" placeholder="123456-116-16">
+  <label>Véhicule</label><input id="mod" placeholder="Ex: Renault Clio 4">
+  <label>Type de Sinistre</label>
+  <select id="sin"><option>Accident / Choc carrosserie</option><option>Bris de glace</option><option>Panne mécanique immobilisante</option></select>
+  <label>Dépanneuse souhaitée</label>
+  <select id="gab"><option>Plateau</option><option>Grue</option></select>
+  <button class="btn" onclick="envoyerSOS()">📍 Envoyer ma Position à l'Assurance</button>
+</div>
+<script>
+let lat = 36.7667, lng = 3.0333;
+if (navigator.geolocation) {
+  navigator.geolocation.getCurrentPosition(p => {
+    lat = p.coords.latitude; lng = p.coords.longitude;
+    document.getElementById('gpsInfo').textContent = `✅ Position GPS verrouillée : ${lat.toFixed(5)}, ${lng.toFixed(5)}`;
+  }, () => { document.getElementById('gpsInfo').textContent = "⚠️ GPS manuel (Alger par défaut) — Activez la localisation"; }, { enableHighAccuracy: true });
+}
+document.getElementById('mat').addEventListener('input', function(){
+  const d = this.value.replace(/\D/g,'').slice(0,11);
+  this.value = d.length>9 ? d.slice(0,6)+'-'+d.slice(6,9)+'-'+d.slice(9) : d.length>6 ? d.slice(0,6)+'-'+d.slice(6) : d;
+});
+async function envoyerSOS() {
+  const r = await fetch('/api/assistance/sos-assure', {
+    method: 'POST', headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({
+      assure_nom: document.getElementById('nom').value || 'Assuré Mobile',
+      assure_tel: document.getElementById('tel').value || '0550000000',
+      matricule: document.getElementById('mat').value || '110000-116-16',
+      modele: document.getElementById('mod').value || 'Véhicule léger',
+      type_sinistre: document.getElementById('sin').value,
+      gabarit: document.getElementById('gab').value,
+      lat, lng
+    })
+  });
+  if (r.ok) alert("✅ Position transmise à votre compagnie d'assurance ! Le dépanneur le plus proche est en cours d'attribution.");
+}
+</script>
+</body>
+</html>
