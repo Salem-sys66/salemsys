@@ -162,7 +162,7 @@ function initRealMap() {
   elSin.innerHTML = '<div style="background:#dc2626;color:#fff;padding:4px 8px;border-radius:999px;font-size:11px;font-weight:800;border:2px solid #fff">🚨 Sinistré</div>';
   sinistreMarker = new maplibregl.Marker({ element: elSin, draggable: false }).setLngLat([3.0333, 36.7667]).addTo(glMap);
   sinistreMarker.on('dragend', () => { const p = sinistreMarker.getLngLat(); document.getElementById('lat').value = p.lat.toFixed(5); document.getElementById('lng').value = p.lng.toFixed(5); detecterWilayaParGPS(p.lat, p.lng); renderTables(); });
-  glMap.on('click', e => { const lat = e.lngLat.lat.toFixed(5), lng = e.lngLat.lng.toFixed(5); document.getElementById('lat').value = lat; document.getElementById('lng').value = lng; sinistreMarker.setLngLat([lng, lat]); detecterWilayaParGPS(parseFloat(lat), parseFloat(lng)); renderTables(); });
+  
   maPositionGPS(true);
 }
 
