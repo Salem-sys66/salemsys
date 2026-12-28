@@ -108,7 +108,21 @@
       <div class="kpi"><b id="kStock">0</b><span>Pièces en Stock</span></div>
       <div class="kpi"><b id="kCa">0 DA</b><span>Volume Prise en Charge</span></div>
     </div>
-    <div class="card"><h2>🗺️ Carte Algérie (Cliquez = Point Sinistre)</h2><div id="map"></div></div>
+    <div class="card"><h2>🗺️ Carte Algérie (Cliquez = Point Sinistre)</h2><div id="map" style="background:linear-gradient(180deg,#e0f2fe 0%,#f8fafc 45%,#fefce8 100%);position:relative;cursor:crosshair">
+  <svg id="dzSvg" viewBox="0 0 800 440" style="width:100%;height:100%;display:block">
+    <path d="M235,38 L330,28 L440,22 L545,26 L575,45 L560,115 L595,195 L615,295 L535,365 L455,395 L385,345 L310,330 L215,275 L125,215 L145,155 L215,95 Z" fill="#e2e8f0" stroke="#94a3b8" stroke-width="2"/>
+    <path d="M235,38 L330,28 L440,22 L545,26 L575,45 L550,75 L430,68 L320,75 L220,88 Z" fill="#dcfce7" opacity="0.65"/>
+    <text x="385" y="185" fill="#94a3b8" font-size="18" font-weight="700" text-anchor="middle" opacity="0.5">ALGÉRIE — RÉSEAU NATIONAL 58 WILAYAS</text>
+    <g id="dzLayers"></g>
+    <g id="dzPin">
+      <circle cx="395" cy="40" r="8" fill="#dc2626" stroke="#fff" stroke-width="2"/>
+      <text x="395" y="27" fill="#dc2626" font-size="11" font-weight="800" text-anchor="middle">🚨 SINISTRE</text>
+    </g>
+  </svg>
+  <div style="position:absolute;bottom:8px;left:10px;background:rgba(255,255,255,.92);padding:4px 10px;border-radius:8px;font-size:11.5px;border:1px solid #cbd5e1">
+    🟢 Dépanneur Libre &nbsp; 🟠 En mission &nbsp; 🔵 Garage/Pièces &nbsp; 🔴 Sinistre (Cliquez sur la carte)
+  </div>
+</div></div>
     <div class="card"><h2>🚛 Flotte Dépanneurs GPS</h2><table><thead><tr><th>Wilaya</th><th>Chauffeur</th><th>Matricule</th><th>Gabarit</th><th>Statut</th><th>GPS</th></tr></thead><tbody id="tbDeps"></tbody></table></div>
     <div class="card">
   <h2>📋 Missions &amp; Lien Expert Auto (Synthèse)</h2>
@@ -158,7 +172,28 @@ const WILAYAS = [
 ["wilayaSel","ndWilaya","npWilaya"].forEach(id => {
   document.getElementById(id).innerHTML = WILAYAS.map(w => `<option value="${w[0]}" ${w[0]==="16 - Alger"?"selected":""}>${w[0]}</option>`).join('');
 });
-let map, sinistreMarker, dynamicLayers, lastData = {}; try { map = L.map('map').setView([35.5, 3.2], 6);
+let map=null, sinistreMarker=null, dynamicLayers=null, lastData = {};
+function gpsToSvg(lat, lng) {
+  const x = 125 + ((lng - (-8.7)) / (12.0 - (-8.7))) * 490;
+  const y = 395 - ((lat - 19.0) / (37.2 - 19.0)) * 370;
+  return { x: Math.max(20, Math.min(780, x)), y: Math.max(20, Math.min(420, y)) };
+}
+function svgToGps(x, y) {
+  const lng = -8.7 + ((x - 125) / 490) * (12.0 - (-8.7));
+  const lat = 19.0 + ((395 - y) / 370) * (37.2 - 19.0);
+  return { lat: Math.max(19, Math.min(37.2, lat)).toFixed(4), lng: Math.max(-8.7, Math.min(12, lng)).toFixed(4) };
+}
+function updatePin(lat, lng) {
+  const p = gpsToSvg(lat, lng), pin = document.getElementById('dzPin');
+  if (pin) pin.innerHTML = `<circle cx="${p.x}" cy="${p.y}" r="8" fill="#dc2626" stroke="#fff" stroke-width="2"/><text x="${p.x}" y="${p.y-12}" fill="#dc2626" font-size="11" font-weight="800" text-anchor="middle">🚨 SINISTRE</text>`;
+}
+document.getElementById('dzSvg')?.addEventListener('click', e => {
+  const r = e.currentTarget.getBoundingClientRect();
+  const sx = ((e.clientX - r.left) / r.width) * 800, sy = ((e.clientY - r.top) / r.height) * 440;
+  const g = svgToGps(sx, sy);
+  document.getElementById('lat').value = g.lat; document.getElementById('lng').value = g.lng;
+  updatePin(parseFloat(g.lat), parseFloat(g.lng));
+}); try { map = L.map('map').setView([35.5, 3.2], 6);
 L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '© OpenStreetMap' }).addTo(map);
 sinistreMarker = L.marker([36.7667, 3.0333]).addTo(map).bindPopup("Point Sinistre");
 dynamicLayers = L.layerGroup().addTo(map);
@@ -167,7 +202,7 @@ dynamicLayers = L.layerGroup().addTo(map);
 } catch(e) { console.warn(e); }
 function centrerWilaya() {
   const f = WILAYAS.find(w => w[0] === document.getElementById('wilayaSel').value);
-  if (f) { document.getElementById('lat').value = f[1]; document.getElementById('lng').value = f[2]; sinistreMarker.setLatLng([f[1], f[2]]); map.setView([f[1], f[2]], 12); }
+  if (f) { document.getElementById('lat').value = f[1]; document.getElementById('lng').value = f[2]; updatePin(f[1], f[2]); }
 }
 if (map) map.on('click', e => {
   const lat = e.latlng.lat.toFixed(5), lng = e.latlng.lng.toFixed(5);
@@ -187,7 +222,14 @@ async function refresh() {
 }
 function renderTables() {
   if (dynamicLayers) dynamicLayers.clearLayers();
-  const deps = lastData.depanneurs || [], parts = lastData.partenaires || [], stocks = lastData.stocks || [], intervs = lastData.interventions || [];
+    const deps = lastData.depanneurs || [], parts = lastData.partenaires || [], stocks = lastData.stocks || [], intervs = lastData.interventions || [];
+  const dzL = document.getElementById('dzLayers');
+  if (dzL) {
+    let svgItems = '';
+    parts.forEach(p => { const pt = gpsToSvg(p.Lat, p.Lng); svgItems += `<circle cx="${pt.x}" cy="${pt.y}" r="6" fill="#0b5ed7" stroke="#fff" stroke-width="1.5"><title>${p.Nom} (${p.Wilaya})</title></circle>`; });
+    deps.forEach(d => { const pt = gpsToSvg(d.Lat, d.Lng), c = d.Statut==='LIBRE'?'#16a34a':'#d97706'; svgItems += `<circle cx="${pt.x}" cy="${pt.y}" r="7" fill="${c}" stroke="#fff" stroke-width="2"/><text x="${pt.x}" y="${pt.y+18}" font-size="10" font-weight="700" fill="#0f172a" text-anchor="middle">${d.Wilaya.split(' - ')[1]||d.ID}</text>`; });
+    dzL.innerHTML = svgItems;
+  }
   document.getElementById('kLibre').textContent = deps.filter(d => d.Statut === 'LIBRE').length;
   document.getElementById('kMission').textContent = intervs.filter(i => i.Statut === 'EN_COURS').length;
   document.getElementById('kStock').textContent = stocks.reduce((a,b) => a + b.Quantite, 0);
