@@ -24,7 +24,7 @@
     <span class="badge">📡 GPS Auto (5s) Actif</span>
     <label style="display:block;margin-top:10px;font-size:12px;font-weight:700">Votre camion :</label>
     <select id="depSel" onchange="chargerMission()"></select>
-    <button class="btn btn-blue" onclick="envoyerGPS(true)">📍 Envoyer ma position GPS maintenant</button><div id="gpsLog" style="margin-top:8px;font-size:12.5px;font-weight:700;color:#0b5ed7;background:#eff6ff;padding:7px 10px;border-radius:8px">📡 En attente du signal GPS...</div>
+    <button class="btn btn-blue" onclick="envoyerGPS(true)">📍 Envoyer ma position GPS maintenant</button><button class="btn" style="background:#f59e0b;color:#fff;margin-top:6px" onclick="simulerPasGPS()">🛣️ Simuler déplacement GPS (Test démo)</button><div id="gpsLog" style="margin-top:8px;font-size:12.5px;font-weight:700;color:#0b5ed7;background:#eff6ff;padding:7px 10px;border-radius:8px">📡 En attente du signal GPS...</div>
   </div>
   <div class="card">
     <h2 style="font-size:15px;margin:0 0 8px">📋 Mission Assignée</h2>
@@ -58,6 +58,7 @@ function chargerMission() {
   document.getElementById('missionInfo').innerHTML = `<b>Mission ${activeInterv.Code}</b> (${activeInterv.Wilaya})<br>Assuré : <b>${activeInterv.AssureNom}</b> (${activeInterv.AssureTel})<br>Véhicule : ${activeInterv.Modele} • <b>${activeInterv.Matricule}</b><br>Garage : <b>${p ? p.Nom + ' (' + p.Wilaya + ')' : activeInterv.PartenaireID}</b><br>Total : <b>${activeInterv.TotalDA.toLocaleString('fr-FR')} DA</b>`;
   document.getElementById('photoBox').style.display = 'block';
 }
+async function simulerPasGPS() { const depId = document.getElementById("depSel").value, log = document.getElementById("gpsLog"); const d = (data.depanneurs||[]).find(x => x.ID === depId); if (!d) return; const nLat = d.Lat + 0.0025, nLng = d.Lng - 0.0020; await fetch("/api/assistance/maj-gps", { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ depanneur_id:depId, lat:nLat, lng:nLng }) }); if (log) log.textContent = "✅ Déplacement simulé envoyé (" + nLat.toFixed(5) + ", " + nLng.toFixed(5) + ")"; init(); }
 function envoyerGPS(m) { const depId = document.getElementById('depSel').value, log = document.getElementById('gpsLog'); if (!depId) return; if (!navigator.geolocation) { if (log) log.textContent = 'GPS non supporté'; return; } if (m && log) log.textContent = 'Acquisition GPS...'; navigator.geolocation.getCurrentPosition(async p => { const lat = p.coords.latitude, lng = p.coords.longitude; const r = await fetch('/api/assistance/maj-gps', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ depanneur_id:depId, lat, lng }) }); if (log) log.textContent = r.ok ? '✅ GPS envoyé (' + lat.toFixed(5) + ', ' + lng.toFixed(5) + ')' : '❌ Erreur serveur'; }, () => { if (log) log.textContent = '⚠️ Activez la localisation dans Chrome'; }, { enableHighAccuracy: true, timeout: 8000 }); }
 function lirePhotos(inp, type) {
   Array.from(inp.files).slice(0, type==='avant'?4:2).forEach(f => {
