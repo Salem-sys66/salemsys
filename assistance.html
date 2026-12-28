@@ -161,8 +161,8 @@ function initRealMap() {
   const elSin = document.createElement('div');
   elSin.innerHTML = '<div style="background:#dc2626;color:#fff;padding:4px 8px;border-radius:999px;font-size:11px;font-weight:800;border:2px solid #fff">🚨 Sinistré</div>';
   sinistreMarker = new maplibregl.Marker({ element: elSin, draggable: true }).setLngLat([3.0333, 36.7667]).addTo(glMap);
-  sinistreMarker.on('dragend', () => { const p = sinistreMarker.getLngLat(); document.getElementById('lat').value = p.lat.toFixed(5); document.getElementById('lng').value = p.lng.toFixed(5); renderTables(); });
-  glMap.on('click', e => { const lat = e.lngLat.lat.toFixed(5), lng = e.lngLat.lng.toFixed(5); document.getElementById('lat').value = lat; document.getElementById('lng').value = lng; sinistreMarker.setLngLat([lng, lat]); renderTables(); });
+  sinistreMarker.on('dragend', () => { const p = sinistreMarker.getLngLat(); document.getElementById('lat').value = p.lat.toFixed(5); document.getElementById('lng').value = p.lng.toFixed(5); detecterWilayaParGPS(p.lat, p.lng); renderTables(); });
+  glMap.on('click', e => { const lat = e.lngLat.lat.toFixed(5), lng = e.lngLat.lng.toFixed(5); document.getElementById('lat').value = lat; document.getElementById('lng').value = lng; sinistreMarker.setLngLat([lng, lat]); detecterWilayaParGPS(parseFloat(lat), parseFloat(lng)); renderTables(); });
   maPositionGPS(true);
 }
 
@@ -173,11 +173,17 @@ function setMapMode(mode) {
   else { glMap.setLayoutProperty('sat-layer', 'visibility', 'none'); glMap.easeTo({ pitch: 0, bearing: 0 }); }
 }
 
+function detecterWilayaParGPS(lat, lng) {
+  let bestW = WILAYAS[15], minD = 999999;
+  WILAYAS.forEach(w => { const d = distanceKm(lat, lng, w[1], w[2]); if (d < minD) { minD = d; bestW = w; } });
+  const sel = document.getElementById('wilayaSel');
+  if (sel && sel.value !== bestW[0]) { sel.value = bestW[0]; majAgenceSelect(); }
+}
 function maPositionGPS(silent) {
   if (!navigator.geolocation) return;
   navigator.geolocation.getCurrentPosition(pos => {
     const lat = pos.coords.latitude, lng = pos.coords.longitude;
-    document.getElementById('lat').value = lat.toFixed(5); document.getElementById('lng').value = lng.toFixed(5);
+    document.getElementById('lat').value = lat.toFixed(5); document.getElementById('lng').value = lng.toFixed(5); detecterWilayaParGPS(lat, lng);
     if (sinistreMarker) sinistreMarker.setLngLat([lng, lat]);
     if (glMap) {
       if (!myMarker) {
@@ -193,7 +199,7 @@ function maPositionGPS(silent) {
 
 function centrerWilaya() {
   const f = WILAYAS.find(w => w[0] === document.getElementById('wilayaSel').value);
-  if (f) { document.getElementById('lat').value = f[1]; document.getElementById('lng').value = f[2]; if (sinistreMarker) sinistreMarker.setLngLat([f[2], f[1]]); if (glMap) glMap.flyTo({ center: [f[2], f[1]], zoom: 12 }); renderTables(); }
+  if (f) { document.getElementById('lat').value = f[1]; document.getElementById('lng').value = f[2]; if (sinistreMarker) sinistreMarker.setLngLat([f[2], f[1]]); if (glMap) glMap.flyTo({ center: [f[2], f[1]], zoom: 12 }); majAgenceSelect(); }
 }
 
 function changerSessionCompagnie() {
@@ -204,9 +210,16 @@ function changerSessionCompagnie() {
 }
 
 function majAgenceSelect() {
-  const cid = document.getElementById('compSel').value, ags = lastData.agences || [];
-  const filteredAg = ags.filter(a => a.CompagnieID === cid), listAg = filteredAg.length ? filteredAg : ags;
-  document.getElementById('agSel').innerHTML = listAg.map(a => `<option value="${a.ID}">${a.NomAgence}</option>`).join('');
+  const cid = document.getElementById('compSel').value, wSel = document.getElementById('wilayaSel').value, ags = lastData.agences || [];
+  let listAg = ags.filter(a => a.CompagnieID === cid && a.Wilaya === wSel);
+  if (!listAg.length) listAg = ags.filter(a => a.Wilaya === wSel);
+  const agEl = document.getElementById('agSel');
+  if (listAg.length) {
+    agEl.innerHTML = listAg.map(a => `<option value="${a.ID}">${a.NomAgence}</option>`).join('');
+  } else {
+    agEl.innerHTML = `<option value="">Aucune agence enregistrée sur ${wSel} (Cliquez + Agence N°)</option>`;
+    document.getElementById('agenceCardInfo').innerHTML = `⚠️ Aucune agence enregistrée sur <b>${wSel}</b> pour cette compagnie. Utilisez <b>+ Agence N°</b> en haut pour l'ajouter.`;
+  }
   centrerAgence();
 }
 

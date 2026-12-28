@@ -146,7 +146,10 @@ compSeeds := []string{
 ('AG-SAA-BIRKHADEM', 'COMP-SAA', 'SAA', '1630', 'Agence N° 1630 — SAA Birkhadem', 'Rue des Frères Bouadou, Centre Birkhadem, Alger', '16 - Alger', 'Birkhadem', 36.7150, 3.0500),
 ('AG-SAA-DRARIA', 'COMP-SAA', 'SAA', '1614', 'Agence N° 1614 — SAA Draria', 'Route Nationale N° 36, Draria, Alger', '16 - Alger', 'Draria', 36.7155, 3.0010),
 ('AG-ALL-HYDRA', 'COMP-ALLIANCE', 'ALLIANCE', '1622', 'Agence N° 1622 — Alliance Hydra', '28 Rue Yahia Mazouni, Hydra, Alger', '16 - Alger', 'Hydra', 36.7465, 3.0395),
-('AG-CAAR-ORAN', 'COMP-CAAR', 'CAAR', '3102', 'Agence N° 3102 — CAAR Oran', '12 Boulevard de la Soummam, Oran', '31 - Oran', 'Oran Centre', 35.6971, -0.6308),
+('AG-CAAR-ALGER', 'COMP-CAAR', 'CAAR', '1605', 'Agence N° 1605 — CAAR Alger Centre', '48 Rue Didouche Mourad, Alger Centre', '16 - Alger', 'Alger Centre', 36.7680, 3.0510),
+			('AG-TRUST-ALGER', 'COMP-TRUST', 'TRUST', '1618', 'Agence N° 1618 — Trust Kouba', '15 Rue des Frères Abdeslam, Kouba, Alger', '16 - Alger', 'Kouba', 36.7280, 3.0850),
+			('AG-GIG-ALGER', 'COMP-GIG', 'GIG', '1625', 'Agence N° 1625 — GIG Cheraga', 'Route de Ouled Fayet, Cheraga, Alger', '16 - Alger', 'Cheraga', 36.7675, 2.9590),
+			('AG-CAAR-ORAN', 'COMP-CAAR', 'CAAR', '3102', 'Agence N° 3102 — CAAR Oran', '12 Boulevard de la Soummam, Oran', '31 - Oran', 'Oran Centre', 35.6971, -0.6308),
 ('AG-TRUST-CST', 'COMP-TRUST', 'TRUST', '2504', 'Agence N° 2504 — Trust Constantine', 'Avenue Aouati Mostefa, Constantine', '25 - Constantine', 'Constantine', 36.3650, 6.6147)`,
 }
 for _, s := range compSeeds {
