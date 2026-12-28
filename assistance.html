@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Salem-Sys Assistance Algérie — 58 Wilayas</title>
+<link rel="stylesheet" href="https://unpkg.com"/>
+<script src="https://unpkg.com"></script>
+<style>
+  :root{--bg:#f4f7fb;--card:#fff;--ink:#0f172a;--muted:#64748b;--brand:#0b5ed7;--border:#e2e8f0}
+  *{box-sizing:border-box;font-family:'Segoe UI',system-ui,sans-serif}
+  body{margin:0;background:var(--bg);color:var(--ink)}
+  header{background:#fff;border-bottom:1px solid var(--border);padding:12px 20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:17px;color:var(--brand)}
+  .pill{background:#eff6ff;color:var(--brand);padding:3px 9px;border-radius:999px;font-size:11.5px;font-weight:700}
+  .nav a,.nav button{text-decoration:none;color:var(--ink);font-weight:600;font-size:13px;padding:7px 11px;border:1px solid var(--border);border-radius:8px;background:#fff;cursor:pointer}
+  .grid{display:grid;grid-template-columns:390px 1fr;gap:16px;padding:16px;max-width:1680px;margin:auto}
+  @media(max-width:1024px){.grid{grid-template-columns:1fr}}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:15px;box-shadow:0 2px 8px rgba(15,23,42,.04);margin-bottom:15px}
+  h2{margin:0 0 10px;font-size:15px;display:flex;align-items:center;justify-content:space-between}
+  label{display:block;font-size:12px;font-weight:700;color:var(--muted);margin:7px 0 3px}
+  input,select{width:100%;padding:8px 10px;border:1px solid var(--border);border-radius:8px;font-size:13.5px}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .btn{width:100%;padding:11px;border:none;border-radius:9px;font-weight:700;cursor:pointer;margin-top:11px;font-size:14px;background:var(--brand);color:#fff}
+  .btn-sm{padding:5px 9px;border-radius:7px;border:1px solid var(--border);background:#fff;cursor:pointer;font-size:12px;font-weight:700}
+  .btn-ok{background:#dcfce7;color:#15803d;border-color:#bbf7d0}
+  #map{height:440px;border-radius:12px;border:1px solid var(--border);z-index:1}
+  table{width:100%;border-collapse:collapse;font-size:12.5px}
+  th,td{padding:7px 8px;border-bottom:1px solid var(--border);text-align:left}
+  th{color:var(--muted);background:#f8fafc}
+  .st{padding:3px 8px;border-radius:999px;font-size:11px;font-weight:700}
+  .st-LIBRE,.st-TERMINEE{background:#dcfce7;color:#15803d}
+  .st-EN_MISSION,.st-EN_COURS{background:#fef3c7;color:#b45309}
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+  .kpi{background:#fff;border:1px solid var(--border);border-radius:11px;padding:10px 14px}
+  .kpi b{font-size:20px;display:block;color:var(--brand)}
+  .kpi span{font-size:11.5px;color:var(--muted)}
+  .modal{display:none;position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:9999;align-items:center;justify-content:center;padding:16px}
+  .sheet{background:#fff;max-width:660px;width:100%;border-radius:12px;padding:22px}
+  @media print{body *{visibility:hidden}#bonModal,#bonModal *{visibility:visible}#bonModal{position:static;background:#fff;padding:0}.no-print{display:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">🛡️ SALEM-SYS ASSISTANCE ALGÉRIE <span class="pill">58 WILAYAS • TOUTES PIÈCES</span></div>
+  <div class="nav" style="display:flex;gap:7px;flex-wrap:wrap">
+    <button onclick="openModal('depModal')">+ Dépanneur</button>
+    <button onclick="openModal('partModal')">+ Garage / Magasin</button>
+    <button onclick="openModal('stkModal')">+ Pièce Stock</button>
+    <a href="/chauffeur" target="_blank">📱 Terminal Chauffeur</a>
+    <a href="/expert-auto" target="_blank">🚗 Expert Auto</a>
+  </div>
+</header>
+<div class="grid">
+  <div>
+    <div class="card">
+      <h2>🚨 Déclencher un Sinistre</h2>
+      <label>Wilaya du Sinistre (58 Wilayas)</label>
+      <select id="wilayaSel" onchange="centrerWilaya()"></select>
+      <div class="row2">
+        <div><label>Latitude</label><input id="lat" type="number" step="0.0001" value="36.7667"></div>
+        <div><label>Longitude</label><input id="lng" type="number" step="0.0001" value="3.0333"></div>
+      </div>
+      <div class="row2">
+        <div><label>Assuré *</label><input id="assure" value="Amine Boudiaf"></div>
+        <div><label>Téléphone *</label><input id="tel" value="0551 90 11 22"></div>
+      </div>
+      <div class="row2">
+        <div><label>Plaque (6-3-2)</label><input id="plate" maxlength="13" value="124589-119-16"></div>
+        <div><label>Véhicule</label><input id="modele" value="Renault Clio 4"></div>
+      </div>
+      <div class="row2">
+        <div><label>Sinistre</label><select id="typeSin"><option>Accident / Choc carrosserie</option><option>Bris de glace</option><option>Choc mécanique</option><option>Panne immobilisante</option></select></div>
+        <div><label>Gabarit</label><select id="gabarit"><option>Plateau</option><option>Grue</option></select></div>
+      </div>
+      <label>Pièce recherchée en stock (Toutes catégories)</label>
+      <input id="piece" list="piecesList" placeholder="Ex: Pare-chocs Clio 4, Radiateur Golf 7, Optique...">
+      <datalist id="piecesList"></datalist>
+      <button class="btn" onclick="lancerDispatch()">⚡ Dispatcher Camion + Réserver Pièce</button>
+    </div>
+    <div class="card">
+      <h2>📦 Stock Pièces National</h2>
+      <input id="searchStock" placeholder="Filtrer pièce, véhicule, catégorie..." oninput="renderTables()" style="margin-bottom:8px">
+      <div style="max-height:260px;overflow:auto"><table><thead><tr><th>Cat.</th><th>Pièce</th><th>Centre</th><th>Prix</th><th>Qté</th></tr></thead><tbody id="tbStock"></tbody></table></div>
+    </div>
+  </div>
+  <div>
+    <div class="kpis">
+      <div class="kpi"><b id="kLibre">0</b><span>Dépanneurs Libres</span></div>
+      <div class="kpi"><b id="kMission">0</b><span>Missions Actives</span></div>
+      <div class="kpi"><b id="kStock">0</b><span>Pièces en Stock</span></div>
+      <div class="kpi"><b id="kCa">0 DA</b><span>Volume Prise en Charge</span></div>
+    </div>
+    <div class="card"><h2>🗺️ Carte Algérie (Cliquez = Point Sinistre)</h2><div id="map"></div></div>
+    <div class="card"><h2>🚛 Flotte Dépanneurs GPS</h2><table><thead><tr><th>Wilaya</th><th>Chauffeur</th><th>Matricule</th><th>Gabarit</th><th>Statut</th><th>GPS</th></tr></thead><tbody id="tbDeps"></tbody></table></div>
+    <div class="card"><h2>📋 Missions & Lien Expert Auto</h2><table><thead><tr><th>Mission</th><th>Assuré / Véhicule</th><th>Camion → Garage</th><th>Dist.</th><th>Total DA</th><th>Statut</th><th>Actions</th></tr></thead><tbody id="tbInterv"></tbody></table></div>
+  </div>
+</div>
+<div id="bonModal" class="modal"><div class="sheet"><div style="display:flex;justify-content:space-between;border-bottom:2px solid #0b5ed7;padding-bottom:8px"><h3 style="margin:0;color:#0b5ed7">BON DE PRISE EN CHARGE — ASSISTANCE DZ</h3><strong id="bCode"></strong></div><div id="bonBody" style="margin-top:12px;font-size:13.5px;line-height:1.6"></div><div class="no-print" style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px"><button class="btn-sm" onclick="closeModal('bonModal')">Fermer</button><button class="btn-sm btn-ok" onclick="window.print()">🖨️ Imprimer PDF</button></div></div></div>
+<div id="depModal" class="modal"><div class="sheet" style="max-width:440px"><h3>🚛 Nouveau Dépanneur</h3><label>Wilaya</label><select id="ndWilaya"></select><div class="row2"><div><label>Chauffeur</label><input id="ndNom"></div><div><label>Tél</label><input id="ndTel"></div></div><div class="row2"><div><label>Matricule</label><input id="ndMat"></div><div><label>Gabarit</label><select id="ndGab"><option>Plateau</option><option>Grue</option></select></div></div><div class="row2"><div><label>Lat</label><input id="ndLat" type="number" step="0.0001"></div><div><label>Lng</label><input id="ndLng" type="number" step="0.0001"></div></div><div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px"><button class="btn-sm" onclick="closeModal('depModal')">Annuler</button><button class="btn-sm btn-ok" onclick="saveDepanneur()">Enregistrer</button></div></div></div>
+<div id="partModal" class="modal"><div class="sheet" style="max-width:440px"><h3>🏥 Nouveau Garage / Magasin</h3><label>Wilaya</label><select id="npWilaya"></select><div class="row2"><div><label>Nom</label><input id="npNom"></div><div><label>Type</label><select id="npType"><option>Garage & Pièces</option><option>Magasin Pièces</option><option>Garage Agréé</option><option>Vitrier</option></select></div></div><div class="row2"><div><label>Commune</label><input id="npCom"></div><div><label>Tél</label><input id="npTel"></div></div><div class="row2"><div><label>Lat</label><input id="npLat" type="number" step="0.0001"></div><div><label>Lng</label><input id="npLng" type="number" step="0.0001"></div></div><div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px"><button class="btn-sm" onclick="closeModal('partModal')">Annuler</button><button class="btn-sm btn-ok" onclick="savePartenaire()">Enregistrer</button></div></div></div>
+<div id="stkModal" class="modal"><div class="sheet" style="max-width:440px"><h3>📦 Nouvelle Pièce en Stock</h3><label>Centre détenteur</label><select id="nsPart"></select><div class="row2"><div><label>Catégorie</label><select id="nsCat"><option>Carrosserie</option><option>Mécanique</option><option>Vitrage</option><option>Éclairage</option><option>Refroidissement</option></select></div><div><label>Réf.</label><input id="nsRef"></div></div><label>Désignation</label><input id="nsDes"><label>Véhicule</label><input id="nsVeh"><div class="row2"><div><label>Prix (DA)</label><input id="nsPrix" type="number" value="15000"></div><div><label>Qté</label><input id="nsQte" type="number" value="4"></div></div><div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px"><button class="btn-sm" onclick="closeModal('stkModal')">Annuler</button><button class="btn-sm btn-ok" onclick="saveStock()">Enregistrer</button></div></div></div>
+<script>
+const WILAYAS = [
+  ["01 - Adrar",27.8742,-0.2939],["02 - Chlef",36.1653,1.3345],["03 - Laghouat",33.8000,2.8651],["04 - Oum El Bouaghi",35.8754,7.1135],
+  ["05 - Batna",35.5559,6.1741],["06 - Béjaïa",36.7509,5.0567],["07 - Biskra",34.8481,5.7248],["08 - Béchar",31.6167,-2.2167],
+  ["09 - Blida",36.4700,2.8300],["10 - Bouira",36.3749,3.9020],["11 - Tamanrasset",22.7850,5.5228],["12 - Tébessa",35.4042,8.1242],
+  ["13 - Tlemcen",34.8783,-1.3150],["14 - Tiaret",35.3710,1.3170],["15 - Tizi Ouzou",36.7118,4.0459],["16 - Alger",36.7667,3.0333],
+  ["17 - Djelfa",34.6728,3.2630],["18 - Jijel",36.8206,5.7667],["19 - Sétif",36.1898,5.4108],["20 - Saïda",34.8303,0.1517],
+  ["21 - Skikda",36.8762,6.9092],["22 - Sidi Bel Abbès",35.1899,-0.6308],["23 - Annaba",36.9000,7.7667],["24 - Guelma",36.4621,7.4261],
+  ["25 - Constantine",36.3650,6.6147],["26 - Médéa",36.2642,2.7539],["27 - Mostaganem",35.9311,0.0892],["28 - M'Sila",35.7058,4.5419],
+  ["29 - Mascara",35.3966,0.1403],["30 - Ouargla",31.9493,5.3250],["31 - Oran",35.6971,-0.6308],["32 - El Bayadh",33.6832,1.0193],
+  ["33 - Illizi",26.4833,8.4667],["34 - Bordj Bou Arreridj",36.0732,4.7611],["35 - Boumerdès",36.7664,3.4772],["36 - El Tarf",36.7672,8.3138],
+  ["37 - Tindouf",27.6711,-8.1474],["38 - Tissemsilt",35.6072,1.8108],["39 - El Oued",33.3561,6.8632],["40 - Khenchela",35.4358,7.1433],
+  ["41 - Souk Ahras",36.2864,7.9511],["42 - Tipaza",36.5897,2.4475],["43 - Mila",36.4503,6.2644],["44 - Aïn Defla",36.2640,1.9679],
+  ["45 - Naâma",33.2667,-0.3167],["46 - Aïn Témouchent",35.2975,-1.1404],["47 - Ghardaïa",32.4909,3.6735],["48 - Relizane",35.7373,0.5560],
+  ["49 - Timimoun",29.2639,0.2310],["50 - Bordj Badji Mokhtar",21.3278,0.9556],["51 - Ouled Djellal",34.4167,5.0667],["52 - Béni Abbès",30.1322,-2.1667],
+  ["53 - In Salah",27.1936,2.4607],["54 - In Guezzam",19.5667,5.7667],["55 - Touggourt",33.1053,6.0580],["56 - Djanet",24.5542,9.4840],
+  ["57 - El M'Ghair",33.9506,5.9242],["58 - El Meniaa",30.5792,2.8792]
+];
+["wilayaSel","ndWilaya","npWilaya"].forEach(id => {
+  document.getElementById(id).innerHTML = WILAYAS.map(w => `<option value="${w[0]}" ${w[0]==="16 - Alger"?"selected":""}>${w[0]}</option>`).join('');
+});
+const map = L.map('map').setView([35.5, 3.2], 6);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '© OpenStreetMap' }).addTo(map);
+let sinistreMarker = L.marker([36.7667, 3.0333]).addTo(map).bindPopup("Point Sinistre");
+let dynamicLayers = L.layerGroup().addTo(map);
+let lastData = {};
+
+function centrerWilaya() {
+  const f = WILAYAS.find(w => w[0] === document.getElementById('wilayaSel').value);
+  if (f) { document.getElementById('lat').value = f[1]; document.getElementById('lng').value = f[2]; sinistreMarker.setLatLng([f[1], f[2]]); map.setView([f[1], f[2]], 12); }
+}
+map.on('click', e => {
+  const lat = e.latlng.lat.toFixed(5), lng = e.latlng.lng.toFixed(5);
+  document.getElementById('lat').value = lat; document.getElementById('lng').value = lng; sinistreMarker.setLatLng([lat, lng]);
+});
+document.getElementById('plate').addEventListener('input', function(){
+  const d = this.value.replace(/\D/g,'').slice(0,11);
+  this.value = d.length>9 ? d.slice(0,6)+'-'+d.slice(6,9)+'-'+d.slice(9) : d.length>6 ? d.slice(0,6)+'-'+d.slice(6) : d;
+});
+function openModal(id){ document.getElementById(id).style.display='flex'; }
+function closeModal(id){ document.getElementById(id).style.display='none'; }
+
+async function refresh() {
+  const r = await fetch('/api/assistance/etat-flotte');
+  lastData = await r.json();
+  renderTables();
+}
+function renderTables() {
+  dynamicLayers.clearLayers();
+  const deps = lastData.depanneurs || [], parts = lastData.partenaires || [], stocks = lastData.stocks || [], intervs = lastData.interventions || [];
+  document.getElementById('kLibre').textContent = deps.filter(d => d.Statut === 'LIBRE').length;
+  document.getElementById('kMission').textContent = intervs.filter(i => i.Statut === 'EN_COURS').length;
+  document.getElementById('kStock').textContent = stocks.reduce((a,b) => a + b.Quantite, 0);
+  document.getElementById('kCa').textContent = intervs.reduce((a,b) => a + b.TotalDA, 0).toLocaleString('fr-FR') + ' DA';
+  document.getElementById('nsPart').innerHTML = parts.map(p => `<option value="${p.ID}">${p.Nom} (${p.Wilaya})</option>`).join('');
+  document.getElementById('piecesList').innerHTML = [...new Set(stocks.map(s => s.Designation))].map(d => `<option value="${d}">`).join('');
+
+  parts.forEach(p => L.circleMarker([p.Lat, p.Lng], { radius: 8, color: '#0b5ed7', fillOpacity: 0.85 }).bindPopup(`<b>🏥 ${p.Nom}</b><br>${p.Wilaya}`).addTo(dynamicLayers));
+  document.getElementById('tbDeps').innerHTML = deps.map(d => {
+    L.circleMarker([d.Lat, d.Lng], { radius: 9, color: d.Statut === 'LIBRE' ? '#16a34a' : '#d97706', fillOpacity: 0.9 }).bindPopup(`<b>🚛 ${d.Nom}</b><br>${d.Wilaya}`).addTo(dynamicLayers);
+    return `<tr><td><b>${d.Wilaya}</b></td><td>${d.Nom}<br><small>${d.Tel}</small></td><td>${d.Matricule}</td><td>${d.Gabarit}</td><td><span class="st st-${d.Statut}">${d.Statut}</span></td><td><button class="btn-sm" onclick="simGPS('${d.ID}',${d.Lat},${d.Lng})">📡 GPS</button></td></tr>`;
+  }).join('');
+
+  const pMap = Object.fromEntries(parts.map(p => [p.ID, p]));
+  const q = (document.getElementById('searchStock').value || '').toLowerCase();
+  document.getElementById('tbStock').innerHTML = stocks.filter(s => !q || (s.Designation+s.Vehicule+s.Categorie).toLowerCase().includes(q)).map(s => {
+    const p = pMap[s.PartenaireID];
+    return `<tr><td><span class="pill">${s.Categorie}</span></td><td><b>${s.Designation}</b><br><small>${s.Vehicule}</small></td><td>${p ? p.Nom + '<br><small>' + p.Wilaya + '</small>' : s.PartenaireID}</td><td>${s.PrixDA.toLocaleString('fr-FR')} DA</td><td><b>${s.Quantite}</b></td></tr>`;
+  }).join('');
+
+  document.getElementById('tbInterv').innerHTML = intervs.map(iv => `<tr>
+    <td><b>${iv.Code}</b><br><small>${iv.Wilaya}</small></td>
+    <td>${iv.AssureNom}<br><small>${iv.Matricule} • ${iv.Modele}</small></td>
+    <td>${iv.DepanneurID} → ${pMap[iv.PartenaireID]?.Nom || iv.PartenaireID}</td>
+    <td>${iv.DistanceKm} km</td><td><b>${iv.TotalDA.toLocaleString('fr-FR')} DA</b></td>
+    <td><span class="st st-${iv.Statut}">${iv.Statut}</span>${iv.ExpertSynced ? '<br><small style="color:#16a34a">✔ Expert Auto</small>' : ''}</td>
+    <td style="display:flex;gap:5px"><button class="btn-sm" onclick="ouvrirBon('${iv.ID}')">📄 PDF</button>${iv.Statut === 'EN_COURS' ? `<button class="btn-sm btn-ok" onclick="cloturer('${iv.ID}')">✔ Clôturer</button>` : ''}</td>
+  </tr>`).join('');
+}
+
+async function lancerDispatch() {
+  const payload = {
+    wilaya: document.getElementById('wilayaSel').value, assure_nom: document.getElementById('assure').value,
+    assure_tel: document.getElementById('tel').value, matricule: document.getElementById('plate').value,
+    modele: document.getElementById('modele').value, type_sinistre: document.getElementById('typeSin').value,
+    gabarit: document.getElementById('gabarit').value, piece: document.getElementById('piece').value,
+    lat: parseFloat(document.getElementById('lat').value), lng: parseFloat(document.getElementById('lng').value)
+  };
+  const r = await fetch('/api/assistance/dispatch', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(payload) });
+  const res = await r.json();
+  if (!r.ok) { alert(res.error || 'Erreur dispatch'); return; }
+  await refresh(); ouvrirBon(res.id);
+}
+async function saveDepanneur() {
+  const w = document.getElementById('ndWilaya').value, f = WILAYAS.find(x => x[0]===w) || ["",36.75,3.04];
+  await fetch('/api/assistance/depanneur', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ wilaya:w, nom:document.getElementById('ndNom').value, tel:document.getElementById('ndTel').value, matricule:document.getElementById('ndMat').value, gabarit:document.getElementById('ndGab').value, lat:parseFloat(document.getElementById('ndLat').value)||f[1], lng:parseFloat(document.getElementById('ndLng').value)||f[2] })});
+  closeModal('depModal'); refresh();
+}
+async function savePartenaire() {
+  const w = document.getElementById('npWilaya').value, f = WILAYAS.find(x => x[0]===w) || ["",36.75,3.04];
+  await fetch('/api/assistance/partenaire', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ wilaya:w, nom:document.getElementById('npNom').value, type:document.getElementById('npType').value, commune:document.getElementById('npCom').value, tel:document.getElementById('npTel').value, lat:parseFloat(document.getElementById('npLat').value)||f[1], lng:parseFloat(document.getElementById('npLng').value)||f[2] })});
+  closeModal('partModal'); refresh();
+}
+async function saveStock() {
+  await fetch('/api/assistance/stock', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ partenaire_id:document.getElementById('nsPart').value, categorie:document.getElementById('nsCat').value, ref:document.getElementById('nsRef').value, designation:document.getElementById('nsDes').value, vehicule:document.getElementById('nsVeh').value, prix_da:parseInt(document.getElementById('nsPrix').value)||0, quantite:parseInt(document.getElementById('nsQte').value)||1 })});
+  closeModal('stkModal'); refresh();
+}
+async function simGPS(id, lat, lng) {
+  await fetch('/api/assistance/maj-gps', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ depanneur_id: id, lat: lat + (Math.random()-0.5)*0.008, lng: lng + (Math.random()-0.5)*0.008 }) });
+  refresh();
+}
+async function cloturer(id) {
+  await fetch('/api/assistance/cloturer', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ intervention_id: id }) });
+  alert("Mission clôturée ! Dossier transféré vers Expert Auto DZ."); refresh();
+}
+function ouvrirBon(id) {
+  const iv = (lastData.interventions || []).find(x => x.ID === id); if (!iv) return;
+  const p = (lastData.partenaires || []).find(x => x.ID === iv.PartenaireID);
+  const d = (lastData.depanneurs || []).find(x => x.ID === iv.DepanneurID);
+  document.getElementById('bCode').textContent = 'N° ' + iv.Code;
+  document.getElementById('bonBody').innerHTML = `<p><b>Wilaya :</b> ${iv.Wilaya} • <b>Assuré :</b> ${iv.AssureNom} (${iv.AssureTel})<br><b>Véhicule :</b> ${iv.Modele} — <b>${iv.Matricule}</b> • <b>Sinistre :</b> ${iv.TypeSinistre}</p><hr><p><b>Dépanneur :</b> ${d ? d.Nom + ' (' + d.Matricule + ')' : iv.DepanneurID}<br><b>Centre / Garage :</b> ${p ? p.Nom + ' — ' + p.Wilaya : iv.PartenaireID}</p><table><thead><tr><th>Désignation</th><th>Détail</th><th>Montant</th></tr></thead><tbody><tr><td>Forfait remorquage</td><td>Conventionné</td><td>${iv.ForfaitBase.toLocaleString('fr-FR')} DA</td></tr><tr><td>Frais kilométriques</td><td>${iv.DistanceKm} km × 150 DA</td><td>${iv.CoutKm.toLocaleString('fr-FR')} DA</td></tr><tr><td>Pièce (${iv.Piece || 'Aucune'})</td><td>Stock bloqué</td><td>${iv.CoutPiece.toLocaleString('fr-FR')} DA</td></tr><tr><td colspan="2"><b>TOTAL PRISE EN CHARGE</b></td><td><b>${iv.TotalDA.toLocaleString('fr-FR')} DA</b></td></tr></tbody></table>`;
+  openModal('bonModal');
+}
+refresh(); setInterval(refresh, 5000);
+</script>
+</body>
+</html>

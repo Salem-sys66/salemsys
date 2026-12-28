@@ -1,4 +1,4 @@
-[
+﻿[
     {
         "id":  "flexycore",
         "name":  "FlexyCore (Télécoms \u0026 Grossistes)",
@@ -239,5 +239,50 @@
                      "text":  "⚡ Ouvrir Z-Scanner en direct"
                  },
         "subscription_text":  "Choisir un abonnement Z-Scanner"
+    },
+    {
+        "id":  "assistance-auto",
+        "name":  "Salem-Sys Assistance (58 Wilayas)",
+        "option_label":  "Salem-Sys Assistance (Assurance, Dépannage \u0026 Pièces)",
+        "option_label_ar":  "Salem-Sys Assistance (المساعدة والتأمين وقطع الغيار)",
+        "tab_label":  "🛡️ Assistance Auto DZ",
+        "icon":  "🛡️",
+        "card_title":  "Salem-Sys Assistance",
+        "card_summary":  "Plateforme nationale (58 wilayas) : dispatch GPS dépanneurs, stock toutes pièces auto, Bon PDF et lien Expert Auto.",
+        "live":  true,
+        "badge":  "EN LIGNE • RÉSEAU 58 WILAYAS",
+        "title":  "Salem-Sys Assistance — Assurance, Dépannage \u0026 Pièces Auto DZ",
+        "description":  "Tour de contrôle assurance sans appel : géolocalisation dépanneurs Plateau/Grue, orientation garages/magasins selon stock réel de pièces et transfert direct vers Expert Auto.",
+        "features":  [
+                         "Dispatching GPS sur les 58 wilayas (Plateau / Grue)",
+                         "Smart Routing garages \u0026 magasins selon stock réel de toutes pièces auto",
+                         "Terminal mobile chauffeur PWA avec GPS temps réel et photos avant/après",
+                         "Bon de Prise en Charge PDF et injection directe dans Expert Auto DZ"
+                     ],
+        "specs":  [
+                      [
+                          "Couverture",
+                          "58 Wilayas d\u0027Algérie"
+                      ],
+                      [
+                          "Pièces",
+                          "Carrosserie, Mécanique, Vitrage, Éclairage, Refroidissement"
+                      ],
+                      [
+                          "Applications",
+                          "Tour de contrôle Web + Terminal Chauffeur PWA"
+                      ],
+                      [
+                          "Passerelle",
+                          "Synchronisation directe avec Expert Automobile Algérie"
+                      ]
+                  ],
+        "trial_days":  15,
+        "demo":  {
+                     "type":  "link",
+                     "text":  "🛡️ Ouvrir Salem-Sys Assistance",
+                     "url":  "https://onrender.com"
+                 },
+        "subscription_text":  "Choisir un abonnement Salem-Sys Assistance"
     }
 ]

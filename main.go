@@ -217,6 +217,7 @@ func main() {
 		},
 	}
 	mux := http.NewServeMux()
+	app.registerAssistanceRoutes(mux)
 	mux.HandleFunc("/", app.servePage("index.html"))
 	mux.HandleFunc("/admin", app.servePage("admin.html"))
 	mux.HandleFunc("/salemsys-logo.svg", app.serveLogo)

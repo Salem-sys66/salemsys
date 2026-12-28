@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Terminal Chauffeur PWA — Salem-Sys Assistance DZ</title>
+<style>
+  *{box-sizing:border-box;font-family:'Segoe UI',system-ui,sans-serif}
+  body{margin:0;background:#f4f7fb;color:#0f172a;padding:14px}
+  .wrap{max-width:480px;margin:auto}
+  .card{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:16px;margin-bottom:14px}
+  h1{font-size:17px;margin:0 0 8px;color:#0b5ed7}
+  select,input{width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:9px;margin:6px 0 10px;font-size:14px}
+  .btn{width:100%;padding:12px;border:none;border-radius:10px;font-weight:700;font-size:14px;cursor:pointer;margin-top:6px}
+  .btn-blue{background:#0b5ed7;color:#fff}
+  .btn-green{background:#16a34a;color:#fff}
+  .badge{display:inline-block;padding:4px 9px;border-radius:999px;font-size:12px;font-weight:700;background:#dcfce7;color:#15803d}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card">
+    <h1>🚛 Terminal Chauffeur (58 Wilayas)</h1>
+    <span class="badge">📡 GPS Auto (5s) Actif</span>
+    <label style="display:block;margin-top:10px;font-size:12px;font-weight:700">Votre camion :</label>
+    <select id="depSel" onchange="chargerMission()"></select>
+    <button class="btn btn-blue" onclick="envoyerGPS()">📍 Envoyer position GPS</button>
+  </div>
+  <div class="card">
+    <h2 style="font-size:15px;margin:0 0 8px">📋 Mission Assignée</h2>
+    <div id="missionInfo" style="font-size:13.5px;color:#475569">En attente de mission...</div>
+  </div>
+  <div class="card" id="photoBox" style="display:none">
+    <h2 style="font-size:15px;margin:0 0 8px">📷 Photos Horodatées</h2>
+    <label style="font-size:12px;font-weight:700">1. Avant chargement (4 photos max) :</label>
+    <input type="file" accept="image/*" capture="environment" multiple onchange="lirePhotos(this,'avant')">
+    <div id="cntAvant" style="font-size:12px;color:#0b5ed7;margin-bottom:8px">0 / 4 photo(s)</div>
+    <label style="font-size:12px;font-weight:700">2. À la dépose au garage (2 photos max) :</label>
+    <input type="file" accept="image/*" capture="environment" multiple onchange="lirePhotos(this,'apres')">
+    <div id="cntApres" style="font-size:12px;color:#0b5ed7;margin-bottom:8px">0 / 2 photo(s)</div>
+    <button class="btn btn-blue" onclick="syncPhotos()">☁️ Synchroniser Photos</button>
+    <button class="btn btn-green" onclick="terminerMission()">✔ Clôturer & Envoyer Expert Auto</button>
+  </div>
+</div>
+<script>
+let data = {}, activeInterv = null, photosAvant = [], photosApres = [];
+async function init() {
+  const r = await fetch('/api/assistance/etat-flotte'); data = await r.json();
+  const sel = document.getElementById('depSel'), cur = sel.value;
+  sel.innerHTML = (data.depanneurs || []).map(d => `<option value="${d.ID}">${d.Wilaya} — ${d.Nom} (${d.Matricule})</option>`).join('');
+  if (cur) sel.value = cur; chargerMission();
+}
+function chargerMission() {
+  const depId = document.getElementById('depSel').value;
+  activeInterv = (data.interventions || []).find(i => i.DepanneurID === depId && i.Statut === 'EN_COURS');
+  if (!activeInterv) { document.getElementById('missionInfo').textContent = "En attente d'une mission..."; document.getElementById('photoBox').style.display = 'none'; return; }
+  const p = (data.partenaires || []).find(x => x.ID === activeInterv.PartenaireID);
+  document.getElementById('missionInfo').innerHTML = `<b>Mission ${activeInterv.Code}</b> (${activeInterv.Wilaya})<br>Assuré : <b>${activeInterv.AssureNom}</b> (${activeInterv.AssureTel})<br>Véhicule : ${activeInterv.Modele} • <b>${activeInterv.Matricule}</b><br>Garage : <b>${p ? p.Nom + ' (' + p.Wilaya + ')' : activeInterv.PartenaireID}</b><br>Total : <b>${activeInterv.TotalDA.toLocaleString('fr-FR')} DA</b>`;
+  document.getElementById('photoBox').style.display = 'block';
+}
+function envoyerGPS() {
+  const depId = document.getElementById('depSel').value;
+  if (depId && navigator.geolocation) navigator.geolocation.getCurrentPosition(pos => fetch('/api/assistance/maj-gps', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ depanneur_id:depId, lat:pos.coords.latitude, lng:pos.coords.longitude }) }), ()=>{});
+}
+function lirePhotos(inp, type) {
+  Array.from(inp.files).slice(0, type==='avant'?4:2).forEach(f => {
+    const rd = new FileReader();
+    rd.onload = e => {
+      if (type==='avant' && photosAvant.length < 4) photosAvant.push(e.target.result);
+      if (type==='apres' && photosApres.length < 2) photosApres.push(e.target.result);
+      document.getElementById('cntAvant').textContent = photosAvant.length + ' / 4 photo(s)';
+      document.getElementById('cntApres').textContent = photosApres.length + ' / 2 photo(s)';
+    }; rd.readAsDataURL(f);
+  });
+}
+async function syncPhotos() {
+  if (!activeInterv) return;
+  await fetch('/api/assistance/photos', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ intervention_id:activeInterv.ID, photos_avant:photosAvant, photos_apres:photosApres }) });
+  alert("Photos enregistrées !");
+}
+async function terminerMission() {
+  if (!activeInterv) return;
+  await syncPhotos();
+  await fetch('/api/assistance/cloturer', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ intervention_id:activeInterv.ID }) });
+  photosAvant = []; photosApres = []; alert("Mission clôturée et transmise à l'Expert Auto !"); init();
+}
+init(); setInterval(envoyerGPS, 5000); setInterval(init, 7000);
+</script>
+</body>
+</html>
