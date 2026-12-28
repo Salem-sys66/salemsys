@@ -101,7 +101,7 @@
         <button class="btn-sm" onclick="maPositionGPS()" style="background:#eff6ff;color:#0b5ed7;border-color:#bfdbfe">📍 Ma Position GPS</button>
         <span id="antiFraudBadge" class="pill" style="background:#dcfce7;color:#15803d">🛰️ Contrôle Itinéraire Actif</span>
       </div>
-      <div id="map"></div>
+      <div id="map"></div><div style="display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:#475569;margin-top:8px;padding:6px 10px;background:#f8fafc;border-radius:8px;border:1px solid #e2e8f0"><span>🏢 Agence Assurance</span><span>🚨 Véhicule Sinistré</span><span>🚛 Dépanneur (Vert=Libre / Bordure Or=Plus proche / Orange=Mission)</span><span>🏥 Garage / Stock Pièces</span></div>
     </div>
     <div class="card"><h2>🚛 Flotte Dépanneurs GPS (Contrôle Trajet en Direct)</h2><table><thead><tr><th>Wilaya</th><th>Chauffeur</th><th>Matricule</th><th>Gabarit</th><th>Statut / GPS</th><th>Contrôle Trajet</th></tr></thead><tbody id="tbDeps"></tbody></table></div>
     <div class="card"><h2>📋 Missions &amp; Lien Expert Auto (Synthèse)</h2><table><thead><tr><th>Statut Missions</th><th>Nombre</th><th>Total Prise en Charge</th><th>Action</th></tr></thead><tbody id="tbIntervSummary"></tbody></table></div>
@@ -297,8 +297,8 @@ function renderTables() {
     fleetMarkers.forEach(m => m.remove()); fleetMarkers = [];
     const curAg = ags.find(a => a.ID === document.getElementById('agSel').value) || ags[0] || { NomAgence: 'Agence Assurance', Lat: 36.7667, Lng: 3.0333 };
     const elAg = document.createElement('div');
-    elAg.innerHTML = `<div style="background:#1e293b;color:#fff;padding:4px 9px;border-radius:8px;font-size:11px;font-weight:800;border:2px solid #fff">🏢 ${curAg.NomAgence}</div>`;
-    fleetMarkers.push(new maplibregl.Marker({ element: elAg }).setLngLat([curAg.Lng, curAg.Lat]).addTo(glMap));
+    elAg.innerHTML = `<div title="${curAg.NomAgence}" style="width:32px;height:32px;border-radius:50%;background:#1e293b;color:#fff;display:flex;align-items:center;justify-content:center;font-size:15px;border:2.5px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35);cursor:pointer">🏢</div>`;
+    fleetMarkers.push(new maplibregl.Marker({ element: elAg }).setLngLat([curAg.Lng, curAg.Lat]).setPopup(new maplibregl.Popup({offset:18}).setHTML(`<b>🏢 ${curAg.NomAgence}</b><br><small>${curAg.Adresse||curAg.Commune}</small>`)).addTo(glMap));
 
     if (activeIv && activeIv.TraceGPS && glMap.isStyleLoaded()) {
       try {
@@ -319,14 +319,14 @@ function renderTables() {
       } catch(e) {}
     }
 
-    parts.forEach(p => { const el = document.createElement('div'); el.innerHTML = `<div style="background:#0284c7;color:#fff;padding:3px 7px;border-radius:8px;font-size:10.5px;font-weight:700;border:1.5px solid #fff">🏥 ${p.Nom}</div>`; fleetMarkers.push(new maplibregl.Marker({ element: el }).setLngLat([p.Lng, p.Lat]).addTo(glMap)); });
+    parts.forEach(p => { const el = document.createElement('div'); el.innerHTML = `<div title="${p.Nom}" style="width:28px;height:28px;border-radius:50%;background:#0284c7;color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;border:2px solid #fff;box-shadow:0 2px 5px rgba(0,0,0,.3);cursor:pointer">🏥</div>`; fleetMarkers.push(new maplibregl.Marker({ element: el }).setLngLat([p.Lng, p.Lat]).setPopup(new maplibregl.Popup({offset:16}).setHTML(`<b>🏥 ${p.Nom}</b><br><small>${p.Type} • ${p.Wilaya}</small>`)).addTo(glMap)); });
     deps.forEach(d => {
       const dist = distanceKm(sLat, sLng, d.Lat, d.Lng), isBest = d.ID === nearestId;
       const bg = isBest ? '#15803d' : (d.Statut === 'LIBRE' ? '#16a34a' : '#d97706');
       const badge = isBest ? `⭐ PLUS PROCHE (${dist} km)` : `${d.Statut} (${dist} km)`;
       const el = document.createElement('div');
-      el.innerHTML = `<div style="background:${bg};color:#fff;padding:4px 9px;border-radius:999px;font-size:11px;font-weight:800;border:${isBest?'3px solid #fef08a':'2px solid #fff'}">🚛 ${d.Nom} • ${badge}</div>`;
-      fleetMarkers.push(new maplibregl.Marker({ element: el }).setLngLat([d.Lng, d.Lat]).addTo(glMap));
+      el.innerHTML = `<div title="${d.Nom} (${badge})" style="width:34px;height:34px;border-radius:50%;background:${bg};color:#fff;display:flex;align-items:center;justify-content:center;font-size:15px;border:${isBest?'3px solid #facc15':'2px solid #fff'};box-shadow:0 2px 8px rgba(0,0,0,.35);cursor:pointer">🚛</div>`;
+      fleetMarkers.push(new maplibregl.Marker({ element: el }).setLngLat([d.Lng, d.Lat]).setPopup(new maplibregl.Popup({offset:18}).setHTML(`<b>🚛 ${d.Nom} (${d.Gabarit})</b><br>${d.Matricule}<br><b>${badge}</b>`)).addTo(glMap));
     });
 
   } 
