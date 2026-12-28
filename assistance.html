@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Salem-Sys Assistance Algérie — 58 Wilayas</title>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css"/>
-<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@6.0.0/dist/maplibre-gl.css"/>
+<script src="https://unpkg.com/maplibre-gl@6.0.0/dist/maplibre-gl.js"></script>
 <style>
   :root{--bg:#f4f7fb;--card:#fff;--ink:#0f172a;--muted:#64748b;--brand:#0b5ed7;--border:#e2e8f0}
   *{box-sizing:border-box;font-family:'Segoe UI',system-ui,sans-serif}
@@ -108,20 +108,13 @@
       <div class="kpi"><b id="kStock">0</b><span>Pièces en Stock</span></div>
       <div class="kpi"><b id="kCa">0 DA</b><span>Volume Prise en Charge</span></div>
     </div>
-    <div class="card"><h2>🗺️ Carte Algérie (Cliquez = Point Sinistre)</h2><div id="map" style="background:linear-gradient(180deg,#e0f2fe 0%,#f8fafc 45%,#fefce8 100%);position:relative;cursor:crosshair">
-  <svg id="dzSvg" viewBox="0 0 800 440" style="width:100%;height:100%;display:block">
-    <path d="M235,38 L330,28 L440,22 L545,26 L575,45 L560,115 L595,195 L615,295 L535,365 L455,395 L385,345 L310,330 L215,275 L125,215 L145,155 L215,95 Z" fill="#e2e8f0" stroke="#94a3b8" stroke-width="2"/>
-    <path d="M235,38 L330,28 L440,22 L545,26 L575,45 L550,75 L430,68 L320,75 L220,88 Z" fill="#dcfce7" opacity="0.65"/>
-    <text x="385" y="185" fill="#94a3b8" font-size="18" font-weight="700" text-anchor="middle" opacity="0.5">ALGÉRIE — RÉSEAU NATIONAL 58 WILAYAS</text>
-    <g id="dzLayers"></g>
-    <g id="dzPin">
-      <circle cx="395" cy="40" r="8" fill="#dc2626" stroke="#fff" stroke-width="2"/>
-      <text x="395" y="27" fill="#dc2626" font-size="11" font-weight="800" text-anchor="middle">🚨 SINISTRE</text>
-    </g>
-  </svg>
-  <div style="position:absolute;bottom:8px;left:10px;background:rgba(255,255,255,.92);padding:4px 10px;border-radius:8px;font-size:11.5px;border:1px solid #cbd5e1">
-    🟢 Dépanneur Libre &nbsp; 🟠 En mission &nbsp; 🔵 Garage/Pièces &nbsp; 🔴 Sinistre (Cliquez sur la carte)
-  </div>
+    <div class="card"><h2>🗺️ Carte Algérie (Cliquez = Point Sinistre)</h2><div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">
+  <button class="btn-sm btn-ok" onclick="setMapMode('2d')">🗺️ Carte 2D</button>
+  <button class="btn-sm" onclick="setMapMode('3d')">🏙️ Vue 3D</button>
+  <button class="btn-sm" onclick="setMapMode('sat')">🛰️ Satellite</button>
+  <button class="btn-sm" onclick="maPositionGPS()" style="background:#eff6ff;color:#0b5ed7;border-color:#bfdbfe">📍 Ma Position GPS</button>
+</div>
+<div id="map" style="height:460px;border-radius:12px;border:1px solid var(--border);overflow:hidden;position:relative"></div>
 </div></div>
     <div class="card"><h2>🚛 Flotte Dépanneurs GPS</h2><table><thead><tr><th>Wilaya</th><th>Chauffeur</th><th>Matricule</th><th>Gabarit</th><th>Statut</th><th>GPS</th></tr></thead><tbody id="tbDeps"></tbody></table></div>
     <div class="card">
@@ -172,46 +165,93 @@ const WILAYAS = [
 ["wilayaSel","ndWilaya","npWilaya"].forEach(id => {
   document.getElementById(id).innerHTML = WILAYAS.map(w => `<option value="${w[0]}" ${w[0]==="16 - Alger"?"selected":""}>${w[0]}</option>`).join('');
 });
-let map=null, sinistreMarker=null, dynamicLayers=null, lastData = {};
-function gpsToSvg(lat, lng) {
-  const x = 125 + ((lng - (-8.7)) / (12.0 - (-8.7))) * 490;
-  const y = 395 - ((lat - 19.0) / (37.2 - 19.0)) * 370;
-  return { x: Math.max(20, Math.min(780, x)), y: Math.max(20, Math.min(420, y)) };
-}
-function svgToGps(x, y) {
-  const lng = -8.7 + ((x - 125) / 490) * (12.0 - (-8.7));
-  const lat = 19.0 + ((395 - y) / 370) * (37.2 - 19.0);
-  return { lat: Math.max(19, Math.min(37.2, lat)).toFixed(4), lng: Math.max(-8.7, Math.min(12, lng)).toFixed(4) };
-}
-function updatePin(lat, lng) {
-  const p = gpsToSvg(lat, lng), pin = document.getElementById('dzPin');
-  if (pin) pin.innerHTML = `<circle cx="${p.x}" cy="${p.y}" r="8" fill="#dc2626" stroke="#fff" stroke-width="2"/><text x="${p.x}" y="${p.y-12}" fill="#dc2626" font-size="11" font-weight="800" text-anchor="middle">🚨 SINISTRE</text>`;
-}
-document.getElementById('dzSvg')?.addEventListener('click', e => {
-  const r = e.currentTarget.getBoundingClientRect();
-  const sx = ((e.clientX - r.left) / r.width) * 800, sy = ((e.clientY - r.top) / r.height) * 440;
-  const g = svgToGps(sx, sy);
-  document.getElementById('lat').value = g.lat; document.getElementById('lng').value = g.lng;
-  updatePin(parseFloat(g.lat), parseFloat(g.lng));
-}); try { map = L.map('map').setView([35.5, 3.2], 6);
-L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '© OpenStreetMap' }).addTo(map);
-sinistreMarker = L.marker([36.7667, 3.0333]).addTo(map).bindPopup("Point Sinistre");
-dynamicLayers = L.layerGroup().addTo(map);
+let lastData = {}, glMap = null, sinistreMarker = null, myMarker = null, fleetMarkers = [];
+const osmUrl = atob("aHR0cHM6Ly90aWxlLm9wZW5zdHJlZXRtYXAub3JnL3t6fS97eH0ve3l9LnBuZw==");
+const satUrl = atob("aHR0cHM6Ly9zZXJ2ZXIuYXJjZ2lzb25saW5lLmNvbS9BcmNHSVMvcmVzdC9zZXJ2aWNlcy9Xb3JsZF9JbWFnZXJ5L01hcFNlcnZlci90aWxlL3t6fS97eX0ve3h9");
 
+function initRealMap() {
+  glMap = new maplibregl.Map({
+    container: 'map',
+    center: [3.0333, 36.7667],
+    zoom: 12,
+    pitch: 0,
+    style: {
+      version: 8,
+      sources: {
+        osm: { type: 'raster', tiles: [osmUrl], tileSize: 256, attribution: '© OpenStreetMap' },
+        sat: { type: 'raster', tiles: [satUrl], tileSize: 256, attribution: '© Esri Satellite' }
+      },
+      layers: [
+        { id: 'osm-layer', type: 'raster', source: 'osm' },
+        { id: 'sat-layer', type: 'raster', source: 'sat', layout: { visibility: 'none' } }
+      ]
+    }
+  });
+  glMap.addControl(new maplibregl.NavigationControl(), 'top-right');
 
-} catch(e) { console.warn(e); }
+  const elSin = document.createElement('div');
+  elSin.innerHTML = '<div style="background:#dc2626;color:#fff;padding:4px 8px;border-radius:999px;font-size:11px;font-weight:800;box-shadow:0 2px 6px rgba(0,0,0,.35);border:2px solid #fff">🚨 Sinistre</div>';
+  sinistreMarker = new maplibregl.Marker({ element: elSin, draggable: true }).setLngLat([3.0333, 36.7667]).addTo(glMap);
+  sinistreMarker.on('dragend', () => {
+    const p = sinistreMarker.getLngLat();
+    document.getElementById('lat').value = p.lat.toFixed(5);
+    document.getElementById('lng').value = p.lng.toFixed(5);
+  });
+
+  glMap.on('click', e => {
+    const lat = e.lngLat.lat.toFixed(5), lng = e.lngLat.lng.toFixed(5);
+    document.getElementById('lat').value = lat;
+    document.getElementById('lng').value = lng;
+    sinistreMarker.setLngLat([lng, lat]);
+  });
+
+  maPositionGPS(true);
+}
+
+function setMapMode(mode) {
+  if (!glMap) return;
+  if (mode === 'sat') {
+    glMap.setLayoutProperty('sat-layer', 'visibility', 'visible');
+    glMap.easeTo({ pitch: 0, bearing: 0 });
+  } else if (mode === '3d') {
+    glMap.setLayoutProperty('sat-layer', 'visibility', 'none');
+    glMap.easeTo({ pitch: 58, bearing: -20, zoom: Math.max(glMap.getZoom(), 14) });
+  } else {
+    glMap.setLayoutProperty('sat-layer', 'visibility', 'none');
+    glMap.easeTo({ pitch: 0, bearing: 0 });
+  }
+}
+
+function maPositionGPS(silent) {
+  if (!navigator.geolocation) { if (!silent) alert("Géolocalisation non supportée sur ce navigateur."); return; }
+  navigator.geolocation.getCurrentPosition(pos => {
+    const lat = pos.coords.latitude, lng = pos.coords.longitude;
+    document.getElementById('lat').value = lat.toFixed(5);
+    document.getElementById('lng').value = lng.toFixed(5);
+    if (sinistreMarker) sinistreMarker.setLngLat([lng, lat]);
+    if (glMap) {
+      if (!myMarker) {
+        const elMe = document.createElement('div');
+        elMe.innerHTML = '<div style="background:#0b5ed7;color:#fff;padding:4px 8px;border-radius:999px;font-size:11px;font-weight:800;border:2px solid #fff;box-shadow:0 0 0 6px rgba(11,94,215,.25)">🔵 Ma Position</div>';
+        myMarker = new maplibregl.Marker({ element: elMe }).setLngLat([lng, lat]).addTo(glMap);
+      } else {
+        myMarker.setLngLat([lng, lat]);
+      }
+      glMap.flyTo({ center: [lng, lat], zoom: 13 });
+    }
+  }, () => { if (!silent) alert("Activez la localisation GPS dans votre navigateur."); }, { enableHighAccuracy: true });
+}
+
 function centrerWilaya() {
   const f = WILAYAS.find(w => w[0] === document.getElementById('wilayaSel').value);
-  if (f) { document.getElementById('lat').value = f[1]; document.getElementById('lng').value = f[2]; updatePin(f[1], f[2]); }
+  if (f) {
+    document.getElementById('lat').value = f[1];
+    document.getElementById('lng').value = f[2];
+    if (sinistreMarker) sinistreMarker.setLngLat([f[2], f[1]]);
+    if (glMap) glMap.flyTo({ center: [f[2], f[1]], zoom: 12 });
+  }
 }
-if (map) map.on('click', e => {
-  const lat = e.latlng.lat.toFixed(5), lng = e.latlng.lng.toFixed(5);
-  document.getElementById('lat').value = lat; document.getElementById('lng').value = lng; sinistreMarker.setLatLng([lat, lng]);
-});
-document.getElementById('plate').addEventListener('input', function(){
-  const d = this.value.replace(/\D/g,'').slice(0,11);
-  this.value = d.length>9 ? d.slice(0,6)+'-'+d.slice(6,9)+'-'+d.slice(9) : d.length>6 ? d.slice(0,6)+'-'+d.slice(6) : d;
-});
+window.addEventListener('load', initRealMap);
 function openModal(id){ document.getElementById(id).style.display='flex'; }
 function closeModal(id){ document.getElementById(id).style.display='none'; }
 
@@ -223,21 +263,21 @@ async function refresh() {
 function renderTables() {
   if (dynamicLayers) dynamicLayers.clearLayers();
     const deps = lastData.depanneurs || [], parts = lastData.partenaires || [], stocks = lastData.stocks || [], intervs = lastData.interventions || [];
-  const dzL = document.getElementById('dzLayers');
-  if (dzL) {
-    let svgItems = '';
-    parts.forEach(p => { const pt = gpsToSvg(p.Lat, p.Lng); svgItems += `<circle cx="${pt.x}" cy="${pt.y}" r="6" fill="#0b5ed7" stroke="#fff" stroke-width="1.5"><title>${p.Nom} (${p.Wilaya})</title></circle>`; });
-    deps.forEach(d => { const pt = gpsToSvg(d.Lat, d.Lng), c = d.Statut==='LIBRE'?'#16a34a':'#d97706'; svgItems += `<circle cx="${pt.x}" cy="${pt.y}" r="7" fill="${c}" stroke="#fff" stroke-width="2"/><text x="${pt.x}" y="${pt.y+18}" font-size="10" font-weight="700" fill="#0f172a" text-anchor="middle">${d.Wilaya.split(' - ')[1]||d.ID}</text>`; });
-    dzL.innerHTML = svgItems;
+    if (glMap) {
+    fleetMarkers.forEach(m => m.remove());
+    fleetMarkers = [];
+    parts.forEach(p => {
+      const el = document.createElement('div');
+      el.innerHTML = `<div style="background:#0284c7;color:#fff;padding:3px 7px;border-radius:8px;font-size:10.5px;font-weight:700;border:1.5px solid #fff;box-shadow:0 2px 5px rgba(0,0,0,.25)">🏥 ${p.Nom}</div>`;
+      fleetMarkers.push(new maplibregl.Marker({ element: el }).setLngLat([p.Lng, p.Lat]).addTo(glMap));
+    });
+    deps.forEach(d => {
+      const bg = d.Statut === 'LIBRE' ? '#16a34a' : '#d97706';
+      const el = document.createElement('div');
+      el.innerHTML = `<div style="background:${bg};color:#fff;padding:4px 8px;border-radius:999px;font-size:11px;font-weight:800;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.3)">🚛 ${d.Nom} (${d.Statut})</div>`;
+      fleetMarkers.push(new maplibregl.Marker({ element: el }).setLngLat([d.Lng, d.Lat]).addTo(glMap));
+    });
   }
-  document.getElementById('kLibre').textContent = deps.filter(d => d.Statut === 'LIBRE').length;
-  document.getElementById('kMission').textContent = intervs.filter(i => i.Statut === 'EN_COURS').length;
-  document.getElementById('kStock').textContent = stocks.reduce((a,b) => a + b.Quantite, 0);
-  document.getElementById('kCa').textContent = intervs.reduce((a,b) => a + b.TotalDA, 0).toLocaleString('fr-FR') + ' DA';
-  document.getElementById('nsPart').innerHTML = parts.map(p => `<option value="${p.ID}">${p.Nom} (${p.Wilaya})</option>`).join('');
-  document.getElementById('piecesList').innerHTML = [...new Set(stocks.map(s => s.Designation))].map(d => `<option value="${d}">`).join('');
-
-  if (map) parts.forEach(p => L.circleMarker([p.Lat, p.Lng], { radius: 8, color: '#0b5ed7', fillOpacity: 0.85 }).bindPopup(`<b>🏥 ${p.Nom}</b><br>${p.Wilaya}`).addTo(dynamicLayers || map));
   document.getElementById('tbDeps').innerHTML = deps.map(d => {
     if (map) L.circleMarker([d.Lat, d.Lng], { radius: 9, color: d.Statut === 'LIBRE' ? '#16a34a' : '#d97706', fillOpacity: 0.9 }).bindPopup(`<b>🚛 ${d.Nom}</b><br>${d.Wilaya}`).addTo(dynamicLayers || map);
     return `<tr><td><b>${d.Wilaya}</b></td><td>${d.Nom}<br><small>${d.Tel}</small></td><td>${d.Matricule}</td><td>${d.Gabarit}</td><td><span class="st st-${d.Statut}">${d.Statut}</span></td><td><button class="btn-sm" onclick="simGPS('${d.ID}',${d.Lat},${d.Lng})">📡 GPS</button></td></tr>`;
