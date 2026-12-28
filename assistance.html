@@ -192,7 +192,7 @@ function maPositionGPS(silent) {
         myMarker = new maplibregl.Marker({ element: elMe }).setLngLat([lng, lat]).addTo(glMap);
       } else myMarker.setLngLat([lng, lat]);
       glMap.flyTo({ center: [lng, lat], zoom: 13 });
-    }
+    } catch(e) {}
     renderTables();
   }, () => {}, { enableHighAccuracy: true });
 }
