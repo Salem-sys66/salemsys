@@ -122,7 +122,7 @@ const WILAYAS = [
   document.getElementById(id).innerHTML = WILAYAS.map(w => `<option value="${w[0]}" ${w[0]==="16 - Alger"?"selected":""}>${w[0]}</option>`).join('');
 });
 const map = L.map('map').setView([35.5, 3.2], 6);
-L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '© OpenStreetMap' }).addTo(map);
+L.tileLayer('https://openstreetmap.org/{z}/{x}/{y}.png', { attribution: '© OpenStreetMap' }).addTo(map);
 let sinistreMarker = L.marker([36.7667, 3.0333]).addTo(map).bindPopup("Point Sinistre");
 let dynamicLayers = L.layerGroup().addTo(map);
 let lastData = {};
