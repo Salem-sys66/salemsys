@@ -42,7 +42,7 @@
 </head>
 <body>
 <header>
-  <div class="brand">🛡️ SALEM-SYS ASSISTANCE ALGÉRIE <span class="pill" id="roleBadge">MULTI-COMPAGNIES • 58 WILAYAS</span></div>
+  <div class="brand"><svg width="32" height="34" viewBox="0 0 64 68" style="vertical-align:middle;flex-shrink:0"><path d="M32 3 L58 13 V33 C58 49 46 60 32 65 C18 60 6 49 6 33 V13 Z" fill="#16428b" stroke="#eab308" stroke-width="5" stroke-linejoin="round"/><text x="32" y="42" fill="#ffffff" font-family="Arial Black,Segoe UI,sans-serif" font-weight="900" font-size="24" text-anchor="middle" letter-spacing="-1">ZS</text><path d="M18 47 H46" stroke="#eab308" stroke-width="3" stroke-linecap="round"/></svg> SALEM-SYS ASSISTANCE ALGÉRIE <span class="pill" id="roleBadge">MULTI-COMPAGNIES • 58 WILAYAS</span></div>
   <div class="nav" style="display:flex;gap:7px;flex-wrap:wrap;align-items:center">
     <select id="sessionCompSel" onchange="changerSessionCompagnie()" style="background:#eff6ff;color:#0b5ed7;border-color:#bfdbfe;max-width:230px">
       <option value="SUPER_ADMIN">👑 SUPER ADMIN (Toutes)</option>
@@ -185,7 +185,7 @@ function maPositionGPS(silent) {
     const lat = pos.coords.latitude, lng = pos.coords.longitude;
     document.getElementById('lat').value = lat.toFixed(5); document.getElementById('lng').value = lng.toFixed(5); detecterWilayaParGPS(lat, lng);
     if (sinistreMarker) sinistreMarker.setLngLat([lng, lat]);
-    if (glMap) {
+    try { if (glMap) {
       if (!myMarker) {
         const elMe = document.createElement('div');
         elMe.innerHTML = '<div style="background:#0b5ed7;color:#fff;padding:4px 8px;border-radius:999px;font-size:11px;font-weight:800;border:2px solid #fff">🔵 Ma Position</div>';
@@ -293,7 +293,7 @@ function renderTables() {
   const activeDep = activeIv ? deps.find(d => d.ID === activeIv.DepanneurID) : nearestDep;
   if (activeDep) tracerCheminLePlusCourt(activeDep.Lng, activeDep.Lat, activeIv ? activeIv.Lng : sLng, activeIv ? activeIv.Lat : sLat);
 
-  if (glMap) {
+  try { if (glMap) {
     fleetMarkers.forEach(m => m.remove()); fleetMarkers = [];
     const curAg = ags.find(a => a.ID === document.getElementById('agSel').value) || ags[0] || { NomAgence: 'Agence Assurance', Lat: 36.7667, Lng: 3.0333 };
     const elAg = document.createElement('div');
@@ -330,7 +330,7 @@ function renderTables() {
     });
   }
 
-  document.getElementById('tbDeps').innerHTML = deps.map(d => `<tr><td><b>${d.Wilaya}</b></td><td>${d.Nom}<br><small>${d.Tel}</small></td><td>${d.Matricule}</td><td>${d.Gabarit}</td><td><span class="st st-${d.Statut}">${d.Statut}</span><br><small>GPS: ${d.UpdatedAt||'Actif'}</small></td><td style="display:flex;gap:4px"><button class="btn-sm btn-ok" onclick="simulerTrajetRoute('${d.ID}',${d.Lat},${d.Lng})">🛣️ Avancer</button><button class="btn-sm" onclick="simulerArretSuspect('${d.ID}',${d.Lat},${d.Lng})">⏸️ Stop</button></td></tr>`).join('');
+  } } catch(e) { console.warn(e); }`n  document.getElementById('tbDeps').innerHTML = deps.map(d => `<tr><td><b>${d.Wilaya}</b></td><td>${d.Nom}<br><small>${d.Tel}</small></td><td>${d.Matricule}</td><td>${d.Gabarit}</td><td><span class="st st-${d.Statut}">${d.Statut}</span><br><small>GPS: ${d.UpdatedAt||'Actif'}</small></td><td style="display:flex;gap:4px"><button class="btn-sm btn-ok" onclick="simulerTrajetRoute('${d.ID}',${d.Lat},${d.Lng})">🛣️ Avancer</button><button class="btn-sm" onclick="simulerArretSuspect('${d.ID}',${d.Lat},${d.Lng})">⏸️ Stop</button></td></tr>`).join('');
 
   const groups = {};
   stocks.forEach(s => { if (!groups[s.Categorie]) groups[s.Categorie] = { count: 0, qte: 0 }; groups[s.Categorie].count++; groups[s.Categorie].qte += s.Quantite; });
@@ -405,7 +405,7 @@ async function verifierSOSAssure() {
   } catch(e) {}
 }
 
-window.addEventListener('load', initRealMap);
+setTimeout(initRealMap, 200);
 refresh(); setInterval(refresh, 5000); setInterval(verifierSOSAssure, 4000);
 </script>
 </body>
