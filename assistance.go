@@ -17,13 +17,13 @@ var assistanceAppHTML []byte
 //go:embed assure.html
 var assureAppHTML []byte
 
-//go:embed chauffeur.html
-
 //go:embed maplibre-gl.css
 var maplibreCSS []byte
 
 //go:embed maplibre-gl.js
 var maplibreJS []byte
+
+//go:embed chauffeur.html
 var chauffeurAppHTML []byte
 
 func haversineKm(lat1, lon1, lat2, lon2 float64) float64 {
