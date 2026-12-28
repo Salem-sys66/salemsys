@@ -328,7 +328,6 @@ function renderTables() {
       el.innerHTML = `<div style="background:${bg};color:#fff;padding:4px 9px;border-radius:999px;font-size:11px;font-weight:800;border:${isBest?'3px solid #fef08a':'2px solid #fff'}">🚛 ${d.Nom} • ${badge}</div>`;
       fleetMarkers.push(new maplibregl.Marker({ element: el }).setLngLat([d.Lng, d.Lat]).addTo(glMap));
     });
-  }
 
   } } catch(e) { console.warn(e); }
   document.getElementById('tbDeps').innerHTML = deps.map(d => `<tr><td><b>${d.Wilaya}</b></td><td>${d.Nom}<br><small>${d.Tel}</small></td><td>${d.Matricule}</td><td>${d.Gabarit}</td><td><span class="st st-${d.Statut}">${d.Statut}</span><br><small>GPS: ${d.UpdatedAt||'Actif'}</small></td><td style="display:flex;gap:4px"><button class="btn-sm btn-ok" onclick="simulerTrajetRoute('${d.ID}',${d.Lat},${d.Lng})">🛣️ Avancer</button><button class="btn-sm" onclick="simulerArretSuspect('${d.ID}',${d.Lat},${d.Lng})">⏸️ Stop</button></td></tr>`).join('');
