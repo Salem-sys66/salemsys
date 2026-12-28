@@ -330,7 +330,8 @@ function renderTables() {
     });
   }
 
-  } } catch(e) { console.warn(e); }`n  document.getElementById('tbDeps').innerHTML = deps.map(d => `<tr><td><b>${d.Wilaya}</b></td><td>${d.Nom}<br><small>${d.Tel}</small></td><td>${d.Matricule}</td><td>${d.Gabarit}</td><td><span class="st st-${d.Statut}">${d.Statut}</span><br><small>GPS: ${d.UpdatedAt||'Actif'}</small></td><td style="display:flex;gap:4px"><button class="btn-sm btn-ok" onclick="simulerTrajetRoute('${d.ID}',${d.Lat},${d.Lng})">🛣️ Avancer</button><button class="btn-sm" onclick="simulerArretSuspect('${d.ID}',${d.Lat},${d.Lng})">⏸️ Stop</button></td></tr>`).join('');
+  } } catch(e) { console.warn(e); }
+  document.getElementById('tbDeps').innerHTML = deps.map(d => `<tr><td><b>${d.Wilaya}</b></td><td>${d.Nom}<br><small>${d.Tel}</small></td><td>${d.Matricule}</td><td>${d.Gabarit}</td><td><span class="st st-${d.Statut}">${d.Statut}</span><br><small>GPS: ${d.UpdatedAt||'Actif'}</small></td><td style="display:flex;gap:4px"><button class="btn-sm btn-ok" onclick="simulerTrajetRoute('${d.ID}',${d.Lat},${d.Lng})">🛣️ Avancer</button><button class="btn-sm" onclick="simulerArretSuspect('${d.ID}',${d.Lat},${d.Lng})">⏸️ Stop</button></td></tr>`).join('');
 
   const groups = {};
   stocks.forEach(s => { if (!groups[s.Categorie]) groups[s.Categorie] = { count: 0, qte: 0 }; groups[s.Categorie].count++; groups[s.Categorie].qte += s.Quantite; });
