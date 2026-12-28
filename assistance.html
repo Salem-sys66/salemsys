@@ -99,7 +99,7 @@
         <button class="btn-sm" onclick="setMapMode('3d')">🏙️ Vue 3D</button>
         <button class="btn-sm" onclick="setMapMode('sat')">🛰️ Satellite</button>
         <button class="btn-sm" onclick="maPositionGPS()" style="background:#eff6ff;color:#0b5ed7;border-color:#bfdbfe">📍 Ma Position GPS</button>
-        <span id="antiFraudBadge" class="pill" style="background:#dcfce7;color:#15803d">🛰️ Contrôle Itinéraire Actif</span>
+        <button id="btnLiveToggle" class="btn-sm" onclick="toggleLiveCamion()" style="background:#fef3c7;color:#b45309;border-color:#fde68a">▶️ Suivre Camion en Live</button><span id="antiFraudBadge" class="pill" style="background:#dcfce7;color:#15803d">🛰️ Contrôle Itinéraire Actif</span>
       </div>
       <div id="map"></div><div style="display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:#475569;margin-top:8px;padding:6px 10px;background:#f8fafc;border-radius:8px;border:1px solid #e2e8f0"><span>🏢 Agence Assurance</span><span>🚨 Véhicule Sinistré</span><span>🚛 Dépanneur (Vert=Libre / Bordure Or=Plus proche / Orange=Mission)</span><span>🏥 Garage / Stock Pièces</span></div>
     </div>
@@ -367,6 +367,54 @@ async function saveDepanneur() { const w = document.getElementById('ndWilaya').v
 async function savePartenaire() { const w = document.getElementById('npWilaya').value, f = WILAYAS.find(x => x[0]===w) || ["",36.75,3.04]; await fetch('/api/assistance/partenaire', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ wilaya:w, nom:document.getElementById('npNom').value, type:document.getElementById('npType').value, commune:document.getElementById('npCom').value, tel:document.getElementById('npTel').value, lat:parseFloat(document.getElementById('npLat').value)||f[1], lng:parseFloat(document.getElementById('npLng').value)||f[2] })}); closeModal('partModal'); refresh(); }
 async function saveStock() { await fetch('/api/assistance/stock', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ partenaire_id:document.getElementById('nsPart').value, categorie:document.getElementById('nsCat').value, ref:document.getElementById('nsRef').value, designation:document.getElementById('nsDes').value, vehicule:document.getElementById('nsVeh').value, prix_da:parseInt(document.getElementById('nsPrix').value)||0, quantite:parseInt(document.getElementById('nsQte').value)||1 })}); closeModal('stkModal'); refresh(); }
 
+let liveTimer = null, liveStep = 0;
+function toggleLiveCamion() {
+  const btn = document.getElementById('btnLiveToggle');
+  if (liveTimer) {
+    clearInterval(liveTimer);
+    liveTimer = null;
+    btn.textContent = '▶️ Suivre Camion en Live';
+    btn.style.background = '#fef3c7';
+    return;
+  }
+  const deps = lastData.depanneurs || [], intervs = lastData.interventions || [];
+  const activeIv = intervs.find(i => i.Statut === 'EN_COURS');
+  const dep = activeIv ? deps.find(d => d.ID === activeIv.DepanneurID) : deps[0];
+  if (!dep) { alert("Aucun camion disponible."); return; }
+
+  btn.textContent = '⏹️ Stopper Live';
+  btn.style.background = '#fecaca';
+  liveStep = 1;
+
+  liveTimer = setInterval(async () => {
+    const sLat = activeIv ? activeIv.Lat : (parseFloat(document.getElementById('lat').value) || 36.7667);
+    const sLng = activeIv ? activeIv.Lng : (parseFloat(document.getElementById('lng').value) || 3.0333);
+    let nLat, nLng;
+    if (lastRouteCoords && lastRouteCoords.length > 2) {
+      const idx = Math.min(lastRouteCoords.length - 1, Math.floor((liveStep / 12) * lastRouteCoords.length));
+      nLng = lastRouteCoords[idx][0];
+      nLat = lastRouteCoords[idx][1];
+    } else {
+      const ratio = Math.min(1, liveStep / 12);
+      nLat = dep.Lat + (sLat - dep.Lat) * ratio;
+      nLng = dep.Lng + (sLng - dep.Lng) * ratio;
+    }
+    await fetch('/api/assistance/maj-gps', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ depanneur_id: dep.ID, lat: nLat, lng: nLng })
+    });
+    await refresh();
+    if (glMap) glMap.easeTo({ center: [nLng, nLat], duration: 800 });
+    liveStep++;
+    if (liveStep > 12 || distanceKm(nLat, nLng, sLat, sLng) < 0.08) {
+      clearInterval(liveTimer);
+      liveTimer = null;
+      btn.textContent = '✅ Camion Arrivé sur Place';
+      btn.style.background = '#dcfce7';
+    }
+  }, 1500);
+}
 async function simulerTrajetRoute(id, lat, lng) {
   const sLat = parseFloat(document.getElementById('lat').value) || 36.7667, sLng = parseFloat(document.getElementById('lng').value) || 3.0333;
   let nLat = lat + (sLat - lat) * 0.25, nLng = lng + (sLng - lng) * 0.25;
