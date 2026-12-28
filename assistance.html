@@ -293,7 +293,7 @@ function renderTables() {
   const activeDep = activeIv ? deps.find(d => d.ID === activeIv.DepanneurID) : nearestDep;
   if (activeDep) tracerCheminLePlusCourt(activeDep.Lng, activeDep.Lat, activeIv ? activeIv.Lng : sLng, activeIv ? activeIv.Lat : sLat);
 
-  try { if (glMap) {
+  if (glMap) {
     fleetMarkers.forEach(m => m.remove()); fleetMarkers = [];
     const curAg = ags.find(a => a.ID === document.getElementById('agSel').value) || ags[0] || { NomAgence: 'Agence Assurance', Lat: 36.7667, Lng: 3.0333 };
     const elAg = document.createElement('div');
