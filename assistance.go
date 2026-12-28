@@ -18,6 +18,12 @@ var assistanceAppHTML []byte
 var assureAppHTML []byte
 
 //go:embed chauffeur.html
+
+//go:embed maplibre-gl.css
+var maplibreCSS []byte
+
+//go:embed maplibre-gl.js
+var maplibreJS []byte
 var chauffeurAppHTML []byte
 
 func haversineKm(lat1, lon1, lat2, lon2 float64) float64 {
@@ -203,7 +209,9 @@ mux.HandleFunc("/assure", func(w http.ResponseWriter, r *http.Request) {
 w.Header().Set("Content-Type", "text/html; charset=utf-8")
 _, _ = w.Write(assureAppHTML)
 })
-mux.HandleFunc("/chauffeur", func(w http.ResponseWriter, r *http.Request) {
+mux.HandleFunc("/maplibre-gl.css", func(w http.ResponseWriter, r *http.Request) { w.Header().Set("Content-Type", "text/css; charset=utf-8"); _, _ = w.Write(maplibreCSS) })
+	mux.HandleFunc("/maplibre-gl.js", func(w http.ResponseWriter, r *http.Request) { w.Header().Set("Content-Type", "application/javascript; charset=utf-8"); _, _ = w.Write(maplibreJS) })
+	mux.HandleFunc("/chauffeur", func(w http.ResponseWriter, r *http.Request) {
 w.Header().Set("Content-Type", "text/html; charset=utf-8")
 _, _ = w.Write(chauffeurAppHTML)
 })
