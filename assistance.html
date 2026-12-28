@@ -14,7 +14,7 @@
   .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:17px;color:var(--brand)}
   .pill{background:#eff6ff;color:var(--brand);padding:3px 9px;border-radius:999px;font-size:11.5px;font-weight:700}
   .nav a,.nav button{text-decoration:none;color:var(--ink);font-weight:600;font-size:13px;padding:7px 11px;border:1px solid var(--border);border-radius:8px;background:#fff;cursor:pointer}
-  .grid{display:grid;grid-template-columns:460px 1fr;gap:16px;padding:16px;max-width:1760px;margin:auto}
+  .grid{display:grid;grid-template-columns:530px 1fr;gap:16px;padding:16px;max-width:1800px;margin:auto}
   @media(max-width:1024px){.grid{grid-template-columns:1fr}}
   .card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:15px;box-shadow:0 2px 8px rgba(15,23,42,.04);margin-bottom:15px}
   h2{margin:0 0 10px;font-size:15px;display:flex;align-items:center;justify-content:space-between}
@@ -37,14 +37,14 @@
   .kpi span{font-size:11.5px;color:var(--muted)}
   .modal{display:none;position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:9999;align-items:center;justify-content:center;padding:16px}
   .sheet{background:#fff;max-width:660px;width:100%;border-radius:12px;padding:22px}
-  @media print{body *{visibility:hidden}#bonModal,#bonModal *{visibility:visible}#bonModal{position:static;background:#fff;padding:0}.no-print{display:none!important}}
+  @media print{@page{size:A4;margin:12mm}body{background:#fff}.nav,header,.grid,#depModal,#partModal,#stkModal,.no-print{display:none!important}#bonModal{display:block!important;position:static!important;background:#fff!important;padding:0!important}.sheet{box-shadow:none!important;max-width:100%!important;padding:0!important}}
 </style>
 </head>
 <body>
 <header>
   <div class="brand">🛡️ SALEM-SYS ASSISTANCE ALGÉRIE <span class="pill">58 WILAYAS • TOUTES PIÈCES</span></div>
   <div class="nav" style="display:flex;gap:7px;flex-wrap:wrap">
-    <button onclick="openModal('depModal')">+ Dépanneur</button>
+    <button onclick="resetFlotte()" style="background:#fef3c7;border-color:#fde68a">🔄 Libérer Flotte</button><button onclick="openModal('depModal')">+ Dépanneur</button>
     <button onclick="openModal('partModal')">+ Garage / Magasin</button>
     <button onclick="openModal('stkModal')">+ Pièce Stock</button>
     <a href="/chauffeur" target="_blank">📱 Terminal Chauffeur</a>
@@ -81,7 +81,7 @@
     <div class="card">
       <h2>📦 Stock Pièces National</h2>
       <input id="searchStock" placeholder="Filtrer pièce, véhicule, catégorie..." oninput="renderTables()" style="margin-bottom:8px">
-      <div><table style="table-layout:fixed;word-wrap:break-word"><thead><tr><th>Cat.</th><th>Pièce</th><th>Centre</th><th>Prix</th><th>Qté</th></tr></thead><tbody id="tbStock"></tbody></table></div>
+      <div><table><thead><tr><th>Cat.</th><th>Pièce</th><th>Centre</th><th>Prix</th><th>Qté</th></tr></thead><tbody id="tbStock"></tbody></table></div>
     </div>
   </div>
   <div>
@@ -168,7 +168,7 @@ function renderTables() {
   const q = (document.getElementById('searchStock').value || '').toLowerCase();
   document.getElementById('tbStock').innerHTML = stocks.filter(s => !q || (s.Designation+s.Vehicule+s.Categorie).toLowerCase().includes(q)).map(s => {
     const p = pMap[s.PartenaireID];
-    return `<tr><td><span class="pill">${s.Categorie}</span></td><td><b>${s.Designation}</b><br><small>${s.Vehicule}</small></td><td>${p ? p.Nom + '<br><small>' + p.Wilaya + '</small>' : s.PartenaireID}</td><td>${s.PrixDA.toLocaleString('fr-FR')} DA</td><td><b>${s.Quantite}</b></td></tr>`;
+    return `<tr><td style="white-space:nowrap"><span class="pill">${s.Categorie}</span></td><td><b>${s.Designation}</b><br><small>${s.Vehicule}</small></td><td>${p ? p.Nom + '<br><small>' + p.Wilaya + '</small>' : s.PartenaireID}</td><td>${s.PrixDA.toLocaleString('fr-FR')} DA</td><td><b>${s.Quantite}</b></td></tr>`;
   }).join('');
 
   document.getElementById('tbInterv').innerHTML = intervs.map(iv => `<tr>
@@ -212,7 +212,7 @@ async function simGPS(id, lat, lng) {
   await fetch('/api/assistance/maj-gps', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ depanneur_id: id, lat: lat + (Math.random()-0.5)*0.008, lng: lng + (Math.random()-0.5)*0.008 }) });
   refresh();
 }
-async function cloturer(id) {
+async function resetFlotte(){ await fetch("/api/assistance/reset-flotte",{method:"POST"}); refresh(); }`nasync function cloturer(id) {
   await fetch('/api/assistance/cloturer', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ intervention_id: id }) });
   alert("Mission clôturée ! Dossier transféré vers Expert Auto DZ."); refresh();
 }
@@ -221,7 +221,7 @@ function ouvrirBon(id) {
   const p = (lastData.partenaires || []).find(x => x.ID === iv.PartenaireID);
   const d = (lastData.depanneurs || []).find(x => x.ID === iv.DepanneurID);
   document.getElementById('bCode').textContent = 'N° ' + iv.Code;
-  document.getElementById('bonBody').innerHTML = `<p><b>Wilaya :</b> ${iv.Wilaya} • <b>Assuré :</b> ${iv.AssureNom} (${iv.AssureTel})<br><b>Véhicule :</b> ${iv.Modele} — <b>${iv.Matricule}</b> • <b>Sinistre :</b> ${iv.TypeSinistre}</p><hr><p><b>Dépanneur :</b> ${d ? d.Nom + ' (' + d.Matricule + ')' : iv.DepanneurID}<br><b>Centre / Garage :</b> ${p ? p.Nom + ' — ' + p.Wilaya : iv.PartenaireID}</p><table><thead><tr><th>Désignation</th><th>Détail</th><th>Montant</th></tr></thead><tbody><tr><td>Forfait remorquage</td><td>Conventionné</td><td>${iv.ForfaitBase.toLocaleString('fr-FR')} DA</td></tr><tr><td>Frais kilométriques</td><td>${iv.DistanceKm} km × 150 DA</td><td>${iv.CoutKm.toLocaleString('fr-FR')} DA</td></tr><tr><td>Pièce (${iv.Piece || 'Aucune'})</td><td>Stock bloqué</td><td>${iv.CoutPiece.toLocaleString('fr-FR')} DA</td></tr><tr><td colspan="2"><b>TOTAL PRISE EN CHARGE</b></td><td><b>${iv.TotalDA.toLocaleString('fr-FR')} DA</b></td></tr></tbody></table>`;
+  document.getElementById('bonBody').innerHTML = `<p><b>Wilaya :</b> ${iv.Wilaya} • <b>Assuré :</b> ${iv.AssureNom} (${iv.AssureTel})<br><b>Véhicule :</b> ${iv.Modele} — <b>${iv.Matricule}</b> • <b>Sinistre :</b> ${iv.TypeSinistre}</p><hr><p><b>Dépanneur :</b> ${d ? d.Nom + ' (' + d.Matricule + ')' : iv.DepanneurID}<br><b>Centre / Garage :</b> ${p ? p.Nom + ' — ' + p.Wilaya : iv.PartenaireID}</p><table><thead><tr><th>Désignation</th><th>Détail</th><th>Montant</th></tr></thead><tbody><tr><td>Forfait remorquage</td><td>Conventionné</td><td>${iv.ForfaitBase.toLocaleString('fr-FR')} DA</td></tr><tr><td>Frais kilométriques</td><td>${iv.DistanceKm} km × 150 DA</td><td>${iv.CoutKm.toLocaleString('fr-FR')} DA</td></tr><tr><td>Pièce (${iv.Piece || 'Aucune'})</td><td>Stock bloqué</td><td>${iv.CoutPiece.toLocaleString('fr-FR')} DA</td></tr><tr><td colspan="2"><b>TOTAL PRISE EN CHARGE</b></td><td><b>${iv.TotalDA.toLocaleString('fr-FR')} DA</b></td></tr></tbody></table><div style="display:flex;justify-content:space-between;margin-top:36px;padding-top:12px;border-top:1px dashed #cbd5e1;font-size:12.5px"><span><b>Signature Chauffeur / Garage :</b></span><span><b>Cachet & Visa Agence Assurance :</b></span></div>`;
   openModal('bonModal');
 }
 refresh(); setInterval(refresh, 5000);
