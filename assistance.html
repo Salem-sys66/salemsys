@@ -132,7 +132,7 @@ function centrerWilaya() {
   const f = WILAYAS.find(w => w[0] === document.getElementById('wilayaSel').value);
   if (f) { document.getElementById('lat').value = f[1]; document.getElementById('lng').value = f[2]; sinistreMarker.setLatLng([f[1], f[2]]); map.setView([f[1], f[2]], 12); }
 }
-map.on('click', e => {
+if (map) map.on('click', e => {
   const lat = e.latlng.lat.toFixed(5), lng = e.latlng.lng.toFixed(5);
   document.getElementById('lat').value = lat; document.getElementById('lng').value = lng; sinistreMarker.setLatLng([lat, lng]);
 });
