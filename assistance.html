@@ -257,7 +257,8 @@ async function simGPS(id, lat, lng) {
   await fetch('/api/assistance/maj-gps', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ depanneur_id: id, lat: lat + (Math.random()-0.5)*0.008, lng: lng + (Math.random()-0.5)*0.008 }) });
   refresh();
 }
-async function resetFlotte(){ await fetch("/api/assistance/reset-flotte",{method:"POST"}); refresh(); }`nasync function cloturer(id) {
+async function resetFlotte(){ await fetch("/api/assistance/reset-flotte",{method:"POST"}); refresh(); }
+async function cloturer(id) {
   await fetch('/api/assistance/cloturer', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ intervention_id: id }) });
   alert("Mission clôturée ! Dossier transféré vers Expert Auto DZ."); refresh();
 }
