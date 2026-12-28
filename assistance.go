@@ -16,6 +16,7 @@ var assistanceAppHTML []byte
 
 //go:embed assure.html
 var assureAppHTML []byte
+
 //go:embed chauffeur.html
 var chauffeurAppHTML []byte
 
@@ -32,10 +33,20 @@ return math.Round(R*c*100) / 100
 
 func (a *application) ensureAssistanceTables(ctx context.Context) error {
 queries := []string{
+`CREATE TABLE IF NOT EXISTS compagnies_assurance (
+id TEXT PRIMARY KEY,
+code TEXT NOT NULL,
+nom TEXT NOT NULL,
+forfait_urbain_da BIGINT NOT NULL DEFAULT 3500,
+tarif_km_da BIGINT NOT NULL DEFAULT 150
+)`,
 `CREATE TABLE IF NOT EXISTS agences_assurance (
 id TEXT PRIMARY KEY,
+compagnie_id TEXT NOT NULL DEFAULT 'COMP-SAA',
 compagnie TEXT NOT NULL,
+code_agence TEXT NOT NULL DEFAULT '1601',
 nom_agence TEXT NOT NULL,
+adresse TEXT NOT NULL DEFAULT '',
 wilaya TEXT NOT NULL DEFAULT '16 - Alger',
 commune TEXT NOT NULL,
 lat DOUBLE PRECISION NOT NULL,
@@ -76,7 +87,8 @@ quantite INT NOT NULL DEFAULT 0
 `CREATE TABLE IF NOT EXISTS interventions (
 id TEXT PRIMARY KEY,
 code_mission TEXT NOT NULL,
-agence_id TEXT NOT NULL DEFAULT 'AG-DZ-01',
+compagnie_id TEXT NOT NULL DEFAULT 'COMP-SAA',
+agence_id TEXT NOT NULL DEFAULT 'AG-SAA-DRARIA',
 wilaya TEXT NOT NULL DEFAULT '16 - Alger',
 assure_nom TEXT NOT NULL,
 assure_tel TEXT NOT NULL,
@@ -95,16 +107,23 @@ cout_km BIGINT NOT NULL DEFAULT 0,
 cout_piece BIGINT NOT NULL DEFAULT 0,
 total_da BIGINT NOT NULL DEFAULT 3500,
 statut TEXT NOT NULL DEFAULT 'EN_COURS',
+trace_gps_json TEXT NOT NULL DEFAULT '[]',
 photos_avant_json TEXT NOT NULL DEFAULT '[]',
 photos_apres_json TEXT NOT NULL DEFAULT '[]',
 expert_synced BOOLEAN NOT NULL DEFAULT FALSE,
 created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 )`,
-		"ALTER TABLE depanneurs ADD COLUMN IF NOT EXISTS wilaya TEXT NOT NULL DEFAULT '16 - Alger'",
-		"ALTER TABLE partenaires_auto ADD COLUMN IF NOT EXISTS wilaya TEXT NOT NULL DEFAULT '16 - Alger'",
-		"ALTER TABLE stock_pieces ADD COLUMN IF NOT EXISTS categorie TEXT NOT NULL DEFAULT 'Carrosserie'",
-		"CREATE TABLE IF NOT EXISTS sos_assures (id TEXT PRIMARY KEY, assure_nom TEXT, assure_tel TEXT, matricule TEXT, modele TEXT, type_sinistre TEXT, gabarit TEXT, lat DOUBLE PRECISION, lng DOUBLE PRECISION, statut TEXT DEFAULT 'EN_ATTENTE', created_at TIMESTAMPTZ DEFAULT NOW())",
-		"ALTER TABLE interventions ADD COLUMN IF NOT EXISTS wilaya TEXT NOT NULL DEFAULT '16 - Alger'",
+"ALTER TABLE agences_assurance ADD COLUMN IF NOT EXISTS compagnie_id TEXT NOT NULL DEFAULT 'COMP-SAA'",
+"ALTER TABLE agences_assurance ADD COLUMN IF NOT EXISTS wilaya TEXT NOT NULL DEFAULT '16 - Alger'",
+"ALTER TABLE agences_assurance ADD COLUMN IF NOT EXISTS code_agence TEXT NOT NULL DEFAULT '1601'",
+"ALTER TABLE agences_assurance ADD COLUMN IF NOT EXISTS adresse TEXT NOT NULL DEFAULT ''",
+"ALTER TABLE depanneurs ADD COLUMN IF NOT EXISTS wilaya TEXT NOT NULL DEFAULT '16 - Alger'",
+"ALTER TABLE partenaires_auto ADD COLUMN IF NOT EXISTS wilaya TEXT NOT NULL DEFAULT '16 - Alger'",
+"ALTER TABLE stock_pieces ADD COLUMN IF NOT EXISTS categorie TEXT NOT NULL DEFAULT 'Carrosserie'",
+"ALTER TABLE interventions ADD COLUMN IF NOT EXISTS compagnie_id TEXT NOT NULL DEFAULT 'COMP-SAA'",
+"ALTER TABLE interventions ADD COLUMN IF NOT EXISTS wilaya TEXT NOT NULL DEFAULT '16 - Alger'",
+"ALTER TABLE interventions ADD COLUMN IF NOT EXISTS trace_gps_json TEXT NOT NULL DEFAULT '[]'",
+"CREATE TABLE IF NOT EXISTS sos_assures (id TEXT PRIMARY KEY, assure_nom TEXT, assure_tel TEXT, matricule TEXT, modele TEXT, type_sinistre TEXT, gabarit TEXT, lat DOUBLE PRECISION, lng DOUBLE PRECISION, statut TEXT DEFAULT 'EN_ATTENTE', created_at TIMESTAMPTZ DEFAULT NOW())",
 }
 for _, q := range queries {
 if _, err := a.db.ExecContext(ctx, q); err != nil {
@@ -112,19 +131,42 @@ return err
 }
 }
 
+var cntComp int
+if err := a.db.QueryRowContext(ctx, `SELECT COUNT(*) FROM compagnies_assurance`).Scan(&cntComp); err == nil && cntComp == 0 {
+compSeeds := []string{
+`INSERT INTO compagnies_assurance (id, code, nom, forfait_urbain_da, tarif_km_da) VALUES
+('COMP-CIAR', 'CIAR', 'CIAR Assurances', 3800, 160),
+('COMP-SAA', 'SAA', 'SAA (Société Algérienne des Assurances)', 3500, 150),
+('COMP-ALLIANCE', 'ALLIANCE', 'Alliance Assurances', 3600, 155),
+('COMP-CAAR', 'CAAR', 'CAAR Assurances', 3500, 150),
+('COMP-TRUST', 'TRUST', 'Trust Algeria Assurances', 3700, 155),
+('COMP-GIG', 'GIG', 'GIG Algeria', 3750, 160)`,
+`INSERT INTO agences_assurance (id, compagnie_id, compagnie, code_agence, nom_agence, adresse, wilaya, commune, lat, lng) VALUES
+('AG-CIAR-ELBIAR', 'COMP-CIAR', 'CIAR', '1601', 'Agence N° 1601 — CIAR El Biar', '14 Boulevard Mohamed V, El Biar, Alger', '16 - Alger', 'El Biar', 36.7667, 3.0333),
+('AG-SAA-BIRKHADEM', 'COMP-SAA', 'SAA', '1630', 'Agence N° 1630 — SAA Birkhadem', 'Rue des Frères Bouadou, Centre Birkhadem, Alger', '16 - Alger', 'Birkhadem', 36.7150, 3.0500),
+('AG-SAA-DRARIA', 'COMP-SAA', 'SAA', '1614', 'Agence N° 1614 — SAA Draria', 'Route Nationale N° 36, Draria, Alger', '16 - Alger', 'Draria', 36.7155, 3.0010),
+('AG-ALL-HYDRA', 'COMP-ALLIANCE', 'ALLIANCE', '1622', 'Agence N° 1622 — Alliance Hydra', '28 Rue Yahia Mazouni, Hydra, Alger', '16 - Alger', 'Hydra', 36.7465, 3.0395),
+('AG-CAAR-ORAN', 'COMP-CAAR', 'CAAR', '3102', 'Agence N° 3102 — CAAR Oran', '12 Boulevard de la Soummam, Oran', '31 - Oran', 'Oran Centre', 35.6971, -0.6308),
+('AG-TRUST-CST', 'COMP-TRUST', 'TRUST', '2504', 'Agence N° 2504 — Trust Constantine', 'Avenue Aouati Mostefa, Constantine', '25 - Constantine', 'Constantine', 36.3650, 6.6147)`,
+}
+for _, s := range compSeeds {
+_, _ = a.db.ExecContext(ctx, s)
+}
+}
+
 var cnt int
 if err := a.db.QueryRowContext(ctx, `SELECT COUNT(*) FROM depanneurs`).Scan(&cnt); err == nil && cnt == 0 {
 seeds := []string{
 `INSERT INTO depanneurs (id, nom_chauffeur, telephone, matricule, wilaya, gabarit, statut, lat, lng) VALUES
-('DEP-16-01', 'Karim Benali', '0550 12 34 56', '114829-116-16', '16 - Alger', 'Plateau', 'LIBRE', 36.7667, 3.0333),
-('DEP-16-02', 'Sofiane Khelifi', '0770 88 22 11', '075320-115-16', '16 - Alger', 'Grue', 'LIBRE', 36.7485, 3.0415),
+('DEP-16-01', 'Karim Benali', '0550 12 34 56', '114829-116-16', '16 - Alger', 'Plateau', 'LIBRE', 36.7580, 3.0380),
+('DEP-16-02', 'Sofiane Khelifi', '0770 88 22 11', '075320-115-16', '16 - Alger', 'Grue', 'LIBRE', 36.7250, 3.0450),
 ('DEP-31-01', 'Mourad Belkacem', '0661 33 44 55', '084210-118-31', '31 - Oran', 'Plateau', 'LIBRE', 35.6971, -0.6308),
 ('DEP-25-01', 'Hichem Boudiaf', '0554 77 88 99', '091120-117-25', '25 - Constantine', 'Plateau', 'LIBRE', 36.3650, 6.6147),
 ('DEP-19-01', 'Adel Zerrouki', '0772 19 28 37', '102345-120-19', '19 - Sétif', 'Grue', 'LIBRE', 36.1898, 5.4108),
 ('DEP-23-01', 'Nabil Hamdi', '0662 91 82 73', '065432-116-23', '23 - Annaba', 'Plateau', 'LIBRE', 36.9000, 7.7667)`,
 `INSERT INTO partenaires_auto (id, nom, type_partenaire, wilaya, commune, telephone, lat, lng) VALUES
 ('PART-16-01', 'Centre Multi-Pièces & Vitrage El Biar', 'Garage & Pièces', '16 - Alger', 'El Biar', '023 45 12 10', 36.7640, 3.0365),
-('PART-16-02', 'Carrosserie & Mécanique Hydra', 'Garage Agréé', '16 - Alger', 'Hydra', '023 60 88 44', 36.7460, 3.0390),
+('PART-16-02', 'Carrosserie & Mécanique Birkhadem', 'Garage Agréé', '16 - Alger', 'Birkhadem', '023 54 88 44', 36.7180, 3.0520),
 ('PART-31-01', 'Oran Auto Pièces & Vitrage Es-Sénia', 'Magasin & Garage', '31 - Oran', 'Es-Sénia', '041 51 22 33', 35.6500, -0.6167),
 ('PART-25-01', 'Est Pièces Auto & Carrosserie', 'Garage & Pièces', '25 - Constantine', 'El Khroub', '031 96 44 12', 36.2633, 6.6936),
 ('PART-19-01', 'Hauts-Plateaux Auto Service', 'Garage Agréé', '19 - Sétif', 'Sétif Centre', '036 84 11 22', 36.1910, 5.4080)`,
@@ -154,9 +196,11 @@ mux.HandleFunc("/demo-assistance", func(w http.ResponseWriter, r *http.Request) 
 w.Header().Set("Content-Type", "text/html; charset=utf-8")
 _, _ = w.Write(assistanceAppHTML)
 })
-mux.HandleFunc("/assure", func(w http.ResponseWriter, r *http.Request) { w.Header().Set("Content-Type", "text/html; charset=utf-8"); _, _ = w.Write(assureAppHTML) })
-	mux.HandleFunc("/api/assistance/sos-assure", a.handleAssistanceSOS)
-	mux.HandleFunc("/chauffeur", func(w http.ResponseWriter, r *http.Request) {
+mux.HandleFunc("/assure", func(w http.ResponseWriter, r *http.Request) {
+w.Header().Set("Content-Type", "text/html; charset=utf-8")
+_, _ = w.Write(assureAppHTML)
+})
+mux.HandleFunc("/chauffeur", func(w http.ResponseWriter, r *http.Request) {
 w.Header().Set("Content-Type", "text/html; charset=utf-8")
 _, _ = w.Write(chauffeurAppHTML)
 })
@@ -166,10 +210,15 @@ mux.HandleFunc("/api/assistance/dispatch", a.handleAssistanceDispatch)
 mux.HandleFunc("/api/assistance/maj-gps", a.handleAssistanceMajGPS)
 mux.HandleFunc("/api/assistance/photos", a.handleAssistancePhotos)
 mux.HandleFunc("/api/assistance/cloturer", a.handleAssistanceCloturer)
-	mux.HandleFunc("/api/assistance/reset-flotte", func(w http.ResponseWriter, r *http.Request) { _, _ = a.db.ExecContext(r.Context(), `UPDATE depanneurs SET statut = 'LIBRE'`); writeJSON(w, 200, map[string]bool{"ok": true}) })
+mux.HandleFunc("/api/assistance/reset-flotte", func(w http.ResponseWriter, r *http.Request) {
+_, _ = a.db.ExecContext(r.Context(), `UPDATE depanneurs SET statut = 'LIBRE'`)
+writeJSON(w, 200, map[string]bool{"ok": true})
+})
+mux.HandleFunc("/api/assistance/agence", a.handleAssistanceAddAgence)
 mux.HandleFunc("/api/assistance/depanneur", a.handleAssistanceAddDepanneur)
 mux.HandleFunc("/api/assistance/partenaire", a.handleAssistanceAddPartenaire)
 mux.HandleFunc("/api/assistance/stock", a.handleAssistanceAddStock)
+mux.HandleFunc("/api/assistance/sos-assure", a.handleAssistanceSOS)
 }
 
 func (a *application) handleAssistanceEtatFlotte(w http.ResponseWriter, r *http.Request) {
@@ -178,18 +227,52 @@ if err := a.ensureAssistanceTables(ctx); err != nil {
 writeJSON(w, 500, map[string]string{"error": err.Error()})
 return
 }
+compFilter := strings.TrimSpace(r.URL.Query().Get("compagnie_id"))
+
+type Comp struct {
+ID, Code, Nom          string
+ForfaitUrbain, TarifKm int64
+}
+var comps []Comp
+rc, err := a.db.QueryContext(ctx, `SELECT id, code, nom, forfait_urbain_da, tarif_km_da FROM compagnies_assurance ORDER BY code`)
+if err == nil {
+defer rc.Close()
+for rc.Next() {
+var c Comp
+if rc.Scan(&c.ID, &c.Code, &c.Nom, &c.ForfaitUrbain, &c.TarifKm) == nil {
+comps = append(comps, c)
+}
+}
+}
+
+type Agence struct {
+ID, CompagnieID, Compagnie, CodeAgence, NomAgence, Adresse, Wilaya, Commune string
+Lat, Lng                                                                    float64
+}
+var agences []Agence
+ra, err := a.db.QueryContext(ctx, `SELECT id, compagnie_id, compagnie, code_agence, nom_agence, adresse, wilaya, commune, lat, lng FROM agences_assurance ORDER BY compagnie, code_agence`)
+if err == nil {
+defer ra.Close()
+for ra.Next() {
+var ag Agence
+if ra.Scan(&ag.ID, &ag.CompagnieID, &ag.Compagnie, &ag.CodeAgence, &ag.NomAgence, &ag.Adresse, &ag.Wilaya, &ag.Commune, &ag.Lat, &ag.Lng) == nil {
+agences = append(agences, ag)
+}
+}
+}
 
 type Dep struct {
 ID, Nom, Tel, Matricule, Wilaya, Gabarit, Statut string
 Lat, Lng                                         float64
+UpdatedAt                                        string
 }
 var deps []Dep
-rows, err := a.db.QueryContext(ctx, `SELECT id, nom_chauffeur, telephone, matricule, wilaya, gabarit, statut, lat, lng FROM depanneurs ORDER BY wilaya, id`)
+rows, err := a.db.QueryContext(ctx, `SELECT id, nom_chauffeur, telephone, matricule, wilaya, gabarit, statut, lat, lng, TO_CHAR(updated_at, 'HH24:MI:SS') FROM depanneurs ORDER BY wilaya, id`)
 if err == nil {
 defer rows.Close()
 for rows.Next() {
 var d Dep
-if rows.Scan(&d.ID, &d.Nom, &d.Tel, &d.Matricule, &d.Wilaya, &d.Gabarit, &d.Statut, &d.Lat, &d.Lng) == nil {
+if rows.Scan(&d.ID, &d.Nom, &d.Tel, &d.Matricule, &d.Wilaya, &d.Gabarit, &d.Statut, &d.Lat, &d.Lng, &d.UpdatedAt) == nil {
 deps = append(deps, d)
 }
 }
@@ -229,26 +312,35 @@ stocks = append(stocks, s)
 }
 
 type Interv struct {
-ID, Code, Wilaya, AssureNom, AssureTel, Matricule, Modele, TypeSinistre, Gabarit, Piece string
-Lat, Lng, DistanceKm                                                                   float64
-DepanneurID, PartenaireID, Statut                                                      string
-ForfaitBase, CoutKm, CoutPiece, TotalDA                                                int64
-PhotosAvant, PhotosApres                                                               string
-ExpertSynced                                                                           bool
+ID, Code, CompagnieID, AgenceID, Wilaya, AssureNom, AssureTel, Matricule, Modele, TypeSinistre, Gabarit, Piece string
+Lat, Lng, DistanceKm                                                                                          float64
+DepanneurID, PartenaireID, Statut, TraceGPS                                                                   string
+ForfaitBase, CoutKm, CoutPiece, TotalDA                                                                       int64
+ExpertSynced                                                                                                  bool
 }
 var intervs []Interv
-r4, err := a.db.QueryContext(ctx, `SELECT id, code_mission, wilaya, assure_nom, assure_tel, matricule_vehicule, vehicule_modele, type_sinistre, gabarit_requis, piece_demandee, sinistre_lat, sinistre_lng, depanneur_id, partenaire_id, distance_km, forfait_base, cout_km, cout_piece, total_da, statut, photos_avant_json, photos_apres_json, expert_synced FROM interventions ORDER BY created_at DESC LIMIT 50`)
+qInterv := `SELECT id, code_mission, compagnie_id, agence_id, wilaya, assure_nom, assure_tel, matricule_vehicule, vehicule_modele, type_sinistre, gabarit_requis, piece_demandee, sinistre_lat, sinistre_lng, depanneur_id, partenaire_id, distance_km, forfait_base, cout_km, cout_piece, total_da, statut, trace_gps_json, expert_synced FROM interventions`
+var args []any
+if compFilter != "" && compFilter != "SUPER_ADMIN" {
+qInterv += ` WHERE compagnie_id = $1`
+args = append(args, compFilter)
+}
+qInterv += ` ORDER BY created_at DESC LIMIT 50`
+
+r4, err := a.db.QueryContext(ctx, qInterv, args...)
 if err == nil {
 defer r4.Close()
 for r4.Next() {
 var iv Interv
-if r4.Scan(&iv.ID, &iv.Code, &iv.Wilaya, &iv.AssureNom, &iv.AssureTel, &iv.Matricule, &iv.Modele, &iv.TypeSinistre, &iv.Gabarit, &iv.Piece, &iv.Lat, &iv.Lng, &iv.DepanneurID, &iv.PartenaireID, &iv.DistanceKm, &iv.ForfaitBase, &iv.CoutKm, &iv.CoutPiece, &iv.TotalDA, &iv.Statut, &iv.PhotosAvant, &iv.PhotosApres, &iv.ExpertSynced) == nil {
+if r4.Scan(&iv.ID, &iv.Code, &iv.CompagnieID, &iv.AgenceID, &iv.Wilaya, &iv.AssureNom, &iv.AssureTel, &iv.Matricule, &iv.Modele, &iv.TypeSinistre, &iv.Gabarit, &iv.Piece, &iv.Lat, &iv.Lng, &iv.DepanneurID, &iv.PartenaireID, &iv.DistanceKm, &iv.ForfaitBase, &iv.CoutKm, &iv.CoutPiece, &iv.TotalDA, &iv.Statut, &iv.TraceGPS, &iv.ExpertSynced) == nil {
 intervs = append(intervs, iv)
 }
 }
 }
 
 writeJSON(w, 200, map[string]any{
+"compagnies":    comps,
+"agences":       agences,
 "depanneurs":    deps,
 "partenaires":   parts,
 "stocks":        stocks,
@@ -265,6 +357,8 @@ ctx := r.Context()
 _ = a.ensureAssistanceTables(ctx)
 
 var req struct {
+CompagnieID  string  `json:"compagnie_id"`
+AgenceID     string  `json:"agence_id"`
 Wilaya       string  `json:"wilaya"`
 AssureNom    string  `json:"assure_nom"`
 AssureTel    string  `json:"assure_tel"`
@@ -275,6 +369,7 @@ Gabarit      string  `json:"gabarit"`
 Piece        string  `json:"piece"`
 Lat          float64 `json:"lat"`
 Lng          float64 `json:"lng"`
+RouteKm      float64 `json:"route_km"`
 }
 if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 writeJSON(w, 400, map[string]string{"error": "Données invalides"})
@@ -286,8 +381,18 @@ req.Gabarit = "Plateau"
 if req.Wilaya == "" {
 req.Wilaya = "16 - Alger"
 }
+if req.CompagnieID == "" || req.CompagnieID == "SUPER_ADMIN" {
+req.CompagnieID = "COMP-CIAR"
+}
+if req.AgenceID == "" {
+req.AgenceID = "AG-CIAR-ELBIAR"
+}
 
-// 1. Sélection automatique du dépanneur libre le plus proche (sur tout le territoire national)
+var forfaitBase int64 = 3500
+var tarifKm int64 = 150
+var compCode string = "ASSUR"
+_ = a.db.QueryRowContext(ctx, `SELECT code, forfait_urbain_da, tarif_km_da FROM compagnies_assurance WHERE id = $1`, req.CompagnieID).Scan(&compCode, &forfaitBase, &tarifKm)
+
 rows, err := a.db.QueryContext(ctx, `SELECT id, lat, lng FROM depanneurs WHERE statut = 'LIBRE' AND gabarit = $1`, req.Gabarit)
 if err != nil {
 writeJSON(w, 500, map[string]string{"error": err.Error()})
@@ -297,6 +402,7 @@ defer rows.Close()
 
 bestDepID := ""
 bestDist := 999999.0
+var startLat, startLng float64
 for rows.Next() {
 var id string
 var lat, lng float64
@@ -305,6 +411,8 @@ d := haversineKm(req.Lat, req.Lng, lat, lng)
 if d < bestDist {
 bestDist = d
 bestDepID = id
+startLat = lat
+startLng = lng
 }
 }
 }
@@ -312,8 +420,10 @@ if bestDepID == "" {
 writeJSON(w, 409, map[string]string{"error": "Aucun dépanneur libre disponible pour le gabarit " + req.Gabarit})
 return
 }
+if req.RouteKm > 0 {
+bestDist = math.Round(req.RouteKm*100) / 100
+}
 
-// 2. Smart Routing vers le garage/magasin le plus proche ayant la pièce demandée (toutes catégories)
 bestPartID := ""
 var coutPiece int64
 pieceQ := strings.TrimSpace(req.Piece)
@@ -347,8 +457,6 @@ _, _ = a.db.ExecContext(ctx, `UPDATE stock_pieces SET quantite = quantite - 1 WH
 }
 }
 }
-
-// Si aucune pièce spécifique ou pièce non trouvée, orienter vers le garage partenaire le plus proche
 if bestPartID == "" {
 rPart, err := a.db.QueryContext(ctx, `SELECT id, lat, lng FROM partenaires_auto`)
 if err == nil {
@@ -368,17 +476,17 @@ bestPartID = pID
 }
 }
 
-var forfaitBase int64 = 3500
-coutKm := int64(math.Round(bestDist * 150))
+coutKm := int64(math.Round(bestDist * float64(tarifKm)))
 totalDA := forfaitBase + coutKm + coutPiece
+initTrace := fmt.Sprintf(`[[%.6f,%.6f]]`, startLng, startLat)
 
 missionID := fmt.Sprintf("INT-%d", time.Now().UnixMilli())
-codeMission := fmt.Sprintf("DZ-%s", time.Now().Format("150405"))
+codeMission := fmt.Sprintf("%s-%s", compCode, time.Now().Format("150405"))
 
 _, err = a.db.ExecContext(ctx, `
-INSERT INTO interventions (id, code_mission, wilaya, assure_nom, assure_tel, matricule_vehicule, vehicule_modele, type_sinistre, gabarit_requis, piece_demandee, sinistre_lat, sinistre_lng, depanneur_id, partenaire_id, distance_km, forfait_base, cout_km, cout_piece, total_da, statut)
-VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,'EN_COURS')
-`, missionID, codeMission, req.Wilaya, req.AssureNom, req.AssureTel, req.Matricule, req.Modele, req.TypeSinistre, req.Gabarit, req.Piece, req.Lat, req.Lng, bestDepID, bestPartID, bestDist, forfaitBase, coutKm, coutPiece, totalDA)
+INSERT INTO interventions (id, code_mission, compagnie_id, agence_id, wilaya, assure_nom, assure_tel, matricule_vehicule, vehicule_modele, type_sinistre, gabarit_requis, piece_demandee, sinistre_lat, sinistre_lng, depanneur_id, partenaire_id, distance_km, forfait_base, cout_km, cout_piece, total_da, statut, trace_gps_json)
+VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,'EN_COURS',$22)
+`, missionID, codeMission, req.CompagnieID, req.AgenceID, req.Wilaya, req.AssureNom, req.AssureTel, req.Matricule, req.Modele, req.TypeSinistre, req.Gabarit, req.Piece, req.Lat, req.Lng, bestDepID, bestPartID, bestDist, forfaitBase, coutKm, coutPiece, totalDA, initTrace)
 if err != nil {
 writeJSON(w, 500, map[string]string{"error": err.Error()})
 return
@@ -395,6 +503,38 @@ writeJSON(w, 200, map[string]any{
 "distance_km":   bestDist,
 "total_da":      totalDA,
 })
+}
+
+func (a *application) handleAssistanceAddAgence(w http.ResponseWriter, r *http.Request) {
+if r.Method != http.MethodPost {
+methodNotAllowed(w, "POST")
+return
+}
+var req struct {
+CompagnieID string  `json:"compagnie_id"`
+CodeAgence  string  `json:"code_agence"`
+NomAgence   string  `json:"nom_agence"`
+Adresse     string  `json:"adresse"`
+Wilaya      string  `json:"wilaya"`
+Commune     string  `json:"commune"`
+Lat         float64 `json:"lat"`
+Lng         float64 `json:"lng"`
+}
+if err := json.NewDecoder(r.Body).Decode(&req); err != nil || req.CodeAgence == "" {
+writeJSON(w, 400, map[string]string{"error": "Numéro d'agence requis"})
+return
+}
+var compCode string = "ASSUR"
+_ = a.db.QueryRowContext(r.Context(), `SELECT code FROM compagnies_assurance WHERE id = $1`, req.CompagnieID).Scan(&compCode)
+fullNom := fmt.Sprintf("Agence N° %s — %s %s", strings.TrimSpace(req.CodeAgence), compCode, strings.TrimSpace(req.NomAgence))
+id := fmt.Sprintf("AG-%s-%d", compCode, time.Now().UnixMilli()%100000)
+_, err := a.db.ExecContext(r.Context(), `INSERT INTO agences_assurance (id, compagnie_id, compagnie, code_agence, nom_agence, adresse, wilaya, commune, lat, lng) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)`,
+id, req.CompagnieID, compCode, req.CodeAgence, fullNom, req.Adresse, req.Wilaya, req.Commune, req.Lat, req.Lng)
+if err != nil {
+writeJSON(w, 500, map[string]string{"error": err.Error()})
+return
+}
+writeJSON(w, 200, map[string]any{"ok": true, "id": id})
 }
 
 func (a *application) handleAssistanceAddDepanneur(w http.ResponseWriter, r *http.Request) {
@@ -486,6 +626,7 @@ if r.Method != http.MethodPost {
 methodNotAllowed(w, "POST")
 return
 }
+ctx := r.Context()
 var req struct {
 DepanneurID string  `json:"depanneur_id"`
 Lat         float64 `json:"lat"`
@@ -495,11 +636,23 @@ if err := json.NewDecoder(r.Body).Decode(&req); err != nil || req.DepanneurID ==
 writeJSON(w, 400, map[string]string{"error": "Paramètres GPS invalides"})
 return
 }
-_, err := a.db.ExecContext(r.Context(), `UPDATE depanneurs SET lat = $1, lng = $2, updated_at = NOW() WHERE id = $3`, req.Lat, req.Lng, req.DepanneurID)
+_, err := a.db.ExecContext(ctx, `UPDATE depanneurs SET lat = $1, lng = $2, updated_at = NOW() WHERE id = $3`, req.Lat, req.Lng, req.DepanneurID)
 if err != nil {
 writeJSON(w, 500, map[string]string{"error": err.Error()})
 return
 }
+
+// Enregistrer la trace GPS reelle sur la mission en cours de ce depanneur (Anti-fraude / controle itineraire)
+var intervID, traceStr string
+if err := a.db.QueryRowContext(ctx, `SELECT id, trace_gps_json FROM interventions WHERE depanneur_id = $1 AND statut = 'EN_COURS' ORDER BY created_at DESC LIMIT 1`, req.DepanneurID).Scan(&intervID, &traceStr); err == nil && intervID != "" {
+var pts [][]float64
+_ = json.Unmarshal([]byte(traceStr), &pts)
+pts = append(pts, []float64{req.Lng, req.Lat})
+if b, err := json.Marshal(pts); err == nil {
+_, _ = a.db.ExecContext(ctx, `UPDATE interventions SET trace_gps_json = $1 WHERE id = $2`, string(b), intervID)
+}
+}
+
 writeJSON(w, 200, map[string]bool{"ok": true})
 }
 
@@ -541,16 +694,19 @@ writeJSON(w, 400, map[string]string{"error": "ID intervention requis"})
 return
 }
 
-var depID, code, wilaya, assure, matricule, modele, typeSin string
+var depID, compID, code, wilaya, assure, matricule, modele, typeSin string
 var totalDA int64
 err := a.db.QueryRowContext(ctx, `
-SELECT depanneur_id, code_mission, wilaya, assure_nom, matricule_vehicule, vehicule_modele, type_sinistre, total_da
+SELECT depanneur_id, compagnie_id, code_mission, wilaya, assure_nom, matricule_vehicule, vehicule_modele, type_sinistre, total_da
 FROM interventions WHERE id = $1
-`, req.InterventionID).Scan(&depID, &code, &wilaya, &assure, &matricule, &modele, &typeSin, &totalDA)
+`, req.InterventionID).Scan(&depID, &compID, &code, &wilaya, &assure, &matricule, &modele, &typeSin, &totalDA)
 if err != nil {
 writeJSON(w, 404, map[string]string{"error": "Intervention introuvable"})
 return
 }
+
+var compNom string = compID
+_ = a.db.QueryRowContext(ctx, `SELECT nom FROM compagnies_assurance WHERE id = $1`, compID).Scan(&compNom)
 
 _, _ = a.db.ExecContext(ctx, `UPDATE interventions SET statut = 'TERMINEE', expert_synced = TRUE WHERE id = $1`, req.InterventionID)
 if depID != "" {
@@ -559,17 +715,18 @@ _, _ = a.db.ExecContext(ctx, `UPDATE depanneurs SET statut = 'LIBRE', updated_at
 
 var accID string
 if err := a.db.QueryRowContext(ctx, `SELECT id FROM expert_auto_accounts LIMIT 1`).Scan(&accID); err == nil && accID != "" {
-payload := fmt.Sprintf(`{"fields":{"f_caseNo":"%s","f_status":"Nouveau","f_insured":"%s","f_plate":"%s","f_brand":"%s","f_place":"%s","f_insurer":"Assurance Assistance DZ","f_obs":"Importé depuis Salem-Sys Assistance [%s] (%s - %d DA)"}}`,
-code, assure, matricule, modele, wilaya, wilaya, typeSin, totalDA)
+payload := fmt.Sprintf(`{"fields":{"f_caseNo":"%s","f_status":"Nouveau","f_insured":"%s","f_plate":"%s","f_brand":"%s","f_place":"%s","f_insurer":"%s","f_obs":"Importé depuis Salem-Sys Assistance [%s - %s] (%s - %d DA)"}}`,
+code, assure, matricule, modele, wilaya, compNom, compNom, wilaya, typeSin, totalDA)
 _, _ = a.db.ExecContext(ctx, `
 INSERT INTO expert_auto_dossiers (id, account_id, claim_no, insurer, plate, vehicle, total_brut, total_net, payload_json)
-VALUES ($1, $2, $3, 'Assurance Assistance DZ', $4, $5, $6, $6, $7)
+VALUES ($1, $2, $3, $4, $5, $6, $7, $7, $8)
 ON CONFLICT (id) DO NOTHING
-`, "EA-"+req.InterventionID, accID, code, matricule, modele, totalDA, payload)
+`, "EA-"+req.InterventionID, accID, code, compNom, matricule, modele, totalDA, payload)
 }
 
 writeJSON(w, 200, map[string]any{"ok": true, "expert_synced": true})
 }
+
 func (a *application) handleAssistanceSOS(w http.ResponseWriter, r *http.Request) {
 ctx := r.Context()
 _ = a.ensureAssistanceTables(ctx)
