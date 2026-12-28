@@ -158,9 +158,9 @@ function renderTables() {
   document.getElementById('nsPart').innerHTML = parts.map(p => `<option value="${p.ID}">${p.Nom} (${p.Wilaya})</option>`).join('');
   document.getElementById('piecesList').innerHTML = [...new Set(stocks.map(s => s.Designation))].map(d => `<option value="${d}">`).join('');
 
-  parts.forEach(p => L.circleMarker([p.Lat, p.Lng], { radius: 8, color: '#0b5ed7', fillOpacity: 0.85 }).bindPopup(`<b>🏥 ${p.Nom}</b><br>${p.Wilaya}`).addTo(dynamicLayers || map));
+  if (map) parts.forEach(p => L.circleMarker([p.Lat, p.Lng], { radius: 8, color: '#0b5ed7', fillOpacity: 0.85 }).bindPopup(`<b>🏥 ${p.Nom}</b><br>${p.Wilaya}`).addTo(dynamicLayers || map));
   document.getElementById('tbDeps').innerHTML = deps.map(d => {
-    L.circleMarker([d.Lat, d.Lng], { radius: 9, color: d.Statut === 'LIBRE' ? '#16a34a' : '#d97706', fillOpacity: 0.9 }).bindPopup(`<b>🚛 ${d.Nom}</b><br>${d.Wilaya}`).addTo(dynamicLayers || map);
+    if (map) L.circleMarker([d.Lat, d.Lng], { radius: 9, color: d.Statut === 'LIBRE' ? '#16a34a' : '#d97706', fillOpacity: 0.9 }).bindPopup(`<b>🚛 ${d.Nom}</b><br>${d.Wilaya}`).addTo(dynamicLayers || map);
     return `<tr><td><b>${d.Wilaya}</b></td><td>${d.Nom}<br><small>${d.Tel}</small></td><td>${d.Matricule}</td><td>${d.Gabarit}</td><td><span class="st st-${d.Statut}">${d.Statut}</span></td><td><button class="btn-sm" onclick="simGPS('${d.ID}',${d.Lat},${d.Lng})">📡 GPS</button></td></tr>`;
   }).join('');
 
