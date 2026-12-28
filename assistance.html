@@ -98,7 +98,7 @@
         <button class="btn-sm btn-ok" onclick="setMapMode('2d')">🗺️ Carte 2D</button>
         <button class="btn-sm" onclick="setMapMode('3d')">🏙️ Vue 3D</button>
         <button class="btn-sm" onclick="setMapMode('sat')">🛰️ Satellite</button>
-        <button class="btn-sm" onclick="maPositionGPS()" style="background:#eff6ff;color:#0b5ed7;border-color:#bfdbfe">📍 Ma Position GPS</button>
+        <button class="btn-sm" onclick="recentrerCarte()" style="background:#f1f5f9;color:#0f172a">🎯 Recentrer</button><button class="btn-sm" onclick="maPositionGPS()" style="background:#eff6ff;color:#0b5ed7;border-color:#bfdbfe">📍 Ma Position GPS</button>
         <button id="btnLiveToggle" class="btn-sm" onclick="toggleLiveCamion()" style="background:#fef3c7;color:#b45309;border-color:#fde68a">▶️ Suivre Camion en Live</button><span id="antiFraudBadge" class="pill" style="background:#dcfce7;color:#15803d">🛰️ Contrôle Itinéraire Actif</span>
       </div>
       <div id="map"></div><div style="display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:#475569;margin-top:8px;padding:6px 10px;background:#f8fafc;border-radius:8px;border:1px solid #e2e8f0"><span>🏢 Agence Assurance</span><span>🚨 Véhicule Sinistré</span><span>🚛 Dépanneur (Vert=Libre / Bordure Or=Plus proche / Orange=Mission)</span><span>🏥 Garage / Stock Pièces</span></div>
@@ -166,6 +166,16 @@ function initRealMap() {
   maPositionGPS(true);
 }
 
+function recentrerCarte() {
+  if (!glMap) return;
+  const sLat = parseFloat(document.getElementById('lat').value) || 36.7667;
+  const sLng = parseFloat(document.getElementById('lng').value) || 3.0333;
+  const bounds = new maplibregl.LngLatBounds([sLng, sLat], [sLng, sLat]);
+  const wSel = document.getElementById('wilayaSel').value;
+  (lastData.depanneurs || []).filter(d => d.Wilaya === wSel).forEach(d => bounds.extend([d.Lng, d.Lat]));
+  (lastData.agences || []).filter(a => a.Wilaya === wSel).forEach(a => bounds.extend([a.Lng, a.Lat]));
+  glMap.fitBounds(bounds, { padding: 70, maxZoom: 14 });
+}
 function setMapMode(mode) {
   if (!glMap) return;
   if (mode === 'sat') { glMap.setLayoutProperty('sat-layer', 'visibility', 'visible'); glMap.easeTo({ pitch: 0, bearing: 0 }); }
@@ -289,7 +299,7 @@ function renderTables() {
   let nearestId = '', minD = 999999, nearestDep = null;
   deps.filter(d => d.Statut === 'LIBRE' && d.Gabarit === gabReq).forEach(d => { const dist = distanceKm(sLat, sLng, d.Lat, d.Lng); if (dist < minD) { minD = dist; nearestId = d.ID; nearestDep = d; } });
 
-  const activeIv = intervs.find(i => i.Statut === 'EN_COURS');
+  const wCur = document.getElementById('wilayaSel').value; const activeIv = intervs.find(i => i.Statut === 'EN_COURS' && i.Wilaya === wCur);
   const activeDep = activeIv ? deps.find(d => d.ID === activeIv.DepanneurID) : nearestDep;
   if (activeDep) tracerCheminLePlusCourt(activeDep.Lng, activeDep.Lat, activeIv ? activeIv.Lng : sLng, activeIv ? activeIv.Lat : sLat);
 
@@ -378,7 +388,7 @@ function toggleLiveCamion() {
     return;
   }
   const deps = lastData.depanneurs || [], intervs = lastData.interventions || [];
-  const activeIv = intervs.find(i => i.Statut === 'EN_COURS');
+  const wCur = document.getElementById('wilayaSel').value; const activeIv = intervs.find(i => i.Statut === 'EN_COURS' && i.Wilaya === wCur);
   const dep = activeIv ? deps.find(d => d.ID === activeIv.DepanneurID) : deps[0];
   if (!dep) { alert("Aucun camion disponible."); return; }
 
