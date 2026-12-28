@@ -37,7 +37,7 @@
   .kpi span{font-size:11.5px;color:var(--muted)}
   .modal{display:none;position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:9999;align-items:center;justify-content:center;padding:16px}
   .sheet{background:#fff;max-width:660px;width:100%;border-radius:12px;padding:22px}
-  @media print{@page{size:A4;margin:12mm}body{background:#fff}.nav,header,.grid,#depModal,#partModal,#stkModal,.no-print{display:none!important}#bonModal{display:block!important;position:static!important;background:#fff!important;padding:0!important}.sheet{box-shadow:none!important;max-width:100%!important;padding:0!important}}
+  @media print{@page{size:A4;margin:0}body{background:#fff;margin:0}.nav,header,.grid,#depModal,#partModal,#stkModal,#catModal,#misModal,.no-print{display:none!important}#bonModal{display:block!important;position:static!important;background:#fff!important;padding:18mm!important}.sheet{box-shadow:none!important;max-width:100%!important;padding:0!important}.pdf-footer{position:fixed;bottom:10mm;left:0;right:0;text-align:center;font-size:11.5px;color:#475569;border-top:1px solid #cbd5e1;padding-top:6px}}
 </style>
 </head>
 <body>
@@ -110,7 +110,27 @@
     </div>
     <div class="card"><h2>🗺️ Carte Algérie (Cliquez = Point Sinistre)</h2><div id="map"></div></div>
     <div class="card"><h2>🚛 Flotte Dépanneurs GPS</h2><table><thead><tr><th>Wilaya</th><th>Chauffeur</th><th>Matricule</th><th>Gabarit</th><th>Statut</th><th>GPS</th></tr></thead><tbody id="tbDeps"></tbody></table></div>
-    <div class="card"><h2>📋 Missions & Lien Expert Auto</h2><table><thead><tr><th>Mission</th><th>Assuré / Véhicule</th><th>Camion → Garage</th><th>Dist.</th><th>Total DA</th><th>Statut</th><th>Actions</th></tr></thead><tbody id="tbInterv"></tbody></table></div>
+    <div class="card">
+  <h2>📋 Missions &amp; Lien Expert Auto (Synthèse)</h2>
+  <table>
+    <thead><tr><th>Statut Missions</th><th>Nombre</th><th>Total Prise en Charge</th><th>Action</th></tr></thead>
+    <tbody id="tbIntervSummary"></tbody>
+  </table>
+</div>
+<div id="misModal" class="modal">
+  <div class="sheet" style="max-width:920px">
+    <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border);padding-bottom:8px">
+      <h3 id="misTitle" style="margin:0;color:var(--brand)">📋 Détail des Missions d'Assistance</h3>
+      <button class="btn-sm" onclick="closeModal('misModal')">Fermer</button>
+    </div>
+    <div style="max-height:420px;overflow:auto;margin-top:10px">
+      <table>
+        <thead><tr><th>Mission</th><th>Assuré / Véhicule</th><th>Camion → Garage</th><th>Dist.</th><th>Total DA</th><th>Statut</th><th>Actions</th></tr></thead>
+        <tbody id="tbInterv"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
   </div>
 </div>
 <div id="bonModal" class="modal"><div class="sheet"><div style="display:flex;justify-content:space-between;border-bottom:2px solid #0b5ed7;padding-bottom:8px"><h3 style="margin:0;color:#0b5ed7">BON DE PRISE EN CHARGE — ASSISTANCE DZ</h3><strong id="bCode"></strong></div><div id="bonBody" style="margin-top:12px;font-size:13.5px;line-height:1.6"></div><div class="no-print" style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px"><button class="btn-sm" onclick="closeModal('bonModal')">Fermer</button><button class="btn-sm btn-ok" onclick="window.print()">🖨️ Imprimer PDF</button></div></div></div>
@@ -197,7 +217,25 @@ function renderTables() {
     </tr>`).join('');
   document.getElementById('tbStock').innerHTML = rowsCat + (stocks.length ? `<tr><td><b>Tout le stock</b></td><td>${stocks.length} réf.</td><td><b>${stocks.reduce((a,b)=>a+b.Quantite,0)} pcs</b></td><td><button class="btn-sm btn-ok" onclick="ouvrirCatalogue('TOUT')">Tout voir</button></td></tr>` : '');
 
-  document.getElementById('tbInterv').innerHTML = intervs.map(iv => `<tr>
+    const enCours = intervs.filter(i => i.Statut === 'EN_COURS');
+  const terminees = intervs.filter(i => i.Statut !== 'EN_COURS');
+  document.getElementById('tbIntervSummary').innerHTML = `
+    <tr><td><span class="st st-EN_COURS">Missions en cours</span></td><td><b>${enCours.length}</b></td><td>${enCours.reduce((a,b)=>a+b.TotalDA,0).toLocaleString('fr-FR')} DA</td><td><button class="btn-sm" onclick="ouvrirMissions('EN_COURS')">📂 Ouvrir</button></td></tr>
+    <tr><td><span class="st st-TERMINEE">Clôturées (Expert Auto)</span></td><td><b>${terminees.length}</b></td><td>${terminees.reduce((a,b)=>a+b.TotalDA,0).toLocaleString('fr-FR')} DA</td><td><button class="btn-sm" onclick="ouvrirMissions('TERMINEE')">📂 Ouvrir</button></td></tr>
+    <tr><td><b>Toutes les missions</b></td><td><b>${intervs.length}</b></td><td><b>${intervs.reduce((a,b)=>a+b.TotalDA,0).toLocaleString('fr-FR')} DA</b></td><td><button class="btn-sm btn-ok" onclick="ouvrirMissions('TOUT')">Tout voir</button></td></tr>`;
+  renderMissionsRows(currentMisFilter);
+}
+let currentMisFilter = 'TOUT';
+function ouvrirMissions(st) {
+  currentMisFilter = st;
+  document.getElementById('misTitle').textContent = st === 'EN_COURS' ? '📋 Missions en Cours' : st === 'TERMINEE' ? '📋 Missions Clôturées & Synchronisées Expert Auto' : '📋 Toutes les Missions d\'Assistance';
+  renderMissionsRows(st);
+  openModal('misModal');
+}
+function renderMissionsRows(st) {
+  const parts = lastData.partenaires || [], intervs = lastData.interventions || [];
+  const pMap = Object.fromEntries(parts.map(p => [p.ID, p]));
+  document.getElementById('tbInterv').innerHTML = intervs.filter(iv => st === 'TOUT' || iv.Statut === st).map(iv => `<tr>
     <td><b>${iv.Code}</b><br><small>${iv.Wilaya}</small></td>
     <td>${iv.AssureNom}<br><small>${iv.Matricule} • ${iv.Modele}</small></td>
     <td>${iv.DepanneurID} → ${pMap[iv.PartenaireID]?.Nom || iv.PartenaireID}</td>
@@ -267,7 +305,7 @@ function ouvrirBon(id) {
   const p = (lastData.partenaires || []).find(x => x.ID === iv.PartenaireID);
   const d = (lastData.depanneurs || []).find(x => x.ID === iv.DepanneurID);
   document.getElementById('bCode').textContent = 'N° ' + iv.Code;
-  document.getElementById('bonBody').innerHTML = `<p><b>Wilaya :</b> ${iv.Wilaya} • <b>Assuré :</b> ${iv.AssureNom} (${iv.AssureTel})<br><b>Véhicule :</b> ${iv.Modele} — <b>${iv.Matricule}</b> • <b>Sinistre :</b> ${iv.TypeSinistre}</p><hr><p><b>Dépanneur :</b> ${d ? d.Nom + ' (' + d.Matricule + ')' : iv.DepanneurID}<br><b>Centre / Garage :</b> ${p ? p.Nom + ' — ' + p.Wilaya : iv.PartenaireID}</p><table><thead><tr><th>Désignation</th><th>Détail</th><th>Montant</th></tr></thead><tbody><tr><td>Forfait remorquage</td><td>Conventionné</td><td>${iv.ForfaitBase.toLocaleString('fr-FR')} DA</td></tr><tr><td>Frais kilométriques</td><td>${iv.DistanceKm} km × 150 DA</td><td>${iv.CoutKm.toLocaleString('fr-FR')} DA</td></tr><tr><td>Pièce (${iv.Piece || 'Aucune'})</td><td>Stock bloqué</td><td>${iv.CoutPiece.toLocaleString('fr-FR')} DA</td></tr><tr><td colspan="2"><b>TOTAL PRISE EN CHARGE</b></td><td><b>${iv.TotalDA.toLocaleString('fr-FR')} DA</b></td></tr></tbody></table><div style="display:flex;justify-content:space-between;margin-top:36px;padding-top:12px;border-top:1px dashed #cbd5e1;font-size:12.5px"><span><b>Signature Chauffeur / Garage :</b></span><span><b>Cachet & Visa Agence Assurance :</b></span></div>`;
+  document.getElementById('bonBody').innerHTML = `<p><b>Wilaya :</b> ${iv.Wilaya} • <b>Assuré :</b> ${iv.AssureNom} (${iv.AssureTel})<br><b>Véhicule :</b> ${iv.Modele} — <b>${iv.Matricule}</b> • <b>Sinistre :</b> ${iv.TypeSinistre}</p><hr><p><b>Dépanneur :</b> ${d ? d.Nom + ' (' + d.Matricule + ')' : iv.DepanneurID}<br><b>Centre / Garage :</b> ${p ? p.Nom + ' — ' + p.Wilaya : iv.PartenaireID}</p><table><thead><tr><th>Désignation</th><th>Détail</th><th>Montant</th></tr></thead><tbody><tr><td>Forfait remorquage</td><td>Conventionné</td><td>${iv.ForfaitBase.toLocaleString('fr-FR')} DA</td></tr><tr><td>Frais kilométriques</td><td>${iv.DistanceKm} km × 150 DA</td><td>${iv.CoutKm.toLocaleString('fr-FR')} DA</td></tr><tr><td>Pièce (${iv.Piece || 'Aucune'})</td><td>Stock bloqué</td><td>${iv.CoutPiece.toLocaleString('fr-FR')} DA</td></tr><tr><td colspan="2"><b>TOTAL PRISE EN CHARGE</b></td><td><b>${iv.TotalDA.toLocaleString('fr-FR')} DA</b></td></tr></tbody></table><div style="display:flex;justify-content:space-between;margin-top:36px;padding-top:12px;border-top:1px dashed #cbd5e1;font-size:12.5px"><span><b>Signature Chauffeur / Garage :</b></span><span><b>Cachet & Visa Agence Assurance :</b></span></div><div class="pdf-footer">© 2026 SalemSys-Éditeur de logiciels métiers &amp; plateformes SaaS</div>`;
   openModal('bonModal');
 }
 refresh(); setInterval(refresh, 5000);
