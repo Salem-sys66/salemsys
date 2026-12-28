@@ -338,7 +338,8 @@ function renderTables() {
       const el = document.createElement('div');
       el.innerHTML = `<div style="background:${bg};color:#fff;padding:4px 9px;border-radius:999px;font-size:11px;font-weight:800;border:${isBest?'3px solid #fef08a':'2px solid #fff'};box-shadow:0 2px 8px rgba(0,0,0,.35)">🚛 ${d.Nom} • ${badge}</div>`;
       fleetMarkers.push(new maplibregl.Marker({ element: el }).setLngLat([d.Lng, d.Lat]).addTo(glMap));
-      return;
+    });
+    if (false) { deps.forEach(d => {
       const bg = d.Statut === 'LIBRE' ? '#16a34a' : '#d97706';
       const el = document.createElement('div');
       el.innerHTML = `<div style="background:${bg};color:#fff;padding:4px 8px;border-radius:999px;font-size:11px;font-weight:800;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.3)">🚛 ${d.Nom} (${d.Statut})</div>`;

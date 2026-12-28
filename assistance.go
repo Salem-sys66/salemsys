@@ -14,10 +14,9 @@ _ "embed"
 //go:embed assistance.html
 var assistanceAppHTML []byte
 
-//go:embed chauffeur.html
-
 //go:embed assure.html
 var assureAppHTML []byte
+//go:embed chauffeur.html
 var chauffeurAppHTML []byte
 
 func haversineKm(lat1, lon1, lat2, lon2 float64) float64 {
