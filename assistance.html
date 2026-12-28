@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Salem-Sys Assistance Algérie — 58 Wilayas</title>
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css"/>
+<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
 <style>
   :root{--bg:#f4f7fb;--card:#fff;--ink:#0f172a;--muted:#64748b;--brand:#0b5ed7;--border:#e2e8f0}
   *{box-sizing:border-box;font-family:'Segoe UI',system-ui,sans-serif}
@@ -14,7 +14,7 @@
   .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:17px;color:var(--brand)}
   .pill{background:#eff6ff;color:var(--brand);padding:3px 9px;border-radius:999px;font-size:11.5px;font-weight:700}
   .nav a,.nav button{text-decoration:none;color:var(--ink);font-weight:600;font-size:13px;padding:7px 11px;border:1px solid var(--border);border-radius:8px;background:#fff;cursor:pointer}
-  .grid{display:grid;grid-template-columns:390px 1fr;gap:16px;padding:16px;max-width:1680px;margin:auto}
+  .grid{display:grid;grid-template-columns:460px 1fr;gap:16px;padding:16px;max-width:1760px;margin:auto}
   @media(max-width:1024px){.grid{grid-template-columns:1fr}}
   .card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:15px;box-shadow:0 2px 8px rgba(15,23,42,.04);margin-bottom:15px}
   h2{margin:0 0 10px;font-size:15px;display:flex;align-items:center;justify-content:space-between}
@@ -24,7 +24,7 @@
   .btn{width:100%;padding:11px;border:none;border-radius:9px;font-weight:700;cursor:pointer;margin-top:11px;font-size:14px;background:var(--brand);color:#fff}
   .btn-sm{padding:5px 9px;border-radius:7px;border:1px solid var(--border);background:#fff;cursor:pointer;font-size:12px;font-weight:700}
   .btn-ok{background:#dcfce7;color:#15803d;border-color:#bbf7d0}
-  #map{height:440px;border-radius:12px;border:1px solid var(--border);z-index:1}
+  #map{height:420px;border-radius:12px;border:1px solid var(--border);overflow:hidden;position:relative;z-index:1}
   table{width:100%;border-collapse:collapse;font-size:12.5px}
   th,td{padding:7px 8px;border-bottom:1px solid var(--border);text-align:left}
   th{color:var(--muted);background:#f8fafc}
@@ -81,7 +81,7 @@
     <div class="card">
       <h2>📦 Stock Pièces National</h2>
       <input id="searchStock" placeholder="Filtrer pièce, véhicule, catégorie..." oninput="renderTables()" style="margin-bottom:8px">
-      <div style="max-height:260px;overflow:auto"><table><thead><tr><th>Cat.</th><th>Pièce</th><th>Centre</th><th>Prix</th><th>Qté</th></tr></thead><tbody id="tbStock"></tbody></table></div>
+      <div><table style="table-layout:fixed;word-wrap:break-word"><thead><tr><th>Cat.</th><th>Pièce</th><th>Centre</th><th>Prix</th><th>Qté</th></tr></thead><tbody id="tbStock"></tbody></table></div>
     </div>
   </div>
   <div>
@@ -122,7 +122,7 @@ const WILAYAS = [
   document.getElementById(id).innerHTML = WILAYAS.map(w => `<option value="${w[0]}" ${w[0]==="16 - Alger"?"selected":""}>${w[0]}</option>`).join('');
 });
 const map = L.map('map').setView([35.5, 3.2], 6);
-L.tileLayer('https://openstreetmap.org/{z}/{x}/{y}.png', { attribution: '© OpenStreetMap' }).addTo(map);
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '© OpenStreetMap' }).addTo(map);
 let sinistreMarker = L.marker([36.7667, 3.0333]).addTo(map).bindPopup("Point Sinistre");
 let dynamicLayers = L.layerGroup().addTo(map);
 let lastData = {};
