@@ -138,7 +138,7 @@ return err
 }
 
 var cntComp int
-if err := a.db.QueryRowContext(ctx, `SELECT COUNT(*) FROM compagnies_assurance`).Scan(&cntComp); err == nil && cntComp == 0 {
+if err := a.db.QueryRowContext(ctx, `SELECT COUNT(*) FROM compagnies_assurance`).Scan(&cntComp); err == nil && cntComp < 13 {
 compSeeds := []string{
 `INSERT INTO compagnies_assurance (id, code, nom, forfait_urbain_da, tarif_km_da) VALUES
 ('COMP-CIAR', 'CIAR', 'CIAR Assurances', 3800, 160),
@@ -404,7 +404,7 @@ var tarifKm int64 = 150
 var compCode string = "ASSUR"
 _ = a.db.QueryRowContext(ctx, `SELECT code, forfait_urbain_da, tarif_km_da FROM compagnies_assurance WHERE id = $1`, req.CompagnieID).Scan(&compCode, &forfaitBase, &tarifKm)
 
-rows, err := a.db.QueryContext(ctx, `SELECT id, lat, lng FROM depanneurs WHERE statut = 'LIBRE' AND gabarit = $1`, req.Gabarit)
+rows, err := a.db.QueryContext(ctx, fmt.Sprintf("SELECT id, lat, lng FROM depanneurs WHERE statut = 'LIBRE' AND gabarit = '%s'", strings.ReplaceAll(req.Gabarit, "'", "")))
 if err != nil {
 writeJSON(w, 500, map[string]string{"error": err.Error()})
 return
