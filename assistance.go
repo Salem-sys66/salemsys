@@ -647,7 +647,7 @@ if err := json.NewDecoder(r.Body).Decode(&req); err != nil || req.DepanneurID ==
 writeJSON(w, 400, map[string]string{"error": "Paramètres GPS invalides"})
 return
 }
-_, err := a.db.ExecContext(ctx, `UPDATE depanneurs SET lat = $1, lng = $2, updated_at = NOW() WHERE id = $3`, req.Lat, req.Lng, req.DepanneurID)
+_, err := a.db.ExecContext(ctx, fmt.Sprintf("UPDATE depanneurs SET lat = %.6f, lng = %.6f, updated_at = NOW() WHERE id = '%s'", req.Lat, req.Lng, strings.ReplaceAll(req.DepanneurID, "'", "")))
 if err != nil {
 writeJSON(w, 500, map[string]string{"error": err.Error()})
 return
