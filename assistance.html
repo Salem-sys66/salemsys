@@ -260,18 +260,26 @@ function changerSessionCompagnie() {
 
 function majAgenceSelect() {
   const cid = document.getElementById('compSel').value, wSel = document.getElementById('wilayaSel').value, ags = lastData.agences || [];
-  let listAg = ags.filter(a => a.CompagnieID === cid && a.Wilaya === wSel);
-  if (!listAg.length) listAg = ags.filter(a => a.Wilaya === wSel);
+  const agsWilaya = ags.filter(a => a.Wilaya === wSel);
+  const secteurs = [...new Set(agsWilaya.map(a => a.Secteur).filter(Boolean))];
+  const secEl = document.getElementById('secteurSel');
+  const curSec = secEl.value;
+  secEl.innerHTML = `<option value="TOUS">Tous les secteurs (${secteurs.length})</option>` + secteurs.map(s => `<option value="${s}">${s} (${agsWilaya.filter(a=>a.Secteur===s).length})</option>`).join('');
+  if (secteurs.includes(curSec)) secEl.value = curSec;
+
+  const sSel = secEl.value;
+  document.getElementById('agCounterBox').textContent = `📊 ${wSel} : ${secteurs.length} secteur(s) • ${agsWilaya.length} agence(s) (National : ${ags.length})`;
+
+  let listAg = agsWilaya.filter(a => a.CompagnieID === cid && (sSel === 'TOUS' || a.Secteur === sSel));
+  if (!listAg.length) listAg = agsWilaya.filter(a => sSel === 'TOUS' || a.Secteur === sSel);
   const agEl = document.getElementById('agSel');
   if (listAg.length) {
-    agEl.innerHTML = listAg.map(a => `<option value="${a.ID}">${a.NomAgence}</option>`).join('');
+    agEl.innerHTML = listAg.map(a => `<option value="${a.ID}">${a.NomAgence} [${a.Secteur||''}]</option>`).join('');
   } else {
-    agEl.innerHTML = `<option value="">Aucune agence enregistrée sur ${wSel} (Cliquez + Agence N°)</option>`;
-    document.getElementById('agenceCardInfo').innerHTML = `⚠️ Aucune agence enregistrée sur <b>${wSel}</b> pour cette compagnie. Utilisez <b>+ Agence N°</b> en haut pour l'ajouter.`;
+    agEl.innerHTML = `<option value="">Aucune agence sur ${wSel} (Cliquez + Agence N°)</option>`;
   }
   centrerAgence();
 }
-
 function centrerAgence() {
   const comps = lastData.compagnies || [], ags = lastData.agences || [];
   const cObj = comps.find(x => x.ID === document.getElementById('compSel').value);
