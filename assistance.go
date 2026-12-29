@@ -125,7 +125,7 @@ created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 "ALTER TABLE agences_assurance ADD COLUMN IF NOT EXISTS compagnie_id TEXT NOT NULL DEFAULT 'COMP-SAA'",
 "ALTER TABLE agences_assurance ADD COLUMN IF NOT EXISTS wilaya TEXT NOT NULL DEFAULT '16 - Alger'",
 "ALTER TABLE agences_assurance ADD COLUMN IF NOT EXISTS code_agence TEXT NOT NULL DEFAULT '1601'",
-"ALTER TABLE agences_assurance ADD COLUMN IF NOT EXISTS adresse TEXT NOT NULL DEFAULT ''",
+"ALTER TABLE agences_assurance ADD COLUMN IF NOT EXISTS adresse TEXT NOT NULL DEFAULT ''", "ALTER TABLE agences_assurance ADD COLUMN IF NOT EXISTS secteur TEXT NOT NULL DEFAULT 'DR Alger Centre'", "UPDATE agences_assurance SET secteur = 'DR Alger Ouest' WHERE commune IN ('Birkhadem','Draria','Cheraga','El Biar','Hydra')", "UPDATE agences_assurance SET secteur = 'DR Alger Est' WHERE commune IN ('Bab Ezzouar','Dar El Beida','Rouiba','Kouba')",
 "ALTER TABLE depanneurs ADD COLUMN IF NOT EXISTS wilaya TEXT NOT NULL DEFAULT '16 - Alger'",
 "ALTER TABLE partenaires_auto ADD COLUMN IF NOT EXISTS wilaya TEXT NOT NULL DEFAULT '16 - Alger'",
 "ALTER TABLE stock_pieces ADD COLUMN IF NOT EXISTS categorie TEXT NOT NULL DEFAULT 'Carrosserie'",
@@ -230,6 +230,7 @@ _, _ = a.db.ExecContext(r.Context(), `UPDATE depanneurs SET statut = 'LIBRE'`)
 writeJSON(w, 200, map[string]bool{"ok": true})
 })
 mux.HandleFunc("/api/assistance/agence", a.handleAssistanceAddAgence)
+	mux.HandleFunc("/api/assistance/import-agences", a.handleAssistanceImportAgences)
 mux.HandleFunc("/api/assistance/depanneur", a.handleAssistanceAddDepanneur)
 mux.HandleFunc("/api/assistance/partenaire", a.handleAssistanceAddPartenaire)
 mux.HandleFunc("/api/assistance/stock", a.handleAssistanceAddStock)
@@ -261,16 +262,16 @@ comps = append(comps, c)
 }
 
 type Agence struct {
-ID, CompagnieID, Compagnie, CodeAgence, NomAgence, Adresse, Wilaya, Commune string
+ID, CompagnieID, Compagnie, CodeAgence, NomAgence, Adresse, Secteur, Wilaya, Commune string
 Lat, Lng                                                                    float64
 }
 var agences []Agence
-ra, err := a.db.QueryContext(ctx, `SELECT id, compagnie_id, compagnie, code_agence, nom_agence, adresse, wilaya, commune, lat, lng FROM agences_assurance ORDER BY compagnie, code_agence`)
+ra, err := a.db.QueryContext(ctx, `SELECT id, compagnie_id, compagnie, code_agence, nom_agence, adresse, COALESCE(secteur,'DR Alger Centre'), wilaya, commune, lat, lng FROM agences_assurance ORDER BY compagnie, code_agence`)
 if err == nil {
 defer ra.Close()
 for ra.Next() {
 var ag Agence
-if ra.Scan(&ag.ID, &ag.CompagnieID, &ag.Compagnie, &ag.CodeAgence, &ag.NomAgence, &ag.Adresse, &ag.Wilaya, &ag.Commune, &ag.Lat, &ag.Lng) == nil {
+if ra.Scan(&ag.ID, &ag.CompagnieID, &ag.Compagnie, &ag.CodeAgence, &ag.NomAgence, &ag.Adresse, &ag.Secteur, &ag.Wilaya, &ag.Commune, &ag.Lat, &ag.Lng) == nil {
 agences = append(agences, ag)
 }
 }
@@ -530,6 +531,7 @@ CompagnieID string  `json:"compagnie_id"`
 CodeAgence  string  `json:"code_agence"`
 NomAgence   string  `json:"nom_agence"`
 Adresse     string  `json:"adresse"`
+		Secteur     string  `json:"secteur"`
 Wilaya      string  `json:"wilaya"`
 Commune     string  `json:"commune"`
 Lat         float64 `json:"lat"`
@@ -543,8 +545,8 @@ var compCode string = "ASSUR"
 _ = a.db.QueryRowContext(r.Context(), `SELECT code FROM compagnies_assurance WHERE id = $1`, req.CompagnieID).Scan(&compCode)
 fullNom := fmt.Sprintf("Agence N° %s — %s %s", strings.TrimSpace(req.CodeAgence), compCode, strings.TrimSpace(req.NomAgence))
 id := fmt.Sprintf("AG-%s-%d", compCode, time.Now().UnixMilli()%100000)
-_, err := a.db.ExecContext(r.Context(), `INSERT INTO agences_assurance (id, compagnie_id, compagnie, code_agence, nom_agence, adresse, wilaya, commune, lat, lng) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)`,
-id, req.CompagnieID, compCode, req.CodeAgence, fullNom, req.Adresse, req.Wilaya, req.Commune, req.Lat, req.Lng)
+_, err := a.db.ExecContext(r.Context(), `INSERT INTO agences_assurance (id, compagnie_id, compagnie, code_agence, nom_agence, adresse, secteur, wilaya, commune, lat, lng) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)`,
+id, req.CompagnieID, compCode, req.CodeAgence, fullNom, req.Adresse, req.Secteur, req.Wilaya, req.Commune, req.Lat, req.Lng)
 if err != nil {
 writeJSON(w, 500, map[string]string{"error": err.Error()})
 return
@@ -787,4 +789,18 @@ writeJSON(w, 200, map[string]any{"ok": true, "id": id})
 return
 }
 methodNotAllowed(w, "GET, POST")
+}
+func (a *application) handleAssistanceImportAgences(w http.ResponseWriter, r *http.Request) {
+if r.Method != http.MethodPost { methodNotAllowed(w, "POST"); return }
+var req struct { Rows []struct { CompagnieID, Secteur, CodeAgence, NomAgence, Adresse, Wilaya, Commune string; Lat, Lng float64 } `json:"rows"` }
+if err := json.NewDecoder(r.Body).Decode(&req); err != nil { writeJSON(w, 400, map[string]string{"error": "Import invalide"}); return }
+added := 0
+for i, row := range req.Rows {
+if strings.TrimSpace(row.CodeAgence) == "" { continue }
+c := strings.TrimPrefix(row.CompagnieID, "COMP-")
+nom := fmt.Sprintf("Agence N° %s — %s %s", strings.TrimSpace(row.CodeAgence), c, strings.TrimSpace(row.NomAgence))
+id := fmt.Sprintf("AG-%s-%s-%d", c, strings.TrimSpace(row.CodeAgence), i)
+if _, err := a.db.ExecContext(r.Context(), `INSERT INTO agences_assurance (id, compagnie_id, compagnie, code_agence, nom_agence, adresse, secteur, wilaya, commune, lat, lng) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) ON CONFLICT (id) DO NOTHING`, id, row.CompagnieID, c, row.CodeAgence, nom, row.Adresse, row.Secteur, row.Wilaya, row.Commune, row.Lat, row.Lng); err == nil { added++ }
+}
+writeJSON(w, 200, map[string]any{"ok": true, "added": added})
 }
