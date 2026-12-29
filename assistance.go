@@ -652,26 +652,26 @@ if err := json.NewDecoder(r.Body).Decode(&req); err != nil || req.DepanneurID ==
 writeJSON(w, 400, map[string]string{"error": "Paramètres GPS invalides"})
 return
 }
-_, err := a.db.ExecContext(ctx, fmt.Sprintf("UPDATE depanneurs SET lat = %.6f, lng = %.6f, updated_at = NOW() WHERE id = '%s'", req.Lat, req.Lng, strings.ReplaceAll(req.DepanneurID, "'", "")))
+safeDep := strings.ReplaceAll(req.DepanneurID, "'", "")
+_, err := a.db.ExecContext(ctx, fmt.Sprintf("UPDATE depanneurs SET lat = %.6f, lng = %.6f, updated_at = NOW() WHERE id = '%s'", req.Lat, req.Lng, safeDep))
 if err != nil {
 writeJSON(w, 500, map[string]string{"error": err.Error()})
 return
 }
 
-// Enregistrer la trace GPS reelle sur la mission en cours de ce depanneur (Anti-fraude / controle itineraire)
 var intervID, traceStr string
-if err := a.db.QueryRowContext(ctx, `fmt.Sprintf("SELECT id, trace_gps_json FROM interventions WHERE depanneur_id = '%s' AND statut = 'EN_COURS' ORDER BY created_at DESC LIMIT 1", safeDep)).Scan(&intervID, &traceStr); err == nil && intervID != "" {
+qSel := fmt.Sprintf("SELECT id, trace_gps_json FROM interventions WHERE depanneur_id = '%s' AND statut = 'EN_COURS' ORDER BY created_at DESC LIMIT 1", safeDep)
+if err := a.db.QueryRowContext(ctx, qSel).Scan(&intervID, &traceStr); err == nil && intervID != "" {
 var pts [][]float64
 _ = json.Unmarshal([]byte(traceStr), &pts)
 pts = append(pts, []float64{req.Lng, req.Lat})
 if b, err := json.Marshal(pts); err == nil {
-_, _ = a.db.ExecContext(ctx, fmt.Sprintf("UPDATE interventions SET trace_gps_json = '%s' WHERE id = '%s'", strings.ReplaceAll(string(b), "'", ""), strings.ReplaceAll(intervID, "'", "")))
+qUpd := fmt.Sprintf("UPDATE interventions SET trace_gps_json = '%s' WHERE id = '%s'", strings.ReplaceAll(string(b), "'", ""), strings.ReplaceAll(intervID, "'", ""))
+_, _ = a.db.ExecContext(ctx, qUpd)
 }
 }
-
 writeJSON(w, 200, map[string]bool{"ok": true})
 }
-
 func (a *application) handleAssistancePhotos(w http.ResponseWriter, r *http.Request) {
 if r.Method != http.MethodPost {
 methodNotAllowed(w, "POST")
