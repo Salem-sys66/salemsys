@@ -327,7 +327,7 @@ async function refresh() {
   const cSel = document.getElementById('compSel');
   if (!cSel.options.length && (lastData.compagnies || []).length) {
     const cOpts = lastData.compagnies.map(c => `<option value="${c.ID}">${c.Code} — ${c.Nom}</option>`).join('');
-    cSel.innerHTML = cOpts; document.getElementById('naComp').innerHTML = cOpts; majAgenceSelect();
+    cSel.innerHTML = cOpts; const naC = document.getElementById('naComp'); if (naC) naC.innerHTML = cOpts; majAgenceSelect();
   }
   renderTables();
 }
