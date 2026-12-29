@@ -805,7 +805,7 @@ if _, err := a.db.ExecContext(r.Context(), `INSERT INTO agences_assurance (id, c
 writeJSON(w, 200, map[string]any{"ok": true, "added": added})
 }
 func (a *application) getAssistanceSession(r *http.Request) (string, string, string, string) {
-	c, err := r.Cookie("salemsys_assur_sess")
+	if cGlob, errG := r.Cookie("salemsys_admin"); errG == nil && cGlob.Value != "" { writeJSON(w, 200, map[string]any{"authenticated": true, "role": "SUPER_ADMIN", "compagnie_id": "", "secteur": "", "agence_id": "", "nom": "Administrateur Render"}); return }; c, err := r.Cookie("salemsys_assur_sess")
 	if err != nil || c.Value == "" { return "", "", "", "" }
 	p := strings.Split(c.Value, "|")
 	if len(p) < 4 { return "", "", "", "" }
@@ -830,7 +830,7 @@ func (a *application) handleAssistanceLogout(w http.ResponseWriter, r *http.Requ
 	writeJSON(w, 200, map[string]bool{"ok": true})
 }
 func (a *application) handleAssistanceMe(w http.ResponseWriter, r *http.Request) {
-	c, err := r.Cookie("salemsys_assur_sess")
+	if cGlob, errG := r.Cookie("salemsys_admin"); errG == nil && cGlob.Value != "" { writeJSON(w, 200, map[string]any{"authenticated": true, "role": "SUPER_ADMIN", "compagnie_id": "", "secteur": "", "agence_id": "", "nom": "Administrateur Render"}); return }; c, err := r.Cookie("salemsys_assur_sess")
 	if err != nil || c.Value == "" { writeJSON(w, 200, map[string]any{"authenticated": false}); return }
 	p := strings.Split(c.Value, "|")
 	if len(p) < 5 { writeJSON(w, 200, map[string]any{"authenticated": false}); return }
