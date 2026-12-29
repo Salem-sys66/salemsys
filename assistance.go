@@ -812,18 +812,35 @@ func (a *application) getAssistanceSession(r *http.Request) (string, string, str
 	return p[0], p[1], p[2], p[3]
 }
 func (a *application) handleAssistanceLogin(w http.ResponseWriter, r *http.Request) {
-	if r.Method != http.MethodPost { methodNotAllowed(w, "POST"); return }
-	_ = a.ensureAssistanceTables(r.Context())
-	var req struct { Email, Password string }
-	_ = json.NewDecoder(r.Body).Decode(&req)
-	em := strings.ToLower(strings.TrimSpace(strings.ReplaceAll(req.Email, "'", "")))
-	pw := strings.TrimSpace(strings.ReplaceAll(req.Password, "'", ""))
-	var id, nom, role, compID, sec, agID string
-	adminEm := strings.ToLower(strings.TrimSpace(a.adminEmail)); if adminEm == "" { adminEm = "admin@flexycore.dz" }; if (em == adminEm || em == "admin@flexycore.dz" || em == "salem_zakaria@hotmail.com") && a.adminPassword != "" && pw == a.adminPassword { nom = "Administrateur Salem-Sys"; role = "SUPER_ADMIN" } else if err := a.db.QueryRowContext(r.Context(), fmt.Sprintf("SELECT id, nom, role, compagnie_id, secteur, agence_id FROM assistance_users WHERE LOWER(email)='%s' AND password='%s' LIMIT 1", em, pw)).Scan(&id, &nom, &role, &compID, &sec, &agID); err != nil {
-		writeJSON(w, 401, map[string]string{"error": "Identifiant ou mot de passe incorrect"}); return
-	}
-	http.SetCookie(w, &http.Cookie{Name: "salemsys_assur_sess", Value: fmt.Sprintf("%s0|%s%s|%s", role, compID, sec, agID, nom), Path: "/", HttpOnly: true, MaxAge: 604800})
-	writeJSON(w, 200, map[string]any{"ok": true, "nom": nom, "role": role, "compagnie_id": compID, "secteur": sec, "agence_id": agID})
+if r.Method != http.MethodPost {
+methodNotAllowed(w, "POST")
+return
+}
+_ = a.ensureAssistanceTables(r.Context())
+var req struct {
+Email    string `json:"email"`
+Password string `json:"password"`
+}
+_ = json.NewDecoder(r.Body).Decode(&req)
+em := strings.TrimSpace(req.Email)
+pw := req.Password
+
+var nom, role, compID, sec, agID string
+if a.adminEmail != "" && strings.EqualFold(em, strings.TrimSpace(a.adminEmail)) && pw == a.adminPassword {
+nom = "Administrateur Salem-Sys"
+role = "SUPER_ADMIN"
+} else {
+emSql := strings.ToLower(strings.ReplaceAll(em, "'", ""))
+pwSql := strings.ReplaceAll(strings.TrimSpace(pw), "'", "")
+var id string
+q := fmt.Sprintf("SELECT id, nom, role, compagnie_id, secteur, agence_id FROM assistance_users WHERE LOWER(email)='%s' AND password='%s' LIMIT 1", emSql, pwSql)
+if err := a.db.QueryRowContext(r.Context(), q).Scan(&id, &nom, &role, &compID, &sec, &agID); err != nil {
+writeJSON(w, 401, map[string]string{"error": "Identifiant ou mot de passe incorrect"})
+return
+}
+}
+http.SetCookie(w, &http.Cookie{Name: "salemsys_assur_sess", Value: fmt.Sprintf("%s|%s|%s|%s|%s", role, compID, sec, agID, nom), Path: "/", HttpOnly: true, MaxAge: 604800})
+writeJSON(w, 200, map[string]any{"ok": true, "nom": nom, "role": role, "compagnie_id": compID, "secteur": sec, "agence_id": agID})
 }
 func (a *application) handleAssistanceLogout(w http.ResponseWriter, r *http.Request) {
 	http.SetCookie(w, &http.Cookie{Name: "salemsys_assur_sess", Value: "", Path: "/", HttpOnly: true, MaxAge: -1})
