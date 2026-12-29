@@ -45,7 +45,7 @@
 <header>
   <div class="brand"><img src="/salemsys-logo.svg" alt="Salem-Sys" style="width:34px;height:36px;vertical-align:middle"/> SALEM-SYS ASSISTANCE ALGÉRIE <span class="pill" id="roleBadge">MULTI-COMPAGNIES • 58 WILAYAS</span></div>
   <div class="nav" style="display:flex;gap:7px;flex-wrap:wrap;align-items:center">
-    <select id="sessionCompSel" onchange="changerSessionCompagnie()" style="background:#eff6ff;color:#0b5ed7;border-color:#bfdbfe;max-width:230px">
+    <button id="btnAuthModal" onclick="openModal('loginModal')" style="background:#1e293b;color:#fff;border-color:#1e293b">🔐 Connexion Hiérarchique</button><select id="sessionCompSel" onchange="changerSessionCompagnie()" style="background:#eff6ff;color:#0b5ed7;border-color:#bfdbfe;max-width:230px">
             <option value="SUPER_ADMIN">👑 SUPER ADMIN (13 Compagnies)</option>
       <option value="COMP-SAA">🏢 SAA Assurances</option>
       <option value="COMP-CAAT">🏢 CAAT Assurances</option>
@@ -119,6 +119,7 @@
     <div class="card"><h2>📋 Missions &amp; Lien Expert Auto (Synthèse)</h2><table><thead><tr><th>Statut Missions</th><th>Nombre</th><th>Total Prise en Charge</th><th>Action</th></tr></thead><tbody id="tbIntervSummary"></tbody></table></div>
   </div>
 </div>
+<div id="loginModal" class="modal"><div class="sheet" style="max-width:480px"><div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #0b5ed7;padding-bottom:8px"><h3 style="margin:0;color:#0b5ed7">🔐 Connexion Sécurisée Multi-Niveaux</h3><button class="btn-sm" onclick="closeModal('loginModal')">Fermer</button></div><p style="font-size:12.5px;color:#475569;margin:8px 0">Isolation étanche par Compagnie & remontée hiérarchique : <b>Agence N° → Direction Régionale → Direction Générale</b>.</p><label>Email professionnel *</laben><input id="logEmail" value="ag1630@saa.dz"><label>Mot de passe *</laben><input id="logPass" type="password" value="saa123"><button class="btn" onclick="seConnecter()">🔓 Ouvrir ma Session</button><div style="margin-top:14px;padding-top:10px;border-top:1px dashed #cbd5e1"><small style="font-weight:700;color:#64748b;display:block;margin-bottom:6px">⚡ Connexion Rapide (Test Hiérarchie) :</small><div style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="btn-sm" onclick="quickLogin('admin@salemsys.dz','admin123')">👑 Super Admin</button><button type="button" class="btn-sm" onclick="quickLogin('dg@saa.dz','saa123')">🏛 DG SAA (Toutes DR)</button><button type="button" class="btn-sm" onclick="quickLogin('dr.ouest@saa.dz','saa123')">🏢 DR Alger Ouest SAA</button><button type="button" class="btn-sm" onclick="quickLogin('ag1630@saa.dz','saa123')">📍 Agence N° 1630 SAA</button><button type="button" class="btn-sm" onclick="quickLogin('dg@ciar.dz','ciar123')">🏛 DG CIAR</button><button type="button" class="btn-sm" onclick="quickLogin('ag1601@ciar.dzg,'ciar123')">📍 Agence N° 1601 CIAR</button></div></div></div></div>
 <div id="guideModal" class="modal">
   <div class="sheet" style="max-width:760px;max-height:90vh;overflow:auto">
     <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #0b5ed7;padding-bottom:10px">
@@ -264,6 +265,10 @@ function centrerWilaya() {
   const f = WILAYAS.find(w => w[0] === document.getElementById('wilayaSel').value);
   if (f) { document.getElementById('lat').value = f[1]; document.getElementById('lng').value = f[2]; if (sinistreMarker) sinistreMarker.setLngLat([f[2], f[1]]); if (glMap) glMap.flyTo({ center: [f[2], f[1]], zoom: 12 }); majAgenceSelect(); }
 }
+
+async function quickLogin(email, pass) { document.getElementById('logEmail').value = email; document.getElementById('logPass').value = pass; await seConnecter(); }
+async function seConnecter() { const r = await fetch('/api/assistance/login', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ email: document.getElementById('logEmail').value, password: document.getElementById('logPass').value }) }); const res = await r.json(); if (!r.ok) { alert(res.error || 'Identifiants invalides'); return; } closeModal('loginModal'); await verifierSessionAuth(); await refresh(); majAgenceSelect(); }
+async function verifierSessionAuth() { try { const r = await fetch('/api/assistance/me'), me = await r.json(); if (me && me.authenticated) { document.getElementById('btnAuthModal').textContent = `👨 ${me.nom} (${me.role})`; document.getElementById('roleBadge').textContent = `${me.role} • ISOLATION ACTIVE`; if (me.role !== 'SUPER_ADMIN') { document.getElementById('sessionCompSel').style.display = 'none'; if (me.compagnie_id) document.getElementById('compSel').value = me.compagnie_id; } else document.getElementById('sessionCompSel').style.display = 'inline-block'; } } catch (e) {} }
 
 function changerSessionCompagnie() {
   const sess = document.getElementById('sessionCompSel').value;
@@ -593,7 +598,7 @@ async function verifierSOSAssure() {
 }
 
 setTimeout(initRealMap, 200);
-refresh(); setInterval(refresh, 5000); setInterval(verifierSOSAssure, 4000);
+verifierSessionAuth().then(() => { refresh(); majAgenceSelect(); }); setInterval(refresh, 5000); setInterval(verifierSOSAssure, 4000);
 </script>
 </body>
 </html>

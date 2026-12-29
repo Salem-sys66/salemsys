@@ -42,7 +42,7 @@ return math.Round(R*c*100) / 100
 
 func (a *application) ensureAssistanceTables(ctx context.Context) error {
 queries := []string{
-`CREATE TABLE IF NOT EXISTS compagnies_assurance (
+`CREATE TABLE IF NOT EXISTS assistance_users (id TEXT PRIMARY KEY, email TEXT UNIQUE NOT NULL, password TEXT NOT NULL, nom TEXT NOT NULL, role TEXT NOT NULL, compagnie_id TEXT NOT NULL DEFAULT '', secteur TEXT NOT NULL DEFAULT '', agence_id TEXT NOT NULL DEFAULT '')`, `CREATE TABLE IF NOT EXISTS compagnies_assurance (
 id TEXT PRIMARY KEY,
 code TEXT NOT NULL,
 nom TEXT NOT NULL,
@@ -140,7 +140,7 @@ return err
 }
 }
 
-var cntComp int
+var cntUsr int; if err := a.db.QueryRowContext(ctx, `SELECT COUNT(*) FROM assistance_users`).Scan(&cntUsr); err == nil && cntUsr == 0 { _, _ = a.db.ExecContext(ctx, `INSERT INTO assistance_users (id, email, password, nom, role, compagnie_id, secteur, agence_id) VALUES ('USR-SA','admin@salemsys.dz','admin123','SalemSys Super Admin','SUPER_ADMIN','','',''),('USR-DG-CIAR','dg@ciar.dz','ciar123','Direction Générale CIAR','DIRECTION_GENERALE','COMP-CIAR','',''),('USR-DG-SAA','dg@saa.dz','saa123','Direction Générale SAA','DIRECTION_GENERALE','COMP-SAA','',''),('USR-DR-SAA-O','dr.ouest@saa.dz','saa123','DR Alger Ouest — SAA','DIRECTION_REGIONALE','COMP-SAA','DR Alger Ouest',''),('USR-AG-1630','ag1630@saa.dz','saa123','Agence N° 1630 — SAA Birkhadem','AGENCE','COMP-SAA','DR Alger Ouest','AG-SAA-BIRKHADEM'),('USR-AG-1601','ag1601@ciar.dz','ciar123','Agence N° 1601 — CIAR El Biar','AGENCE','COMP-CIAR','DR Alger Ouest','AG-CIAR-ELBIAR') ON CONFLICT (id) DO NOTHING`) }; var cntComp int
 if err := a.db.QueryRowContext(ctx, `SELECT COUNT(*) FROM compagnies_assurance`).Scan(&cntComp); err == nil && cntComp < 13 {
 compSeeds := []string{
 `INSERT INTO compagnies_assurance (id, code, nom, forfait_urbain_da, tarif_km_da) VALUES
@@ -220,7 +220,7 @@ w.Header().Set("Content-Type", "text/html; charset=utf-8")
 _, _ = w.Write(chauffeurAppHTML)
 })
 
-mux.HandleFunc("/api/assistance/etat-flotte", a.handleAssistanceEtatFlotte)
+mux.HandleFunc("/api/assistance/login", a.handleAssistanceLogin); mux.HandleFunc("/api/assistance/logout", a.handleAssistanceLogout); mux.HandleFunc("/api/assistance/me", a.handleAssistanceMe); mux.HandleFunc("/api/assistance/etat-flotte", a.handleAssistanceEtatFlotte)
 mux.HandleFunc("/api/assistance/dispatch", a.handleAssistanceDispatch)
 mux.HandleFunc("/api/assistance/maj-gps", a.handleAssistanceMajGPS)
 mux.HandleFunc("/api/assistance/photos", a.handleAssistancePhotos)
@@ -243,7 +243,7 @@ if err := a.ensureAssistanceTables(ctx); err != nil {
 writeJSON(w, 500, map[string]string{"error": err.Error()})
 return
 }
-compFilter := strings.TrimSpace(r.URL.Query().Get("compagnie_id"))
+uRole, uComp, uSec, uAg := a.getAssistanceSession(r); compFilter := uComp; if uRole == "" || uRole == "SUPER_ADMIN" { compFilter = strings.TrimSpace(r.URL.Query().Get("compagnie_id")) }
 
 type Comp struct {
 ID, Code, Nom          string
@@ -266,7 +266,7 @@ ID, CompagnieID, Compagnie, CodeAgence, NomAgence, Adresse, Secteur, Wilaya, Com
 Lat, Lng                                                                    float64
 }
 var agences []Agence
-ra, err := a.db.QueryContext(ctx, `SELECT id, compagnie_id, compagnie, code_agence, nom_agence, adresse, COALESCE(secteur,'DR Alger Centre'), wilaya, commune, lat, lng FROM agences_assurance ORDER BY compagnie, code_agence`)
+qAg := "SELECT id, compagnie_id, compagnie, code_agence, nom_agence, adresse, COALESCE(secteur,'DR Alger Centre'), wilaya, commune, lat, lng FROM agences_assurance"; if uRole == "DIRECTION_GENERALE" && uComp != "" { qAg += fmt.Sprintf(" WHERE compagnie_id = '%s'", uComp) } else if uRole == "DIRECTION_REGIONALE" && uComp != "" { qAg += fmt.Sprintf(" WHERE compagnie_id = '%s' AND secteur = '%s'", uComp, uSec) } else if uRole == "AGENCE" && uAg != "" { qAg += fmt.Sprintf(" WHERE id = '%s'", uAg) }; qAg += " ORDER BY compagnie, code_agence"; ra, err := a.db.QueryContext(ctx, qAg)
 if err == nil {
 defer ra.Close()
 for ra.Next() {
@@ -337,7 +337,7 @@ ExpertSynced                                                                    
 var intervs []Interv
 qInterv := `SELECT id, code_mission, compagnie_id, agence_id, wilaya, assure_nom, assure_tel, matricule_vehicule, vehicule_modele, type_sinistre, gabarit_requis, piece_demandee, sinistre_lat, sinistre_lng, depanneur_id, partenaire_id, distance_km, forfait_base, cout_km, cout_piece, total_da, statut, trace_gps_json, expert_synced FROM interventions`
 var args []any
-if compFilter != "" && compFilter != "SUPER_ADMIN" {
+if uRole == "DIRECTION_GENERALE" && uComp != "" { qInterv += fmt.Sprintf(" WHERE compagnie_id = '%s'", uComp) } else if uRole == "DIRECTION_REGIONALE" && uComp != "" { qInterv += fmt.Sprintf(" WHERE compagnie_id = '%s' AND agence_id IN (SELECT id FROM agences_assurance WHERE secteur = '%s')", uComp, uSec) } else if uRole == "AGENCE" && uAg != "" { qInterv += fmt.Sprintf(" WHERE agence_id = '%s'", uAg) } else if compFilter != "" && compFilter != "SUPER_ADMIN" {
 qInterv += ` WHERE compagnie_id = $1`
 args = append(args, compFilter)
 }
@@ -803,4 +803,36 @@ id := fmt.Sprintf("AG-%s-%s-%d", c, strings.TrimSpace(row.CodeAgence), i)
 if _, err := a.db.ExecContext(r.Context(), `INSERT INTO agences_assurance (id, compagnie_id, compagnie, code_agence, nom_agence, adresse, secteur, wilaya, commune, lat, lng) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) ON CONFLICT (id) DO NOTHING`, id, row.CompagnieID, c, row.CodeAgence, nom, row.Adresse, row.Secteur, row.Wilaya, row.Commune, row.Lat, row.Lng); err == nil { added++ }
 }
 writeJSON(w, 200, map[string]any{"ok": true, "added": added})
+}
+func (a *application) getAssistanceSession(r *http.Request) (string, string, string, string) {
+	c, err := r.Cookie("salemsys_assur_sess")
+	if err != nil || c.Value == "" { return "", "", "", "" }
+	p := strings.Split(c.Value, "|")
+	if len(p) < 4 { return "", "", "", "" }
+	return p[0], p[1], p[2], p[3]
+}
+func (a *application) handleAssistanceLogin(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost { methodNotAllowed(w, "POST"); return }
+	_ = a.ensureAssistanceTables(r.Context())
+	var req struct { Email, Password string }
+	_ = json.NewDecoder(r.Body).Decode(&req)
+	em := strings.ToLower(strings.TrimSpace(strings.ReplaceAll(req.Email, "'", "")))
+	pw := strings.TrimSpace(strings.ReplaceAll(req.Password, "'", ""))
+	var id, nom, role, compID, sec, agID string
+	if err := a.db.QueryRowContext(r.Context(), fmt.Sprintf("SELECT id, nom, role, compagnie_id, secteur, agence_id FROM assistance_users WHERE LOWER(email)='%s' AND password='%s' LIMIT 1", em, pw)).Scan(&id, &nom, &role, &compID, &sec, &agID); err != nil {
+		writeJSON(w, 401, map[string]string{"error": "Identifiant ou mot de passe incorrect"}); return
+	}
+	http.SetCookie(w, &http.Cookie{Name: "salemsys_assur_sess", Value: fmt.Sprintf("%s0|%s%s|%s", role, compID, sec, agID, nom), Path: "/", HttpOnly: true, MaxAge: 604800})
+	writeJSON(w, 200, map[string]any{"ok": true, "nom": nom, "role": role, "compagnie_id": compID, "secteur": sec, "agence_id": agID})
+}
+func (a *application) handleAssistanceLogout(w http.ResponseWriter, r *http.Request) {
+	http.SetCookie(w, &http.Cookie{Name: "salemsys_assur_sess", Value: "", Path: "/", HttpOnly: true, MaxAge: -1})
+	writeJSON(w, 200, map[string]bool{"ok": true})
+}
+func (a *application) handleAssistanceMe(w http.ResponseWriter, r *http.Request) {
+	c, err := r.Cookie("salemsys_assur_sess")
+	if err != nil || c.Value == "" { writeJSON(w, 200, map[string]any{"authenticated": false}); return }
+	p := strings.Split(c.Value, "|")
+	if len(p) < 5 { writeJSON(w, 200, map[string]any{"authenticated": false}); return }
+	writeJSON(w, 200, map[string]any{"authenticated": true, "role": p[0], "compagnie_id": p[1], "secteur": p[2], "agence_id": p[3], "nom": p[4]})
 }
