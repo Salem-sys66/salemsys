@@ -23,10 +23,10 @@ var maplibreCSS []byte
 //go:embed maplibre-gl.js
 var maplibreJS []byte
 
-//go:embed chauffeur.html
-
 //go:embed salemsys-logo.svg
 var salemsysLogoSVG []byte
+
+//go:embed chauffeur.html
 var chauffeurAppHTML []byte
 
 func haversineKm(lat1, lon1, lat2, lon2 float64) float64 {
