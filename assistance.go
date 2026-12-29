@@ -24,6 +24,9 @@ var maplibreCSS []byte
 var maplibreJS []byte
 
 //go:embed chauffeur.html
+
+//go:embed salemsys-logo.svg
+var salemsysLogoSVG []byte
 var chauffeurAppHTML []byte
 
 func haversineKm(lat1, lon1, lat2, lon2 float64) float64 {
@@ -211,6 +214,8 @@ _, _ = w.Write(assureAppHTML)
 })
 mux.HandleFunc("/maplibre-gl.css", func(w http.ResponseWriter, r *http.Request) { w.Header().Set("Content-Type", "text/css; charset=utf-8"); _, _ = w.Write(maplibreCSS) })
 	mux.HandleFunc("/maplibre-gl.js", func(w http.ResponseWriter, r *http.Request) { w.Header().Set("Content-Type", "application/javascript; charset=utf-8"); _, _ = w.Write(maplibreJS) })
+	mux.HandleFunc("/salemsys-logo.svg", func(w http.ResponseWriter, r *http.Request) { w.Header().Set("Content-Type", "image/svg+xml"); _, _ = w.Write(salemsysLogoSVG) })
+	mux.HandleFunc("/favicon.ico", func(w http.ResponseWriter, r *http.Request) { w.Header().Set("Content-Type", "image/svg+xml"); _, _ = w.Write(salemsysLogoSVG) })
 	mux.HandleFunc("/chauffeur", func(w http.ResponseWriter, r *http.Request) {
 w.Header().Set("Content-Type", "text/html; charset=utf-8")
 _, _ = w.Write(chauffeurAppHTML)
@@ -655,12 +660,12 @@ return
 
 // Enregistrer la trace GPS reelle sur la mission en cours de ce depanneur (Anti-fraude / controle itineraire)
 var intervID, traceStr string
-if err := a.db.QueryRowContext(ctx, `SELECT id, trace_gps_json FROM interventions WHERE depanneur_id = $1 AND statut = 'EN_COURS' ORDER BY created_at DESC LIMIT 1`, req.DepanneurID).Scan(&intervID, &traceStr); err == nil && intervID != "" {
+if err := a.db.QueryRowContext(ctx, `fmt.Sprintf("SELECT id, trace_gps_json FROM interventions WHERE depanneur_id = '%s' AND statut = 'EN_COURS' ORDER BY created_at DESC LIMIT 1", safeDep)).Scan(&intervID, &traceStr); err == nil && intervID != "" {
 var pts [][]float64
 _ = json.Unmarshal([]byte(traceStr), &pts)
 pts = append(pts, []float64{req.Lng, req.Lat})
 if b, err := json.Marshal(pts); err == nil {
-_, _ = a.db.ExecContext(ctx, `UPDATE interventions SET trace_gps_json = $1 WHERE id = $2`, string(b), intervID)
+_, _ = a.db.ExecContext(ctx, fmt.Sprintf("UPDATE interventions SET trace_gps_json = '%s' WHERE id = '%s'", strings.ReplaceAll(string(b), "'", ""), strings.ReplaceAll(intervID, "'", "")))
 }
 }
 
