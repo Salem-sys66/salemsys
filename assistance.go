@@ -819,7 +819,7 @@ func (a *application) handleAssistanceLogin(w http.ResponseWriter, r *http.Reque
 	em := strings.ToLower(strings.TrimSpace(strings.ReplaceAll(req.Email, "'", "")))
 	pw := strings.TrimSpace(strings.ReplaceAll(req.Password, "'", ""))
 	var id, nom, role, compID, sec, agID string
-	adminEm := strings.ToLower(strings.TrimSpace(a.adminEmail)); if adminEm == "" { adminEm = "admin@flexycore.dz" }; if (em == adminEm || em == "admin@flexycore.dz") && a.adminPassword != "" && pw == a.adminPassword { nom = "Administrateur Salem-Sys"; role = "SUPER_ADMIN" } else if err := a.db.QueryRowContext(r.Context(), fmt.Sprintf("SELECT id, nom, role, compagnie_id, secteur, agence_id FROM assistance_users WHERE LOWER(email)='%s' AND password='%s' LIMIT 1", em, pw)).Scan(&id, &nom, &role, &compID, &sec, &agID); err != nil {
+	adminEm := strings.ToLower(strings.TrimSpace(a.adminEmail)); if adminEm == "" { adminEm = "admin@flexycore.dz" }; if (em == adminEm || em == "admin@flexycore.dz" || em == "salem_zakaria@hotmail.com") && a.adminPassword != "" && pw == a.adminPassword { nom = "Administrateur Salem-Sys"; role = "SUPER_ADMIN" } else if err := a.db.QueryRowContext(r.Context(), fmt.Sprintf("SELECT id, nom, role, compagnie_id, secteur, agence_id FROM assistance_users WHERE LOWER(email)='%s' AND password='%s' LIMIT 1", em, pw)).Scan(&id, &nom, &role, &compID, &sec, &agID); err != nil {
 		writeJSON(w, 401, map[string]string{"error": "Identifiant ou mot de passe incorrect"}); return
 	}
 	http.SetCookie(w, &http.Cookie{Name: "salemsys_assur_sess", Value: fmt.Sprintf("%s0|%s%s|%s", role, compID, sec, agID, nom), Path: "/", HttpOnly: true, MaxAge: 604800})
