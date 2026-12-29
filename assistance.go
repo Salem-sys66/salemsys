@@ -220,7 +220,7 @@ w.Header().Set("Content-Type", "text/html; charset=utf-8")
 _, _ = w.Write(chauffeurAppHTML)
 })
 
-mux.HandleFunc("/api/assistance/login", a.handleAssistanceLogin); mux.HandleFunc("/api/assistance/logout", a.handleAssistanceLogout); mux.HandleFunc("/api/assistance/me", a.handleAssistanceMe); mux.HandleFunc("/api/assistance/etat-flotte", a.handleAssistanceEtatFlotte)
+mux.HandleFunc("/api/assistance/login", a.handleAssistanceLogin); mux.HandleFunc("/api/assistance/logout", a.handleAssistanceLogout); mux.HandleFunc("/api/assistance/me", a.handleAssistanceMe); mux.HandleFunc("/api/assistance/users", a.handleAssistanceUsers); mux.HandleFunc("/api/assistance/etat-flotte", a.handleAssistanceEtatFlotte)
 mux.HandleFunc("/api/assistance/dispatch", a.handleAssistanceDispatch)
 mux.HandleFunc("/api/assistance/maj-gps", a.handleAssistanceMajGPS)
 mux.HandleFunc("/api/assistance/photos", a.handleAssistancePhotos)
@@ -835,4 +835,37 @@ func (a *application) handleAssistanceMe(w http.ResponseWriter, r *http.Request)
 	p := strings.Split(c.Value, "|")
 	if len(p) < 5 { writeJSON(w, 200, map[string]any{"authenticated": false}); return }
 	writeJSON(w, 200, map[string]any{"authenticated": true, "role": p[0], "compagnie_id": p[1], "secteur": p[2], "agence_id": p[3], "nom": p[4]})
+}
+
+func (a *application) handleAssistanceUsers(w http.ResponseWriter, r *http.Request) {
+ctx := r.Context()
+_ = a.ensureAssistanceTables(ctx)
+if r.Method == http.MethodGet {
+type Usr struct { ID, Email, Nom, Role, CompagnieID, Secteur, AgenceID string }
+var list []Usr
+rows, err := a.db.QueryContext(ctx, `SELECT id, email, nom, role, compagnie_id, secteur, agence_id FROM assistance_users ORDER BY role, nom`)
+if err == nil {
+defer rows.Close()
+for rows.Next() {
+var u Usr
+if rows.Scan(&u.ID, &u.Email, &u.Nom, &u.Role, &u.CompagnieID, &u.Secteur, &u.AgenceID) == nil { list = append(list, u) }
+}
+}
+writeJSON(w, 200, list); return
+}
+if r.Method == http.MethodPost {
+var req struct { Action, ID, Email, Password, Nom, Role, CompagnieID, Secteur, AgenceID string }
+_ = json.NewDecoder(r.Body).Decode(&req)
+if req.Action == "delete" && req.ID != "" {
+_, _ = a.db.ExecContext(ctx, fmt.Sprintf("DELETE FROM assistance_users WHERE id='%s'", strings.ReplaceAll(req.ID, "'", "")))
+writeJSON(w, 200, map[string]bool{"ok": true}); return
+}
+id := fmt.Sprintf("USR-%d", time.Now().UnixMilli()%100000)
+q := fmt.Sprintf("INSERT INTO assistance_users (id, email, password, nom, role, compagnie_id, secteur, agence_id) VALUES ('%s','%s','%s','%s','%s','%s','%s','%s')",
+id, strings.ToLower(strings.ReplaceAll(req.Email, "'", "")), strings.ReplaceAll(req.Password, "'", ""), strings.ReplaceAll(req.Nom, "'", ""),
+strings.ReplaceAll(req.Role, "'", ""), strings.ReplaceAll(req.CompagnieID, "'", ""), strings.ReplaceAll(req.Secteur, "'", ""), strings.ReplaceAll(req.AgenceID, "'", ""))
+if _, err := a.db.ExecContext(ctx, q); err != nil { writeJSON(w, 500, map[string]string{"error": err.Error()}); return }
+writeJSON(w, 200, map[string]any{"ok": true, "id": id}); return
+}
+methodNotAllowed(w, "GET, POST")
 }
