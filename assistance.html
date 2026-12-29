@@ -285,7 +285,7 @@ function majAgenceSelect() {
   document.getElementById('agCounterBox').textContent = `📊 ${wSel} : ${secteurs.length} secteur(s) • ${agsWilaya.length} agence(s) (National : ${ags.length})`;
 
   let listAg = agsWilaya.filter(a => a.CompagnieID === cid && (sSel === 'TOUS' || a.Secteur === sSel));
-  if (!listAg.length) listAg = agsWilaya.filter(a => sSel === 'TOUS' || a.Secteur === sSel);
+  
   const agEl = document.getElementById('agSel');
   if (listAg.length) {
     agEl.innerHTML = listAg.map(a => `<option value="${a.ID}">${a.NomAgence} [${a.Secteur||''}]</option>`).join('');
@@ -297,7 +297,7 @@ function majAgenceSelect() {
 function ouvrirListeAgencesSecteur() {
   const wSel = document.getElementById('wilayaSel').value;
   const sSel = document.getElementById('secteurSel').value;
-  const ags = (lastData.agences || []).filter(a => a.Wilaya === wSel && (sSel === 'TOUS' || a.Secteur === sSel));
+  const cid = document.getElementById('compSel').value; const ags = (lastData.agences || []).filter(a => a.CompagnieID === cid && a.Wilaya === wSel && (sSel === 'TOUS' || a.Secteur === sSel));
   document.getElementById('listAgTitle').textContent = `🏢 Agences : ${wSel} (${sSel === 'TOUS' ? 'Tous secteurs' : sSel}) — ${ags.length} agence(s)`;
   document.getElementById('tbListAgModal').innerHTML = ags.map(a => `
     <tr>
