@@ -129,7 +129,7 @@ created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 "ALTER TABLE interventions ADD COLUMN IF NOT EXISTS compagnie_id TEXT NOT NULL DEFAULT 'COMP-SAA'",
 "ALTER TABLE interventions ADD COLUMN IF NOT EXISTS wilaya TEXT NOT NULL DEFAULT '16 - Alger'",
 "ALTER TABLE interventions ADD COLUMN IF NOT EXISTS trace_gps_json TEXT NOT NULL DEFAULT '[]'",
-"CREATE TABLE IF NOT EXISTS sos_assures (id TEXT PRIMARY KEY, assure_nom TEXT, assure_tel TEXT, matricule TEXT, modele TEXT, type_sinistre TEXT, gabarit TEXT, lat DOUBLE PRECISION, lng DOUBLE PRECISION, statut TEXT DEFAULT 'EN_ATTENTE', created_at TIMESTAMPTZ DEFAULT NOW())",
+"ALTER TABLE sos_assures ADD COLUMN IF NOT EXISTS agence_id TEXT DEFAULT ''; CREATE TABLE IF NOT EXISTS sos_assures (id TEXT PRIMARY KEY, agence_id TEXT DEFAULT '', assure_nom TEXT, assure_tel TEXT, matricule TEXT, modele TEXT, type_sinistre TEXT, gabarit TEXT, lat DOUBLE PRECISION, lng DOUBLE PRECISION, statut TEXT DEFAULT 'EN_ATTENTE', created_at TIMESTAMPTZ DEFAULT NOW())",
 }
 for _, q := range queries {
 if _, err := a.db.ExecContext(ctx, q); err != nil {
@@ -742,19 +742,20 @@ func (a *application) handleAssistanceSOS(w http.ResponseWriter, r *http.Request
 ctx := r.Context()
 _ = a.ensureAssistanceTables(ctx)
 if r.Method == http.MethodGet {
-var id, nom, tel, mat, mod, sin, gab string
+var id, agID, nom, tel, mat, mod, sin, gab string
 var lat, lng float64
-err := a.db.QueryRowContext(ctx, `SELECT id, assure_nom, assure_tel, matricule, modele, type_sinistre, gabarit, lat, lng FROM sos_assures WHERE statut = 'EN_ATTENTE' ORDER BY created_at DESC LIMIT 1`).Scan(&id, &nom, &tel, &mat, &mod, &sin, &gab, &lat, &lng)
+err := a.db.QueryRowContext(ctx, `SELECT id, COALESCE(agence_id,''), assure_nom, assure_tel, matricule, modele, type_sinistre, gabarit, lat, lng FROM sos_assures WHERE statut = 'EN_ATTENTE' ORDER BY created_at DESC LIMIT 1`).Scan(&id, &agID, &nom, &tel, &mat, &mod, &sin, &gab, &lat, &lng)
 if err != nil {
 writeJSON(w, 200, map[string]any{"pending": false})
 return
 }
-writeJSON(w, 200, map[string]any{"pending": true, "id": id, "assure_nom": nom, "assure_tel": tel, "matricule": mat, "modele": mod, "type_sinistre": sin, "gabarit": gab, "lat": lat, "lng": lng})
+writeJSON(w, 200, map[string]any{"pending": true, "id": id, "agence_id": agID, "assure_nom": nom, "assure_tel": tel, "matricule": mat, "modele": mod, "type_sinistre": sin, "gabarit": gab, "lat": lat, "lng": lng})
 return
 }
 if r.Method == http.MethodPost {
 var req struct {
-Action       string  `json:"action"`
+AgenceID     string  `json:"agence_id"`
+			Action       string  `json:"action"`
 ID           string  `json:"id"`
 AssureNom    string  `json:"assure_nom"`
 AssureTel    string  `json:"assure_tel"`
@@ -772,7 +773,7 @@ writeJSON(w, 200, map[string]bool{"ok": true})
 return
 }
 id := fmt.Sprintf("SOS-%d", time.Now().UnixMilli())
-_, err := a.db.ExecContext(ctx, `INSERT INTO sos_assures (id, assure_nom, assure_tel, matricule, modele, type_sinistre, gabarit, lat, lng) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)`,
+_, err := a.db.ExecContext(ctx, `INSERT INTO sos_assures (id, agence_id, assure_nom, assure_tel, matricule, modele, type_sinistre, gabarit, lat, lng) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)`,
 id, req.AssureNom, req.AssureTel, req.Matricule, req.Modele, req.TypeSinistre, req.Gabarit, req.Lat, req.Lng)
 if err != nil {
 writeJSON(w, 500, map[string]string{"error": err.Error()})
