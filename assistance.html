@@ -285,7 +285,7 @@ document.getElementById('plate').addEventListener('input', function(){
 });
 function openModal(id){ document.getElementById(id).style.display='flex'; }
 function closeModal(id){ document.getElementById(id).style.display='none'; }
-function copierLienAssure(){ const agId = document.getElementById('agSel').value; const u = window.location.origin + '/assure' + (agId ? '?agence=' + encodeURIComponent(agId) : ''); navigator.clipboard?.writeText(u); window.open(u, '_blank'); }
+function copierLienAssure(){ const agId = document.getElementById("agSel").value; const u = window.location.origin + "/assure" + (agId ? "?agence=" + encodeURIComponent(agId) : ""); navigator.clipboard?.writeText(u); window.open(u, "_blank"); }
 
 async function tracerCheminLePlusCourt(depLng, depLat, sinLng, sinLat) {
   if (!glMap || !glMap.isStyleLoaded()) return;
@@ -402,8 +402,8 @@ function renderMissionsRows(st) {
 
 function imprimerGuidePDF() {
   const w = window.open('', '_blank');
-  w.document.write('<html><head><title>Guide Salem-Sys Assistance</title>
-<link rel="icon" type="image/svg+xml" href="/salemsys-logo.svg"/><style>body{font-family:Segoe UI,sans-serif;padding:24px;color:#0f172a;line-height:1.6}h2{color:#0b5ed7;border-bottom:2px solid #0b5ed7;padding-bottom:6px}.ft{position:fixed;bottom:12mm;left:0;right:0;text-align:center;font-size:11.5px;color:#475569;border-top:1px solid #cbd5e1;padding-top:6px}</style></head><body>' + document.querySelector('#guideModal .sheet').innerHTML.replace(/<div class="no-print"[\s\S]*?<\/div>/, '') + '<div class="ft">© 2026 SalemSys-Éditeur de logiciels métiers &amp; plateformes SaaS</div></body></html>');
+  const content = document.querySelector('#guideModal .sheet').innerHTML.replace(/<div class="no-print"[\s\S]*?<\/div>/, '');
+  w.document.write('<html><head><title>Guide Salem-Sys Assistance</title><style>body{font-family:Segoe UI,sans-serif;padding:24px;color:#0f172a;line-height:1.6}h3{color:#0b5ed7;border-bottom:2px solid #0b5ed7;padding-bottom:6px}.ft{position:fixed;bottom:12mm;left:0;right:0;text-align:center;font-size:11.5px;color:#475569;border-top:1px solid #cbd5e1;padding-top:6px}</style></head><body>' + content + '<div class="ft">© 2026 SalemSys-Éditeur de logiciels métiers &amp; plateformes SaaS</div></body></html>');
   w.document.close();
   w.print();
 }
