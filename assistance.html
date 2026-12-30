@@ -40,17 +40,18 @@
   .sheet{background:#fff;max-width:680px;width:100%;border-radius:12px;padding:22px}
   @media print{@page{size:A4;margin:0}body{background:#fff;margin:0}.nav,header,.grid,#agModal,#depModal,#partModal,#stkModal,#catModal,#misModal,#guideModal,.no-print{display:none!important}#bonModal{display:block!important;position:static!important;background:#fff!important;padding:18mm!important}.sheet{box-shadow:none!important;max-width:100%!important;padding:0!important}.pdf-footer{position:fixed;bottom:10mm;left:0;right:0;text-align:center;font-size:11.5px;color:#475569;border-top:1px solid #cbd5e1;padding-top:6px}}
 
-#loginModal{position:fixed!important;inset:0!important;background:radial-gradient(circle at top,#172554 0%,#090e23 65%,#050814 100%)!important;z-index:99999!important;flex-direction:column!important;justify-content:center!important;align-items:center!important}
+
 #loginModal .sheet{background:rgba(15,23,42,.95)!important;color:#fff!important;border:1px solid rgba(56,189,248,.35)!important;max-width:420px!important;width:92%!important;padding:28px!important;border-radius:16px!important;box-shadow:0 24px 60px rgba(0,0,0,.65)!important}
 #loginModal label{color:#cbd5e1!important}
 #loginModal input{background:#0b132b!important;color:#fff!important;border:1px solid rgba(96,165,250,.4)!important}
 </style>
 
-#loginModal{position:fixed!important;inset:0!important;background:radial-gradient(circle at top,#172554 0%,#090e23 65%,#050814 100%)!important;z-index:99999!important;flex-direction:column!important;justify-content:center!important;align-items:center!important}
+
 #loginModal .sheet{background:rgba(15,23,42,.95)!important;color:#fff!important;border:1px solid rgba(56,189,248,.35)!important;max-width:420px!important;width:92%!important;padding:28px!important;border-radius:16px!important;box-shadow:0 24px 60px rgba(0,0,0,.65)!important}
 #loginModal label{color:#cbd5e1!important}
 #loginModal input{background:#0b132b!important;color:#fff!important;border:1px solid rgba(96,165,250,.4)!important}
-</style></head>
+</style><style>#loginModal{position:fixed!important;inset:0!important;background:radial-gradient(circle at top,#172554 0%,#090e23 65%,#050814 100%)!important;z-index:99999!important;flex-direction:column!important;justify-content:center!important;align-items:center!important}#loginModal .sheet{background:rgba(15,23,42,.95)!important;color:#fff!important;border:1px solid rgba(56,189,248,.35)!important;max-width:420px!important;width:92%!important;padding:28px!important;border-radius:16px!important;box-shadow:0 24px 60px rgba(0,0,0,.65)!important}#loginModal label{color:#cbd5e1!important}#loginModal input{background:#0b132b!important;color:#fff!important;border:1px solid rgba(96,165,250,.4)!important}</style>
+</head>
 <body>
 <header>
   <div class="brand"><img src="/salemsys-logo.svg" alt="Salem-Sys" style="width:34px;height:36px;vertical-align:middle"/> SALEM-SYS ASSISTANCE ALGÉRIE <span class="pill" id="roleBadge">MULTI-COMPAGNIES • 58 WILAYAS</span></div>
@@ -72,7 +73,7 @@
       <option value="COMP-CARDIF">🏢 Cardif El Djazaïr</option>
       <option value="COMP-CNMA">🏢 CNMA Assurances</option>
     </select>
-    <button onclick="lancerDemoComplete()" style="background:#dcfce7;color:#15803d;border-color:#86efac">🎬 Démo Auto</button><button id="btnOptsAdmin" onclick="ouvrirOptionsCompagnies()" style="background:#f1f5f9;color:#0f172a;border-color:#cbd5e1">⚙️ Options Compagnies</button><button onclick="ouvrirFacturation()" style="background:#fef9c3;color:#854d0e;border-color:#fde047">📊 Facturation</button><button onclick="openModal('guideModal')" style="background:#f3e8ff;color:#6b21a8;border-color:#d8b4fe">📘 Guide &amp; PDF</button><button onclick="resetFlotte()" style="background:#fef3c7;border-color:#fde68a">🔄 Libérer Flotte</button>
+    <button id="btnOptsAdmin" onclick="ouvrirOptionsCompagnies()" style="background:#f1f5f9;color:#0f172a;border-color:#cbd5e1">⚙️ Options Compagnies</button><button onclick="ouvrirFacturation()" style="background:#fef9c3;color:#854d0e;border-color:#fde047">📊 Facturation</button><button onclick="openModal('guideModal')" style="background:#f3e8ff;color:#6b21a8;border-color:#d8b4fe">📘 Guide &amp; PDF</button><button onclick="resetFlotte()" style="background:#fef3c7;border-color:#fde68a">🔄 Libérer Flotte</button>
     <button onclick="openModal('agModal')" style="background:#eff6ff;color:#0b5ed7;border-color:#bfdbfe">+ Agence N°</button>
     <button onclick="openModal('depModal')">+ Dépanneur</button>
     <button onclick="openModal('partModal')">+ Garage</button>
@@ -504,11 +505,12 @@ function renderMissionsRows(st) {
   document.getElementById('tbInterv').innerHTML = intervs.filter(iv => st === 'TOUT' || iv.Statut === st).map(iv => `<tr><td><b>${iv.Code}</b> <span class="pill">${cMap[iv.CompagnieID] || iv.CompagnieID}</span><br><small>${iv.Wilaya}</small></td><td>${iv.AssureNom}<br><small>${iv.Matricule} • ${iv.Modele}</small></td><td>${iv.DepanneurID} → ${pMap[iv.PartenaireID]?.Nom || iv.PartenaireID}</td><td>${iv.DistanceKm} km</td><td><b>${iv.TotalDA.toLocaleString('fr-FR')} DA</b></td><td><span class="st st-${iv.Statut}">${iv.Statut}</span></td><td style="display:flex;gap:5px"><button class="btn-sm" onclick="ouvrirBon('${iv.ID}')">📄 PDF</button>${iv.Statut === 'EN_COURS' ? `<button class="btn-sm btn-ok" onclick="cloturer('${iv.ID}')">✔ Clôturer</button>` : ''}</td></tr>`).join('');
 }
 
-function imprimerGuidePDF() { const w = window.open("", "_blank"); const c = document.querySelector("#guideModal .sheet").innerHTML.replace(/<div class="no-print"[\s\S]*?<\/div>/, ""); w.document.write("<html><head><title>Guide Salem-Sys</title><style>body{font-family:Segoe UI,sans-serif;padding:24px;color:#0f172a;line-height:1.6}h3{color:#0b5ed7;border-bottom:2px solid #0b5ed7;padding-bottom:6px}#loginModal{position:fixed!important;inset:0!important;background:radial-gradient(circle at top,#172554 0%,#090e23 65%,#050814 100%)!important;z-index:99999!important;flex-direction:column!important;justify-content:center!important;align-items:center!important}
+function imprimerGuidePDF() { const w = window.open("", "_blank"); const c = document.querySelector("#guideModal .sheet").innerHTML.replace(/<div class="no-print"[\s\S]*?<\/div>/, ""); w.document.write("<html><head><title>Guide Salem-Sys</title><style>body{font-family:Segoe UI,sans-serif;padding:24px;color:#0f172a;line-height:1.6}h3{color:#0b5ed7;border-bottom:2px solid #0b5ed7;padding-bottom:6px}
 #loginModal .sheet{background:rgba(15,23,42,.95)!important;color:#fff!important;border:1px solid rgba(56,189,248,.35)!important;max-width:420px!important;width:92%!important;padding:28px!important;border-radius:16px!important;box-shadow:0 24px 60px rgba(0,0,0,.65)!important}
 #loginModal label{color:#cbd5e1!important}
 #loginModal input{background:#0b132b!important;color:#fff!important;border:1px solid rgba(96,165,250,.4)!important}
-</style></head><body>" + c + "<script>
+</style><style>#loginModal{position:fixed!important;inset:0!important;background:radial-gradient(circle at top,#172554 0%,#090e23 65%,#050814 100%)!important;z-index:99999!important;flex-direction:column!important;justify-content:center!important;align-items:center!important}#loginModal .sheet{background:rgba(15,23,42,.95)!important;color:#fff!important;border:1px solid rgba(56,189,248,.35)!important;max-width:420px!important;width:92%!important;padding:28px!important;border-radius:16px!important;box-shadow:0 24px 60px rgba(0,0,0,.65)!important}#loginModal label{color:#cbd5e1!important}#loginModal input{background:#0b132b!important;color:#fff!important;border:1px solid rgba(96,165,250,.4)!important}</style>
+</head><body>" + c + "<script>
 function activerModeDemoLocal() {
   const lm = document.getElementById('loginModal');
   if (lm) lm.style.display = 'none';
@@ -529,6 +531,29 @@ document.addEventListener('DOMContentLoaded', function() {
     activerModeDemoLocal();
   }
 });
+</script>
+<script>
+async function doStandaloneLogin() {
+  const em = (document.getElementById('logEmail')?.value || '').trim();
+  const pw = document.getElementById('logPass')?.value || '';
+  if (!em || !pw) { alert('Veuillez saisir votre e-mail et votre mot de passe.'); return; }
+  try {
+    const r = await fetch('/api/assistance/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: em, password: pw })
+    });
+    const res = await r.json();
+    if (!r.ok) { alert(res.error || 'Identifiant ou mot de passe incorrect'); return; }
+    document.getElementById('loginModal').style.display = 'none';
+    if (typeof verifierSessionAuth === 'function') await verifierSessionAuth();
+    if (typeof refresh === 'function') await refresh();
+    if (typeof majAgenceSelect === 'function') majAgenceSelect();
+  } catch (err) {
+    alert('Erreur réseau lors de la connexion : ' + err.message);
+  }
+}
+document.querySelectorAll('#loginModal button.btn').forEach(b => { b.onclick = doStandaloneLogin; });
 </script>
 </body></html>"); w.document.close(); w.print(); }
 async function lancerDemoComplete() {
@@ -690,6 +715,29 @@ document.addEventListener('DOMContentLoaded', function() {
     activerModeDemoLocal();
   }
 });
+</script>
+<script>
+async function doStandaloneLogin() {
+  const em = (document.getElementById('logEmail')?.value || '').trim();
+  const pw = document.getElementById('logPass')?.value || '';
+  if (!em || !pw) { alert('Veuillez saisir votre e-mail et votre mot de passe.'); return; }
+  try {
+    const r = await fetch('/api/assistance/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: em, password: pw })
+    });
+    const res = await r.json();
+    if (!r.ok) { alert(res.error || 'Identifiant ou mot de passe incorrect'); return; }
+    document.getElementById('loginModal').style.display = 'none';
+    if (typeof verifierSessionAuth === 'function') await verifierSessionAuth();
+    if (typeof refresh === 'function') await refresh();
+    if (typeof majAgenceSelect === 'function') majAgenceSelect();
+  } catch (err) {
+    alert('Erreur réseau lors de la connexion : ' + err.message);
+  }
+}
+document.querySelectorAll('#loginModal button.btn').forEach(b => { b.onclick = doStandaloneLogin; });
 </script>
 </body>
 </html>
