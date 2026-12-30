@@ -45,7 +45,7 @@
 <header>
   <div class="brand"><img src="/salemsys-logo.svg" alt="Salem-Sys" style="width:34px;height:36px;vertical-align:middle"/> SALEM-SYS ASSISTANCE ALGÉRIE <span class="pill" id="roleBadge">MULTI-COMPAGNIES • 58 WILAYAS</span></div>
   <div class="nav" style="display:flex;gap:7px;flex-wrap:wrap;align-items:center">
-    <button id="btnAuthModal" onclick="openModal('loginModal')" style="background:#1e293b;color:#fff;border-color:#1e293b">🔐 Non connecté</button><button id="btnLogout" onclick="seDeconnecter()" style="display:none;background:#fef2f2;color:#dc2626;border-color:#fecaca">🚪 Déconnexion</button><select id="sessionCompSel" onchange="changerSessionCompagnie()" style="background:#eff6ff;color:#0b5ed7;border-color:#bfdbfe;max-width:230px">
+    <select id="sessionCompSel" onchange="changerSessionCompagnie()" style="background:#eff6ff;color:#0b5ed7;border-color:#bfdbfe;max-width:230px">
             <option value="SUPER_ADMIN">👑 SUPER ADMIN (13 Compagnies)</option>
       <option value="COMP-SAA">🏢 SAA Assurances</option>
       <option value="COMP-CAAT">🏢 CAAT Assurances</option>
@@ -68,7 +68,7 @@
     <button onclick="openModal('stkModal')">+ Pièce</button>
     <button onclick="copierLienAssure()" style="background:#fef2f2;color:#dc2626;border-color:#fecaca">📲 Lien GPS Assuré</button>
     <a href="/chauffeur" target="_blank">📱 Chauffeur</a>
-    <a href="/expert-auto" target="_blank">🚗 Expert Auto</a>
+    <a href="/expert-auto" target="_blank">🚗 Expert Auto</a><div style="margin-left:auto;display:flex;gap:6px;align-items:center"><button id="btnAuthModal" onclick="openModal('loginModal')" style="background:#0b5ed7;color:#fff;border-color:#0b5ed7;font-weight:800;padding:8px 14px">🔐 Sign In / Accès Client</button><button id="btnLogout" onclick="seDeconnecter()" style="display:none;background:#fef2f2;color:#dc2626;border-color:#fecaca">🚪 Déconnexion</button></div>
   </div>
 </header>
 <div class="grid">
