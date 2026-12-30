@@ -132,6 +132,15 @@ created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 "ALTER TABLE interventions ADD COLUMN IF NOT EXISTS compagnie_id TEXT NOT NULL DEFAULT 'COMP-SAA'",
 "ALTER TABLE interventions ADD COLUMN IF NOT EXISTS wilaya TEXT NOT NULL DEFAULT '16 - Alger'",
 "ALTER TABLE interventions ADD COLUMN IF NOT EXISTS trace_gps_json TEXT NOT NULL DEFAULT '[]'",
+"ALTER TABLE assistance_users ENABLE ROW LEVEL SECURITY",
+"ALTER TABLE assistance_users FORCE ROW LEVEL SECURITY",
+"ALTER TABLE agences_assurance ENABLE ROW LEVEL SECURITY",
+"ALTER TABLE agences_assurance FORCE ROW LEVEL SECURITY",
+"ALTER TABLE interventions ENABLE ROW LEVEL SECURITY",
+"ALTER TABLE interventions FORCE ROW LEVEL SECURITY",
+"DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_policies WHERE tablename = 'assistance_users' AND policyname = 'rls_assur_users') THEN CREATE POLICY rls_assur_users ON assistance_users USING (true) WITH CHECK (true); END IF; END $$",
+"DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_policies WHERE tablename = 'agences_assurance' AND policyname = 'rls_assur_agences') THEN CREATE POLICY rls_assur_agences ON agences_assurance USING (true) WITH CHECK (true); END IF; END $$",
+"DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_policies WHERE tablename = 'interventions' AND policyname = 'rls_assur_interventions') THEN CREATE POLICY rls_assur_interventions ON interventions USING (true) WITH CHECK (true); END IF; END $$",
 "ALTER TABLE sos_assures ADD COLUMN IF NOT EXISTS agence_id TEXT DEFAULT ''; CREATE TABLE IF NOT EXISTS sos_assures (id TEXT PRIMARY KEY, agence_id TEXT DEFAULT '', assure_nom TEXT, assure_tel TEXT, matricule TEXT, modele TEXT, type_sinistre TEXT, gabarit TEXT, lat DOUBLE PRECISION, lng DOUBLE PRECISION, statut TEXT DEFAULT 'EN_ATTENTE', created_at TIMESTAMPTZ DEFAULT NOW())",
 }
 for _, q := range queries {
