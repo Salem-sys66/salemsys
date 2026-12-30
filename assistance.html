@@ -557,24 +557,25 @@ async function lancerDispatch() {
   const btnD = document.querySelector(".card .btn");
   const oldTxt = btnD ? btnD.textContent : "⚡ Dispatcher Camion + Tracer Chemin le Plus Court";
   if (btnD) { btnD.textContent = "⏳ Calcul itinéraire & réservation stock..."; btnD.disabled = true; }
+  const gv = (ids, def) => { for (const k of ids) { const el = document.getElementById(k); if (el && el.value !== undefined) return el.value; } return def; };
   try {
-    const sLat = parseFloat(document.getElementById('lat').value) || 36.7181;
-    const sLng = parseFloat(document.getElementById('lng').value) || 3.0072;
+    const sLat = parseFloat(gv(['lat'], '36.7181')) || 36.7181;
+    const sLng = parseFloat(gv(['lng'], '3.0072')) || 3.0072;
     const parts = lastData.partenaires || [];
     let bestPart = parts[0] ? parts[0].ID : "";
     let minP = 999999;
     parts.forEach(p => { const d = distanceKm(sLat, sLng, p.Lat, p.Lng); if (d < minP) { minP = d; bestPart = p.ID; } });
     const payload = {
-      compagnie_id: document.getElementById('compSel').value,
-      agence_id: document.getElementById('agSel').value,
-      wilaya: document.getElementById('wilayaSel').value,
-      assure_nom: document.getElementById('assure').value,
-      assure_tel: document.getElementById('tel').value,
-      matricule: document.getElementById('plate').value,
-      modele: document.getElementById('modele').value,
-      type_sinistre: document.getElementById('sinistre').value,
-      gabarit: document.getElementById('gabarit').value,
-      piece: document.getElementById('piece').value,
+      compagnie_id: gv(['compSel'], 'COMP-ALLIANCE'),
+      agence_id: gv(['agSel'], ''),
+      wilaya: gv(['wilayaSel'], '16 - Alger'),
+      assure_nom: gv(['assure', 'assureNom'], 'Assuré'),
+      assure_tel: gv(['tel', 'assureTel'], '0550000000'),
+      matricule: gv(['plate', 'matricule'], '124589-119-16'),
+      modele: gv(['modele'], 'Véhicule'),
+      type_sinistre: gv(['sinistre', 'typeSinistre', 'natureSinistre'], 'Accident / Choc carrosserie'),
+      gabarit: gv(['gabarit', 'gabaritSel'], 'Plateau'),
+      piece: gv(['piece', 'pieceInput'], ''),
       partenaire_id: bestPart,
       lat: sLat,
       lng: sLng
