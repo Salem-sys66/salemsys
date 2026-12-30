@@ -122,7 +122,8 @@ photos_apres_json TEXT NOT NULL DEFAULT '[]',
 expert_synced BOOLEAN NOT NULL DEFAULT FALSE,
 created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 )`,
-"ALTER TABLE agences_assurance ADD COLUMN IF NOT EXISTS compagnie_id TEXT NOT NULL DEFAULT 'COMP-SAA'",
+"ALTER TABLE compagnies_assurance ADD COLUMN IF NOT EXISTS options_json TEXT NOT NULL DEFAULT '{\"anti_detour\":true,\"expert_sync\":true,\"majoration_nuit\":false,\"export_avancé\":false}'",
+		"ALTER TABLE agences_assurance ADD COLUMN IF NOT EXISTS compagnie_id TEXT NOT NULL DEFAULT 'COMP-SAA'",
 "ALTER TABLE agences_assurance ADD COLUMN IF NOT EXISTS wilaya TEXT NOT NULL DEFAULT '16 - Alger'",
 "ALTER TABLE agences_assurance ADD COLUMN IF NOT EXISTS code_agence TEXT NOT NULL DEFAULT '1601'",
 "ALTER TABLE agences_assurance ADD COLUMN IF NOT EXISTS adresse TEXT NOT NULL DEFAULT ''", "ALTER TABLE agences_assurance ADD COLUMN IF NOT EXISTS secteur TEXT NOT NULL DEFAULT 'DR Alger Centre'", "UPDATE agences_assurance SET secteur = 'DR Alger Ouest' WHERE commune IN ('Birkhadem','Draria','Cheraga','El Biar','Hydra')", "UPDATE agences_assurance SET secteur = 'DR Alger Est' WHERE commune IN ('Bab Ezzouar','Dar El Beida','Rouiba','Kouba')", "INSERT INTO agences_assurance (id, compagnie_id, compagnie, code_agence, nom_agence, adresse, secteur, wilaya, commune, lat, lng) VALUES ('AG-SAA-BEO', 'COMP-SAA', 'SAA', '1603', 'Agence N° 1603 — SAA Alger Centre', '22 Boulevard Amirouche, Alger Centre', 'DR Alger Centre', '16 - Alger', 'Alger Centre', 36.7715, 3.0585), ('AG-SAA-BEZ', 'COMP-SAA', 'SAA', '1642', 'Agence N° 1642 — SAA Bab Ezzouar', 'Quartier des Affaires, Bab Ezzouar, Alger', 'DR Alger Est', '16 - Alger', 'Bab Ezzouar', 36.7220, 3.1820), ('AG-CIAR-KOUBA', 'COMP-CIAR', 'CIAR', '1619', 'Agence N° 1619 — CIAR Kouba', '18 Rue des Frères Abdeslam, Kouba, Alger', 'DR Alger Est', '16 - Alger', 'Kouba', 36.7280, 3.0850) ON CONFLICT (id) DO NOTHING", "INSERT INTO agences_assurance (id, compagnie_id, compagnie, code_agence, nom_agence, adresse, secteur, wilaya, commune, lat, lng) VALUES ('AG-CAAR-1605', 'COMP-CAAR', 'CAAR', '1605', 'Agence N° 1605 — CAAR Didouche Mourad', '48 Rue Didouche Mourad, Alger Centre', 'DR Alger Centre', '16 - Alger', 'Alger Centre', 36.7685, 3.0510), ('AG-CAAT-1608', 'COMP-CAAT', 'CAAT', '1608', 'Agence N° 1608 — CAAT Ben Aknoun', 'Route des Deux Bassins, Ben Aknoun, Alger', 'DR Alger Ouest', '16 - Alger', 'Ben Aknoun', 36.7590, 3.0120), ('AG-CASH-1611', 'COMP-CASH', 'CASH', '1611', 'Agence N° 1611 — CASH Dely Ibrahim', '10 Bois des Cars, Dely Ibrahim, Alger', 'DR Alger Ouest', '16 - Alger', 'Dely Ibrahim', 36.7540, 2.9820), ('AG-TRUST-1618', 'COMP-TRUST', 'TRUST', '1618', 'Agence N° 1618 — Trust Kouba', '15 Rue des Frères Abdeslam, Kouba, Alger', 'DR Alger Est', '16 - Alger', 'Kouba', 36.7280, 3.0850), ('AG-GAM-1620', 'COMP-GAM', 'GAM', '1620', 'Agence N° 1620 — GAM Cheraga', 'Route de Ouled Fayet, Cheraga, Alger', 'DR Alger Ouest', '16 - Alger', 'Cheraga', 36.7675, 2.9590), ('AG-SALAMA-1624', 'COMP-SALAMA', 'SALAMA', '1624', 'Agence N° 1624 — Salama Hussein Dey', 'Boulevard Tripoli, Hussein Dey, Alger', 'DR Alger Est', '16 - Alger', 'Hussein Dey', 36.7430, 3.0950), ('AG-GIG-1625', 'COMP-GIG', 'GIG', '1625', 'Agence N° 1625 — GIG Sidi Yahia', 'Chemin Sidi Yahia, Hydra, Alger', 'DR Alger Ouest', '16 - Alger', 'Hydra', 36.7455, 3.0340), ('AG-AXA-1628', 'COMP-AXA', 'AXA', '1628', 'Agence N° 1628 — AXA El Mouradia', 'Boulevard des Martyrs, El Mouradia, Alger', 'DR Alger Centre', '16 - Alger', 'El Mouradia', 36.7490, 3.0470), ('AG-CARDIF-1632', 'COMP-CARDIF', 'CARDIF', '1632', 'Agence N° 1632 — Cardif Bab Ezzouar', 'Tour Business Center, Bab Ezzouar, Alger', 'DR Alger Est', '16 - Alger', 'Bab Ezzouar', 36.7210, 3.1850), ('AG-CNMA-1636', 'COMP-CNMA', 'CNMA', '1636', 'Agence N° 1636 — CNMA Birtouta', 'Centre Ville, Birtouta, Alger', 'DR Alger Ouest', '16 - Alger', 'Birtouta', 36.6460, 3.0010) ON CONFLICT (id) DO NOTHING",
@@ -229,7 +230,7 @@ w.Header().Set("Content-Type", "text/html; charset=utf-8")
 _, _ = w.Write(chauffeurAppHTML)
 })
 
-mux.HandleFunc("/api/assistance/login", a.handleAssistanceLogin); mux.HandleFunc("/api/assistance/logout", a.handleAssistanceLogout); mux.HandleFunc("/api/assistance/me", a.handleAssistanceMe); mux.HandleFunc("/api/assistance/users", a.handleAssistanceUsers); mux.HandleFunc("/api/assistance/etat-flotte", a.handleAssistanceEtatFlotte)
+mux.HandleFunc("/api/assistance/login", a.handleAssistanceLogin); mux.HandleFunc("/api/assistance/logout", a.handleAssistanceLogout); mux.HandleFunc("/api/assistance/me", a.handleAssistanceMe); mux.HandleFunc("/api/assistance/users", a.handleAssistanceUsers); mux.HandleFunc("/healthz", func(w http.ResponseWriter, r *http.Request) { writeJSON(w, 200, map[string]string{"status":"ok","service":"salemsys-assistance"}) }); mux.HandleFunc("/api/assistance/company-options", a.handleAssistanceCompanyOptions); mux.HandleFunc("/api/assistance/etat-flotte", a.handleAssistanceEtatFlotte)
 mux.HandleFunc("/api/assistance/dispatch", a.handleAssistanceDispatch)
 mux.HandleFunc("/api/assistance/maj-gps", a.handleAssistanceMajGPS)
 mux.HandleFunc("/api/assistance/photos", a.handleAssistancePhotos)
@@ -255,16 +256,16 @@ return
 uRole, uComp, uSec, uAg := a.getAssistanceSession(r); compFilter := uComp; if uRole == "" || uRole == "SUPER_ADMIN" { compFilter = strings.TrimSpace(r.URL.Query().Get("compagnie_id")) }
 
 type Comp struct {
-ID, Code, Nom          string
+ID, Code, Nom, OptionsJSON string
 ForfaitUrbain, TarifKm int64
 }
 var comps []Comp
-rc, err := a.db.QueryContext(ctx, `SELECT id, code, nom, forfait_urbain_da, tarif_km_da FROM compagnies_assurance ORDER BY code`)
+rc, err := a.db.QueryContext(ctx, `SELECT id, code, nom, COALESCE(options_json,'{}'), forfait_urbain_da, tarif_km_da FROM compagnies_assurance ORDER BY code`)
 if err == nil {
 defer rc.Close()
 for rc.Next() {
 var c Comp
-if rc.Scan(&c.ID, &c.Code, &c.Nom, &c.ForfaitUrbain, &c.TarifKm) == nil {
+if rc.Scan(&c.ID, &c.Code, &c.Nom, &c.OptionsJSON, &c.ForfaitUrbain, &c.TarifKm) == nil {
 comps = append(comps, c)
 }
 }
@@ -895,4 +896,14 @@ if _, err := a.db.ExecContext(ctx, q); err != nil { writeJSON(w, 500, map[string
 writeJSON(w, 200, map[string]any{"ok": true, "id": id}); return
 }
 methodNotAllowed(w, "GET, POST")
+}
+func (a *application) handleAssistanceCompanyOptions(w http.ResponseWriter, r *http.Request) {
+if r.Method != http.MethodPost { methodNotAllowed(w, "POST"); return }
+var req struct { CompagnieID, OptionsJSON string; Forfait, TarifKm int64 }
+_ = json.NewDecoder(r.Body).Decode(&req)
+cid := strings.ReplaceAll(req.CompagnieID, "'", "")
+opt := strings.ReplaceAll(req.OptionsJSON, "'", "")
+q := fmt.Sprintf("UPDATE compagnies_assurance SET options_json='%s', forfait_urbain_da=%d, tarif_km_da=%d WHERE id='%s'", opt, req.Forfait, req.TarifKm, cid)
+if _, err := a.db.ExecContext(r.Context(), q); err != nil { writeJSON(w, 500, map[string]string{"error": err.Error()}); return }
+writeJSON(w, 200, map[string]bool{"ok": true})
 }
