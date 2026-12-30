@@ -553,11 +553,47 @@ function exporterFacturationCSV() {
 function ouvrirOptionsCompagnies() { document.getElementById('optCompSel').innerHTML = (lastData.compagnies||[]).map(c=>`<option value="${c.ID}">${c.Code} — ${c.Nom}</option>`).join(''); chargerOptionsComp(); openModal('optsModal'); }
 function chargerOptionsComp() { const c = (lastData.compagnies||[]).find(x=>x.ID===document.getElementById('optCompSel').value); if(!c)return; document.getElementById('optForfait').value=c.ForfaitUrbain; document.getElementById('optKm').value=c.TarifKm; let o={}; try{o=JSON.parse(c.OptionsJSON||'{}')}catch(e){} document.getElementById('optAntiDetour').checked=o.anti_detour!==false; document.getElementById('optExpertSync').checked=o.expert_sync!==false; document.getElementById('optNuit').checked=!!o.majoration_nuit; document.getElementById('optExport').checked=!!o.export_avancé; }
 async function sauverOptionsComp() { const o = JSON.stringify({anti_detour:document.getElementById('optAntiDetour').checked, expert_sync:document.getElementById('optExpertSync').checked, majoration_nuit:document.getElementById('optNuit').checked, export_avancé:document.getElementById('optExport').checked}); await fetch('/api/assistance/company-options',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({CompagnieID:document.getElementById('optCompSel').value, Forfait:parseInt(document.getElementById('optForfait').value)||3500, TarifKm:parseInt(document.getElementById('optKm').value)||150, OptionsJSON:o})}); alert('✅ Options enregistrées !'); closeModal('optsModal'); refresh(); }
-async function lancerDispatch() { const btnD = document.querySelector(".card .btn"); const oldTxt = btnD ? btnD.textContent : ""; if (btnD) { btnD.textContent = "⏳ Calcul itinéraire & réservation stock..."; btnD.disabled = true; } try {
-  const payload = { compagnie_id: document.getElementById('compSel').value, agence_id: document.getElementById('agSel').value, wilaya: document.getElementById('wilayaSel').value, assure_nom: document.getElementById('assure').value, assure_tel: document.getElementById('tel').value, matricule: document.getElementById('plate').value, modele: document.getElementById('modele').value, type_sinistre: document.getElementById('sinistre').value, gabarit: document.getElementById('gabarit').value, piece: document.getElementById('piece').value, lat: parseFloat(document.getElementById('lat').value)||36.7667, lng: parseFloat(document.getElementById('lng').value)||3.0333 };
-  const r = await fetch('/api/assistance/dispatch', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
-  const res = await r.json(); if (!r.ok) { alert(res.error || 'Erreur dispatch'); return; }
-  await refresh(); ouvrirBon(res.id); } finally { if (btnD) { btnD.textContent = oldTxt; btnD.disabled = false; } }
+async function lancerDispatch() {
+  const btnD = document.querySelector(".card .btn");
+  const oldTxt = btnD ? btnD.textContent : "⚡ Dispatcher Camion + Tracer Chemin le Plus Court";
+  if (btnD) { btnD.textContent = "⏳ Calcul itinéraire & réservation stock..."; btnD.disabled = true; }
+  try {
+    const sLat = parseFloat(document.getElementById('lat').value) || 36.7181;
+    const sLng = parseFloat(document.getElementById('lng').value) || 3.0072;
+    const parts = lastData.partenaires || [];
+    let bestPart = parts[0] ? parts[0].ID : "";
+    let minP = 999999;
+    parts.forEach(p => { const d = distanceKm(sLat, sLng, p.Lat, p.Lng); if (d < minP) { minP = d; bestPart = p.ID; } });
+    const payload = {
+      compagnie_id: document.getElementById('compSel').value,
+      agence_id: document.getElementById('agSel').value,
+      wilaya: document.getElementById('wilayaSel').value,
+      assure_nom: document.getElementById('assure').value,
+      assure_tel: document.getElementById('tel').value,
+      matricule: document.getElementById('plate').value,
+      modele: document.getElementById('modele').value,
+      type_sinistre: document.getElementById('sinistre').value,
+      gabarit: document.getElementById('gabarit').value,
+      piece: document.getElementById('piece').value,
+      partenaire_id: bestPart,
+      lat: sLat,
+      lng: sLng
+    };
+    const r = await fetch('/api/assistance/dispatch', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    const res = await r.json();
+    if (!r.ok) { alert(res.error || 'Erreur lors du dispatch'); return; }
+    await refresh();
+    if (res.id) ouvrirBon(res.id);
+    else if (lastData.interventions && lastData.interventions.length) ouvrirBon(lastData.interventions[0].ID);
+  } catch (err) {
+    alert('Erreur dispatch : ' + err.message);
+  } finally {
+    if (btnD) { btnD.textContent = oldTxt; btnD.disabled = false; }
+  }
 }
 let liveTimer = null, liveStep = 0;
 function toggleLiveCamion() {
