@@ -495,239 +495,111 @@ function renderMissionsRows(st) {
   document.getElementById('tbInterv').innerHTML = intervs.filter(iv => st === 'TOUT' || iv.Statut === st).map(iv => `<tr><td><b>${iv.Code}</b> <span class="pill">${cMap[iv.CompagnieID] || iv.CompagnieID}</span><br><small>${iv.Wilaya}</small></td><td>${iv.AssureNom}<br><small>${iv.Matricule} • ${iv.Modele}</small></td><td>${iv.DepanneurID} → ${pMap[iv.PartenaireID]?.Nom || iv.PartenaireID}</td><td>${iv.DistanceKm} km</td><td><b>${iv.TotalDA.toLocaleString('fr-FR')} DA</b></td><td><span class="st st-${iv.Statut}">${iv.Statut}</span></td><td style="display:flex;gap:5px"><button class="btn-sm" onclick="ouvrirBon('${iv.ID}')">📄 PDF</button>${iv.Statut === 'EN_COURS' ? `<button class="btn-sm btn-ok" onclick="cloturer('${iv.ID}')">✔ Clôturer</button>` : ''}</td></tr>`).join('');
 }
 
-function imprimerGuidePDF() { const w = window.open("", "_blank"); const c = document.querySelector("#guideModal .sheet").innerHTML.replace(/<div class="no-print"[\s\S]*?<\/div>/, ""); w.document.write("<html><head><title>Guide Salem-Sys</title><style>body{font-family:Segoe UI,sans-serif;padding:24px;color:#0f172a;line-height:1.6}h3{color:#0b5ed7;border-bottom:2px solid #0b5ed7;padding-bottom:6px}
-#loginModal .sheet{background:rgba(15,23,42,.95)!important;color:#fff!important;border:1px solid rgba(56,189,248,.35)!important;max-width:420px!important;width:92%!important;padding:28px!important;border-radius:16px!important;box-shadow:0 24px 60px rgba(0,0,0,.65)!important}
-#loginModal label{color:#cbd5e1!important}
-#loginModal input{background:#0b132b!important;color:#fff!important;border:1px solid rgba(96,165,250,.4)!important}
-</style><style>#loginModal{position:fixed!important;inset:0!important;background:radial-gradient(circle at top,#172554 0%,#090e23 65%,#050814 100%)!important;z-index:99999!important;flex-direction:column!important;justify-content:center!important;align-items:center!important}#loginModal .sheet{background:rgba(15,23,42,.95)!important;color:#fff!important;border:1px solid rgba(56,189,248,.35)!important;max-width:420px!important;width:92%!important;padding:28px!important;border-radius:16px!important;box-shadow:0 24px 60px rgba(0,0,0,.65)!important}#loginModal label{color:#cbd5e1!important}#loginModal input{background:#0b132b!important;color:#fff!important;border:1px solid rgba(96,165,250,.4)!important}</style>
-</head><body>" + c + "<script>
-function activerModeDemoLocal() {
-  const lm = document.getElementById('loginModal');
-  if (lm) lm.style.display = 'none';
-  const bu = document.getElementById('btnUsersAdmin'), bo = document.getElementById('btnOptsAdmin'), ba = document.getElementById('btnAuthModal');
-  if (bu) bu.style.display = 'none';
-  if (bo) bo.style.display = 'none';
-  if (ba) { ba.textContent = '🎬 MODE DÉMO'; ba.style.background = '#f59e0b'; ba.onclick = null; }
-  if (typeof refresh === 'function') { refresh(); if (typeof majAgenceSelect === 'function') majAgenceSelect(); }
+function imprimerGuidePDF() {
+  const w = window.open('', '_blank');
+  const c = document.querySelector('#guideModal .sheet').innerHTML.replace(/<div class="no-print"[\s\S]*?<\/div>/, '');
+  w.document.write('<html><head><title>Guide Salem-Sys</title><style>body{font-family:Segoe UI,sans-serif;padding:24px;color:#0f172a;line-height:1.6}h3{color:#0b5ed7;border-bottom:2px solid #0b5ed7;padding-bottom:6px}</style></head><body>' + c + '</body></html>');
+  w.document.close(); w.print();
 }
-document.addEventListener('DOMContentLoaded', function() {
-  const btnLogin = document.querySelector('#loginModal button.btn');
-  if (btnLogin) btnLogin.onclick = function(e) { e.preventDefault(); if (typeof seConnecter === 'function') seConnecter(); };
-  const btnDemo = Array.from(document.querySelectorAll('#loginModal button, #loginModal a')).find(el => (el.textContent || '').includes('Tester la démonstration'));
-  if (btnDemo) {
-    btnDemo.onclick = function(e) { e.preventDefault(); activerModeDemoLocal(); };
-  }
-  if (window.location.pathname.includes('demo-assistance')) {
-    activerModeDemoLocal();
-  }
-});
-</script>
-<script>
-async function doStandaloneLogin() {
-  const em = (document.getElementById('logEmail')?.value || '').trim();
-  const pw = document.getElementById('logPass')?.value || '';
-  if (!em || !pw) { alert('Veuillez saisir votre e-mail et votre mot de passe.'); return; }
-  try {
-    const r = await fetch('/api/assistance/login', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email: em, password: pw })
-    });
-    const res = await r.json();
-    if (!r.ok) { alert(res.error || 'Identifiant ou mot de passe incorrect'); return; }
-    document.getElementById('loginModal').style.display = 'none';
-    if (typeof verifierSessionAuth === 'function') await verifierSessionAuth();
-    if (typeof refresh === 'function') await refresh();
-    if (typeof majAgenceSelect === 'function') majAgenceSelect();
-  } catch (err) {
-    alert('Erreur réseau lors de la connexion : ' + err.message);
-  }
+async function ouvrirUtilisateurs() {
+  const cOpts = (lastData.compagnies||[]).map(c => `<option value="${c.ID}">${c.Code} — ${c.Nom}</option>`).join('');
+  document.getElementById('nuComp').innerHTML = '<option value="">Toutes (Super Admin)</option>' + cOpts;
+  document.getElementById('nuAg').innerHTML = '<option value="">-- Aucune (DG ou DR) --</option>' + (lastData.agences||[]).map(a => `<option value="${a.ID}">${a.NomAgence} [${a.Secteur}]</option>`).join('');
+  const r = await fetch('/api/assistance/users'); const list = await r.json();
+  document.getElementById('tbUsers').innerHTML = (list||[]).map(u => `<tr><td><b>${u.Nom}</b></td><td>${u.Email}</td><td><span class="pill">${u.Role}</span></td><td>${u.CompagnieID||'Global'} ${u.Secteur?'• '+u.Secteur:''}</td><td><button class="btn-sm" style="color:#dc2626" onclick="supprimerUtilisateur('${u.ID}')">🗑️</button></td></tr>`).join('');
+  openModal('usersModal');
 }
-document.querySelectorAll('#loginModal button.btn').forEach(b => { b.onclick = doStandaloneLogin; });
-</script>
-</body></html>"); w.document.close(); w.print(); }
-async function lancerDemoComplete() {
-  await fetch('/api/assistance/reset-flotte', { method: 'POST' });
-  document.getElementById('wilayaSel').value = '16 - Alger';
-  document.getElementById('lat').value = '36.7320';
-  document.getElementById('lng').value = '3.0480';
-  document.getElementById('assure').value = 'Karim Meziane (Démo Live)';
-  document.getElementById('tel').value = '0550 77 88 99';
-  document.getElementById('plate').value = '148920-119-16';
-  document.getElementById('modele').value = 'Renault Clio 4';
-  document.getElementById('gabarit').value = 'Plateau';
-  document.getElementById('piece').value = 'Pare-chocs avant complet Clio 4';
-  if (sinistreMarker) sinistreMarker.setLngLat([3.0480, 36.7320]);
-  await refresh();
-  recentrerCarte();
-  setTimeout(async () => {
-    await lancerDispatch();
-    closeModal('bonModal');
-    toggleLiveCamion();
-  }, 1000);
+async function creerUtilisateur() {
+  const r = await fetch('/api/assistance/users', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ nom:document.getElementById('nuNom').value, role:document.getElementById('nuRole').value, email:document.getElementById('nuEmail').value, password:document.getElementById('nuPass').value, compagnie_id:document.getElementById('nuComp').value, secteur:document.getElementById('nuSec').value, agence_id:document.getElementById('nuAg').value }) });
+  if (r.ok) { alert('✅ Compte client créé !'); ouvrirUtilisateurs(); }
 }
-async function ouvrirUtilisateurs(){const cOpts=(lastData.compagnies||[]).map(c=>`<option value="${c.ID}">${c.Code} — ${c.Nom}</option>`).join("");document.getElementById("nuComp").innerHTML="<option value=\"\">Toutes (Super Admin)</option>"+cOpts;document.getElementById("nuAg").innerHTML="<option value=\"\">-- Aucune (DG ou DR) --</option>"+(lastData.agences||[]).map(a=>`<option value="${a.ID}">${a.NomAgence} [${a.Secteur}]</option>`).join("");const r=await fetch("/api/assistance/users");const list=await r.json();document.getElementById("tbUsers").innerHTML=(list||[]).map(u=>`<tr><td><b>${u.Nom}</b></td><td>${u.Email}</td><td><span class="pill">${u.Role}</span></td><td>${u.CompagnieID||"Global"} ${u.Secteur?"• "+u.Secteur:""}</td><td><button class="btn-sm" style="color:#dc2626" onclick="supprimerUtilisateur('${u.ID}')">🗑️</button></td></tr>`).join("");openModal("usersModal")}async function creerUtilisateur(){const r=await fetch("/api/assistance/users",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({nom:document.getElementById("nuNom").value,role:document.getElementById("nuRole").value,email:document.getElementById("nuEmail").value,password:document.getElementById("nuPass").value,compagnie_id:document.getElementById("nuComp").value,secteur:document.getElementById("nuSec").value,agence_id:document.getElementById("nuAg").value})});if(r.ok){alert("✅ Compte client créé !");ouvrirUtilisateurs()}}async function supprimerUtilisateur(id){await fetch("/api/assistance/users",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"delete",id})});ouvrirUtilisateurs()}function ouvrirFacturation(){const intervs=lastData.interventions||[],comps=lastData.compagnies||[],ags=lastData.agences||[];const cMap=Object.fromEntries(comps.map(c=>[c.ID,c.Nom])),aMap=Object.fromEntries(ags.map(a=>[a.ID,a.NomAgence]));const agg={};intervs.forEach(iv=>{const k=iv.CompagnieID+"|"+iv.AgenceID;if(!agg[k])agg[k]={comp:cMap[iv.CompagnieID]||iv.CompagnieID,ag:aMap[iv.AgenceID]||iv.AgenceID,n:0,rem:0,pcs:0,tot:0};agg[k].n++;agg[k].rem+=(iv.ForfaitBase+iv.CoutKm);agg[k].pcs+=iv.CoutPiece;agg[k].tot+=iv.TotalDA});document.getElementById("factKpis").textContent=`Total Dossiers : ${intervs.length} • Chiffre d'Affaires Global : ${intervs.reduce((a,b)=>a+b.TotalDA,0).toLocaleString("fr-FR")} DA`;document.getElementById("tbFact").innerHTML=Object.values(agg).map(x=>`<tr><td><b>${x.comp}</b></td><td>${x.ag}</td><td>${x.n}</td><td>${x.rem.toLocaleString("fr-FR")} DA</td><td>${x.pcs.toLocaleString("fr-FR")} DA</td><td><b>${x.tot.toLocaleString("fr-FR")} DA</b></td></tr>`).join("")||"<tr><td colspan=\"6\">Aucune mission enregistrée.</td></tr>";openModal("factModal")}function exporterFacturationCSV(){const intervs=lastData.interventions||[];const csv="Code;Compagnie;Agence;Wilaya;Assure;Vehicule;Distance_Km;Remorquage_DA;Piece_DA;Total_DA;Statut\n"+intervs.map(i=>`${i.Code};${i.CompagnieID};${i.AgenceID};${i.Wilaya};${i.AssureNom};${i.Matricule};${i.DistanceKm};${i.ForfaitBase+i.CoutKm};${i.CoutPiece};${i.TotalDA};${i.Statut}`).join("\n");const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8;"}));a.download="Facturation_SalemSys_Assistance.csv";a.click()}
-function ouvrirOptionsCompagnies(){ document.getElementById("optCompSel").innerHTML = (lastData.compagnies||[]).map(c=>`<option value="${c.ID}">${c.Code} — ${c.Nom}</option>`).join(""); chargerOptionsComp(); openModal("optsModal"); } function chargerOptionsComp(){ const c = (lastData.compagnies||[]).find(x=>x.ID===document.getElementById("optCompSel").value); if(!c)return; document.getElementById("optForfait").value=c.ForfaitUrbain; document.getElementById("optKm").value=c.TarifKm; let o={}; try{o=JSON.parse(c.OptionsJSON||"{}")}catch(e){} document.getElementById("optAntiDetour").checked=o.anti_detour!==false; document.getElementById("optExpertSync").checked=o.expert_sync!==false; document.getElementById("optNuit").checked=!!o.majoration_nuit; document.getElementById("optExport").checked=!!o.export_avancé; } async function sauverOptionsComp(){ const o = JSON.stringify({anti_detour:document.getElementById("optAntiDetour").checked, expert_sync:document.getElementById("optExpertSync").checked, majoration_nuit:document.getElementById("optNuit").checked, export_avancé:document.getElementById("optExport").checked}); await fetch("/api/assistance/company-options",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({CompagnieID:document.getElementById("optCompSel").value, Forfait:parseInt(document.getElementById("optForfait").value)||3500, TarifKm:parseInt(document.getElementById("optKm").value)||150, OptionsJSON:o})}); alert("✅ Options enregistrées uniquement pour cette compagnie !"); closeModal("optsModal"); refresh(); }
+async function supprimerUtilisateur(id) {
+  await fetch('/api/assistance/users', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ action:'delete', id }) });
+  ouvrirUtilisateurs();
+}
+function ouvrirFacturation() {
+  const intervs = lastData.interventions || [], comps = lastData.compagnies || [], ags = lastData.agences || [];
+  const cMap = Object.fromEntries(comps.map(c => [c.ID, c.Nom])), aMap = Object.fromEntries(ags.map(a => [a.ID, a.NomAgence]));
+  const agg = {};
+  intervs.forEach(iv => { const k = iv.CompagnieID + '|' + iv.AgenceID; if (!agg[k]) agg[k] = { comp: cMap[iv.CompagnieID]||iv.CompagnieID, ag: aMap[iv.AgenceID]||iv.AgenceID, n: 0, rem: 0, pcs: 0, tot: 0 }; agg[k].n++; agg[k].rem += (iv.ForfaitBase + iv.CoutKm); agg[k].pcs += iv.CoutPiece; agg[k].tot += iv.TotalDA; });
+  document.getElementById('factKpis').textContent = `Total Dossiers : ${intervs.length} • Chiffre d'Affaires : ${intervs.reduce((a,b)=>a+b.TotalDA,0).toLocaleString('fr-FR')} DA`;
+  document.getElementById('tbFact').innerHTML = Object.values(agg).map(x => `<tr><td><b>${x.comp}</b></td><td>${x.ag}</td><td>${x.n}</td><td>${x.rem.toLocaleString('fr-FR')} DA</td><td>${x.pcs.toLocaleString('fr-FR')} DA</td><td><b>${x.tot.toLocaleString('fr-FR')} DA</b></td></tr>`).join('') || '<tr><td colspan="6">Aucune mission enregistrée.</td></tr>';
+  openModal('factModal');
+}
+function exporterFacturationCSV() {
+  const intervs = lastData.interventions || [];
+  const csv = "Code;Compagnie;Agence;Wilaya;Assure;Vehicule;Distance_Km;Remorquage_DA;Piece_DA;Total_DA;Statut\n" + intervs.map(i => `${i.Code};${i.CompagnieID};${i.AgenceID};${i.Wilaya};${i.AssureNom};${i.Matricule};${i.DistanceKm};${i.ForfaitBase+i.CoutKm};${i.CoutPiece};${i.TotalDA};${i.Statut}`).join("\n");
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(["\uFEFF"+csv], { type: 'text/csv;charset=utf-8;' })); a.download = 'Facturation_SalemSys_Assistance.csv'; a.click();
+}
+function ouvrirOptionsCompagnies() { document.getElementById('optCompSel').innerHTML = (lastData.compagnies||[]).map(c=>`<option value="${c.ID}">${c.Code} — ${c.Nom}</option>`).join(''); chargerOptionsComp(); openModal('optsModal'); }
+function chargerOptionsComp() { const c = (lastData.compagnies||[]).find(x=>x.ID===document.getElementById('optCompSel').value); if(!c)return; document.getElementById('optForfait').value=c.ForfaitUrbain; document.getElementById('optKm').value=c.TarifKm; let o={}; try{o=JSON.parse(c.OptionsJSON||'{}')}catch(e){} document.getElementById('optAntiDetour').checked=o.anti_detour!==false; document.getElementById('optExpertSync').checked=o.expert_sync!==false; document.getElementById('optNuit').checked=!!o.majoration_nuit; document.getElementById('optExport').checked=!!o.export_avancé; }
+async function sauverOptionsComp() { const o = JSON.stringify({anti_detour:document.getElementById('optAntiDetour').checked, expert_sync:document.getElementById('optExpertSync').checked, majoration_nuit:document.getElementById('optNuit').checked, export_avancé:document.getElementById('optExport').checked}); await fetch('/api/assistance/company-options',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({CompagnieID:document.getElementById('optCompSel').value, Forfait:parseInt(document.getElementById('optForfait').value)||3500, TarifKm:parseInt(document.getElementById('optKm').value)||150, OptionsJSON:o})}); alert('✅ Options enregistrées !'); closeModal('optsModal'); refresh(); }
 async function lancerDispatch() {
-  const payload = { compagnie_id: document.getElementById('compSel').value, agence_id: document.getElementById('agSel').value, wilaya: document.getElementById('wilayaSel').value, assure_nom: document.getElementById('assure').value, assure_tel: document.getElementById('tel').value, matricule: document.getElementById('plate').value, modele: document.getElementById('modele').value, type_sinistre: document.getElementById('typeSin').value, gabarit: document.getElementById('gabarit').value, piece: document.getElementById('piece').value, lat: parseFloat(document.getElementById('lat').value), lng: parseFloat(document.getElementById('lng').value), route_km: lastRouteKm };
-  const r = await fetch('/api/assistance/dispatch', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(payload) });
-  const res = await r.json();
-  if (!r.ok) { alert(res.error || 'Erreur dispatch'); return; }
+  const payload = { compagnie_id: document.getElementById('compSel').value, agence_id: document.getElementById('agSel').value, wilaya: document.getElementById('wilayaSel').value, assure_nom: document.getElementById('assure').value, assure_tel: document.getElementById('tel').value, matricule: document.getElementById('plate').value, modele: document.getElementById('modele').value, type_sinistre: document.getElementById('sinistre').value, gabarit: document.getElementById('gabarit').value, piece: document.getElementById('piece').value, lat: parseFloat(document.getElementById('lat').value)||36.7667, lng: parseFloat(document.getElementById('lng').value)||3.0333 };
+  const r = await fetch('/api/assistance/dispatch', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+  const res = await r.json(); if (!r.ok) { alert(res.error || 'Erreur dispatch'); return; }
   await refresh(); ouvrirBon(res.id);
 }
-async function importerAgencesCSV() {
-  const raw = (document.getElementById('csvAgBox').value || '').trim();
-  if (!raw) return;
-  const cid = document.getElementById('naComp').value, w = document.getElementById('naWilaya').value;
-  const f = WILAYAS.find(x => x[0]===w) || ["",36.75,3.04];
-  const rows = raw.split(/\r?\n/).map(line => {
-    const p = line.split(';');
-    return { compagnie_id: cid, code_agence: (p[0]||'').trim(), nom_agence: (p[1]||'').trim(), adresse: (p[2]||'').trim(), commune: (p[3]||'').trim(), secteur: (p[4]||'DR Alger Centre').trim(), wilaya: w, lat: f[1], lng: f[2] };
-  }).filter(x => x.code_agence);
-  const r = await fetch('/api/assistance/import-agences', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ rows }) });
-  const res = await r.json();
-  alert(`✅ ${res.added || 0} agence(s) importée(s) avec succès !`);
-  document.getElementById('csvAgBox').value = '';
-  closeModal('agModal'); await refresh(); majAgenceSelect();
-}
-async function saveAgence() { const w = document.getElementById('naWilaya').value, f = WILAYAS.find(x => x[0]===w) || ["",36.75,3.04]; await fetch('/api/assistance/agence', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ compagnie_id:document.getElementById('naComp').value, secteur:document.getElementById('naSec').value, code_agence:document.getElementById('naCode').value, nom_agence:document.getElementById('naNom').value, adresse:document.getElementById('naAdr').value, wilaya:w, commune:document.getElementById('naCom').value, lat:parseFloat(document.getElementById('naLat').value)||f[1], lng:parseFloat(document.getElementById('naLng').value)||f[2] })}); closeModal('agModal'); await refresh(); majAgenceSelect(); }
-async function saveDepanneur() { const w = document.getElementById('ndWilaya').value, f = WILAYAS.find(x => x[0]===w) || ["",36.75,3.04]; await fetch('/api/assistance/depanneur', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ wilaya:w, nom:document.getElementById('ndNom').value, tel:document.getElementById('ndTel').value, matricule:document.getElementById('ndMat').value, gabarit:document.getElementById('ndGab').value, lat:parseFloat(document.getElementById('ndLat').value)||f[1], lng:parseFloat(document.getElementById('ndLng').value)||f[2] })}); closeModal('depModal'); refresh(); }
-async function savePartenaire() { const w = document.getElementById('npWilaya').value, f = WILAYAS.find(x => x[0]===w) || ["",36.75,3.04]; await fetch('/api/assistance/partenaire', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ wilaya:w, nom:document.getElementById('npNom').value, type:document.getElementById('npType').value, commune:document.getElementById('npCom').value, tel:document.getElementById('npTel').value, lat:parseFloat(document.getElementById('npLat').value)||f[1], lng:parseFloat(document.getElementById('npLng').value)||f[2] })}); closeModal('partModal'); refresh(); }
-async function saveStock() { await fetch('/api/assistance/stock', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ partenaire_id:document.getElementById('nsPart').value, categorie:document.getElementById('nsCat').value, ref:document.getElementById('nsRef').value, designation:document.getElementById('nsDes').value, vehicule:document.getElementById('nsVeh').value, prix_da:parseInt(document.getElementById('nsPrix').value)||0, quantite:parseInt(document.getElementById('nsQte').value)||1 })}); closeModal('stkModal'); refresh(); }
-
 let liveTimer = null, liveStep = 0;
 function toggleLiveCamion() {
   const btn = document.getElementById('btnLiveToggle');
-  if (liveTimer) {
-    clearInterval(liveTimer);
-    liveTimer = null;
-    btn.textContent = '▶️ Suivre Camion en Live';
-    btn.style.background = '#fef3c7';
-    return;
-  }
+  if (liveTimer) { clearInterval(liveTimer); liveTimer = null; btn.textContent = '▶️ Suivre Camion en Live'; btn.style.background = '#fef3c7'; return; }
   const deps = lastData.depanneurs || [], intervs = lastData.interventions || [];
-  const wCur = document.getElementById('wilayaSel').value; const activeIv = intervs.find(i => i.Statut === 'EN_COURS' && i.Wilaya === wCur);
+  const wCur = document.getElementById('wilayaSel').value;
+  const activeIv = intervs.find(i => i.Statut === 'EN_COURS' && i.Wilaya === wCur);
   const dep = activeIv ? deps.find(d => d.ID === activeIv.DepanneurID) : deps[0];
-  if (!dep) { alert("Aucun camion disponible."); return; }
-
-  btn.textContent = '⏹️ Stopper Live';
-  btn.style.background = '#fecaca';
-  liveStep = 1;
-
+  if (!dep) return;
+  btn.textContent = '⏹️ Stopper Live'; btn.style.background = '#fecaca'; liveStep = 1;
   liveTimer = setInterval(async () => {
     const sLat = activeIv ? activeIv.Lat : (parseFloat(document.getElementById('lat').value) || 36.7667);
     const sLng = activeIv ? activeIv.Lng : (parseFloat(document.getElementById('lng').value) || 3.0333);
     let nLat, nLng;
-    if (lastRouteCoords && lastRouteCoords.length > 2) {
-      const idx = Math.min(lastRouteCoords.length - 1, Math.floor((liveStep / 12) * lastRouteCoords.length));
-      nLng = lastRouteCoords[idx][0];
-      nLat = lastRouteCoords[idx][1];
-    } else {
-      const ratio = Math.min(1, liveStep / 12);
-      nLat = dep.Lat + (sLat - dep.Lat) * ratio;
-      nLng = dep.Lng + (sLng - dep.Lng) * ratio;
-    }
-    await fetch('/api/assistance/maj-gps', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ depanneur_id: dep.ID, lat: nLat, lng: nLng })
-    });
-    await refresh();
-    if (glMap) glMap.easeTo({ center: [nLng, nLat], duration: 800 });
-    liveStep++;
-    if (liveStep > 12 || distanceKm(nLat, nLng, sLat, sLng) < 0.08) {
-      clearInterval(liveTimer);
-      liveTimer = null;
-      btn.textContent = '✅ Camion Arrivé sur Place';
-      btn.style.background = '#dcfce7';
-    }
+    if (lastRouteCoords && lastRouteCoords.length > 2) { const idx = Math.min(lastRouteCoords.length - 1, Math.floor((liveStep / 10) * lastRouteCoords.length)); nLng = lastRouteCoords[idx][0]; nLat = lastRouteCoords[idx][1]; }
+    else { const ratio = Math.min(1, liveStep / 10); nLat = dep.Lat + (sLat - dep.Lat) * ratio; nLng = dep.Lng + (sLng - dep.Lng) * ratio; }
+    await fetch('/api/assistance/maj-gps', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ depanneur_id: dep.ID, lat: nLat, lng: nLng }) });
+    await refresh(); liveStep++;
+    if (liveStep > 10 || distanceKm(nLat, nLng, sLat, sLng) < 0.08) { clearInterval(liveTimer); liveTimer = null; btn.textContent = '✅ Camion Arrivé sur Place'; btn.style.background = '#dcfce7'; }
   }, 1500);
 }
-async function simulerTrajetRoute(id, lat, lng) {
-  const sLat = parseFloat(document.getElementById('lat').value) || 36.7667, sLng = parseFloat(document.getElementById('lng').value) || 3.0333;
-  let nLat = lat + (sLat - lat) * 0.25, nLng = lng + (sLng - lng) * 0.25;
-  if (lastRouteCoords && lastRouteCoords.length > 3) { const idx = Math.min(lastRouteCoords.length - 1, Math.floor(lastRouteCoords.length * 0.25)); nLng = lastRouteCoords[idx][0]; nLat = lastRouteCoords[idx][1]; }
-  await fetch('/api/assistance/maj-gps', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ depanneur_id: id, lat: nLat, lng: nLng }) }); refresh();
-}
-async function simulerArretSuspect(id, lat, lng) { await fetch('/api/assistance/maj-gps', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ depanneur_id: id, lat: lat, lng: lng }) }); refresh(); }
-async function resetFlotte() { await fetch('/api/assistance/reset-flotte', { method: 'POST' }); refresh(); }
-async function cloturer(id) { await fetch('/api/assistance/cloturer', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ intervention_id: id }) }); alert("Mission clôturée ! Dossier transféré vers Expert Auto DZ."); refresh(); }
-
+async function simulerTrajetRoute(id, lat, lng) { const sLat = parseFloat(document.getElementById('lat').value)||36.7667, sLng = parseFloat(document.getElementById('lng').value)||3.0333; await fetch('/api/assistance/maj-gps', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ depanneur_id: id, lat: lat + (sLat-lat)*0.3, lng: lng + (sLng-lng)*0.3 }) }); refresh(); }
+async function simulerArretSuspect(id, lat, lng) { await fetch('/api/assistance/maj-gps', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ depanneur_id: id, lat, lng }) }); refresh(); }
+async function resetFlotte() { const r = await fetch('/api/assistance/reset-flotte', { method: 'POST' }); if (r.ok) { await refresh(); alert('✅ Flotte libérée !'); } }
+async function cloturer(id) { await fetch('/api/assistance/cloturer', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ intervention_id: id }) }); alert('✔ Mission clôturée et transmise à Expert Automobile Algérie !'); refresh(); }
 function ouvrirBon(id) {
   const iv = (lastData.interventions || []).find(x => x.ID === id); if (!iv) return;
-  const p = (lastData.partenaires || []).find(x => x.ID === iv.PartenaireID), d = (lastData.depanneurs || []).find(x => x.ID === iv.DepanneurID);
+  const d = (lastData.depanneurs || []).find(x => x.ID === iv.DepanneurID), p = (lastData.partenaires || []).find(x => x.ID === iv.PartenaireID);
   const comp = (lastData.compagnies || []).find(c => c.ID === iv.CompagnieID), ag = (lastData.agences || []).find(a => a.ID === iv.AgenceID);
   document.getElementById('bCompHeader').textContent = (comp ? comp.Nom.toUpperCase() : 'ASSURANCE') + ' — BON DE PRISE EN CHARGE';
   document.getElementById('bAgHeader').textContent = ag ? `${ag.NomAgence} (Code N° ${ag.CodeAgence}) — ${ag.Adresse || ag.Commune}` : 'Assistance Automobile Algérie';
   document.getElementById('bCode').textContent = 'N° ' + iv.Code;
-  document.getElementById('bonBody').innerHTML = `<p><b>Agence Gestionnaire :</b> ${ag ? ag.NomAgence + ' (N° ' + ag.CodeAgence + ') — ' + (ag.Adresse || ag.Commune) : ''}<br><b>Wilaya Sinistre :</b> ${iv.Wilaya} • <b>Assuré :</b> ${iv.AssureNom} (${iv.AssureTel})<br><b>Véhicule :</b> ${iv.Modele} — <b>${iv.Matricule}</b> • <b>Sinistre :</b> ${iv.TypeSinistre}</p><hr><p><b>Dépanneur mandaté :</b> ${d ? d.Nom + ' (' + d.Matricule + ')' : iv.DepanneurID}<br><b>Centre / Garage d'orientation :</b> ${p ? p.Nom + ' — ' + p.Wilaya : iv.PartenaireID}</p><table><thead><tr><th>Désignation</th><th>Détail</th><th>Montant</th></tr></thead><tbody><tr><td>Forfait remorquage (${comp ? comp.Code : ''})</td><td>Barème conventionné</td><td>${iv.ForfaitBase.toLocaleString('fr-FR')} DA</td></tr><tr><td>Frais kilométriques (itinéraire réel)</td><td>${iv.DistanceKm} km</td><td>${iv.CoutKm.toLocaleString('fr-FR')} DA</td></tr><tr><td>Pièce (${iv.Piece || 'Aucune'})</td><td>Stock bloqué</td><td>${iv.CoutPiece.toLocaleString('fr-FR')} DA</td></tr><tr><td colspan="2"><b>TOTAL PRISE EN CHARGE</b></td><td><b>${iv.TotalDA.toLocaleString('fr-FR')} DA</b></td></tr></tbody></table><div style="display:flex;justify-content:space-between;margin-top:36px;padding-top:12px;border-top:1px dashed #cbd5e1;font-size:12.5px"><span><b>Signature Chauffeur / Garage :</b></span><span><b>Cachet &amp; Visa ${ag ? ag.NomAgence : 'Assurance'} :</b></span></div><div class="pdf-footer">© 2026 SalemSys-Éditeur de logiciels métiers &amp; plateformes SaaS</div>`;
+  document.getElementById('bonBody').innerHTML = `<p><b>Agence Gestionnaire :</b> ${ag ? ag.NomAgence + ' (N° ' + ag.CodeAgence + ') — ' + (ag.Adresse || ag.Commune) : ''}<br><b>Wilaya Sinistre :</b> ${iv.Wilaya} • <b>Assuré :</b> ${iv.AssureNom} (${iv.AssureTel})<br><b>Véhicule :</b> ${iv.Modele} — <b>${iv.Matricule}</b> • <b>Sinistre :</b> ${iv.TypeSinistre}</p><hr><p><b>Dépanneur mandaté :</b> ${d ? d.Nom + ' (' + d.Matricule + ')' : iv.DepanneurID}<br><b>Centre / Garage :</b> ${p ? p.Nom + ' — ' + p.Wilaya : iv.PartenaireID}</p><table><thead><tr><th>Désignation</th><th>Détail</th><th>Montant</th></tr></thead><tbody><tr><td>Forfait remorquage</td><td>Barème conventionné</td><td>${iv.ForfaitBase.toLocaleString('fr-FR')} DA</td></tr><tr><td>Frais kilométriques</td><td>${iv.DistanceKm} km</td><td>${iv.CoutKm.toLocaleString('fr-FR')} DA</td></tr><tr><td>Pièce (${iv.Piece || 'Aucune'})</td><td>Stock bloqué</td><td>${iv.CoutPiece.toLocaleString('fr-FR')} DA</td></tr><tr><td colspan="2"><b>TOTAL PRISE EN CHARGE</b></td><td><b>${iv.TotalDA.toLocaleString('fr-FR')} DA</b></td></tr></tbody></table><div class="pdf-footer">© 2026 SalemSys-Éditeur de logiciels métiers &amp; plateformes SaaS</div>`;
   openModal('bonModal');
 }
-
 async function verifierSOSAssure() {
   try {
     const r = await fetch('/api/assistance/sos-assure'), sos = await r.json();
     if (sos && sos.pending) {
-      if (sos.agence_id) { const agObj = (lastData.agences||[]).find(a => a.ID === sos.agence_id); if (agObj) { document.getElementById('compSel').value = agObj.CompagnieID; document.getElementById('wilayaSel').value = agObj.Wilaya; majAgenceSelect(); document.getElementById('agSel').value = agObj.ID; centrerAgence(); } } document.getElementById('assure').value = sos.assure_nom; document.getElementById('tel').value = sos.assure_tel;
-      document.getElementById('plate').value = sos.matricule; document.getElementById('modele').value = sos.modele;
-      document.getElementById('gabarit').value = sos.gabarit || 'Plateau';
-      document.getElementById('lat').value = sos.lat; document.getElementById('lng').value = sos.lng;
+      if (sos.agence_id) { const agObj = (lastData.agences||[]).find(a => a.ID === sos.agence_id); if (agObj) { document.getElementById('compSel').value = agObj.CompagnieID; document.getElementById('wilayaSel').value = agObj.Wilaya; majAgenceSelect(); document.getElementById('agSel').value = agObj.ID; centrerAgence(); } }
+      document.getElementById('assure').value = sos.assure_nom; document.getElementById('tel').value = sos.assure_tel; document.getElementById('plate').value = sos.matricule; document.getElementById('modele').value = sos.modele; document.getElementById('gabarit').value = sos.gabarit || 'Plateau'; document.getElementById('lat').value = sos.lat; document.getElementById('lng').value = sos.lng;
       if (sinistreMarker) sinistreMarker.setLngLat([sos.lng, sos.lat]);
       if (glMap) glMap.flyTo({ center: [sos.lng, sos.lat], zoom: 13 });
       await fetch('/api/assistance/sos-assure', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ action:'ack', id:sos.id }) });
       renderTables();
-      alert(`🚨 POSITION ASSURÉ REÇUE : ${sos.assure_nom} (${sos.matricule})\nAgence + Sinistré + Chemin le plus court affichés sur la carte !`);
     }
   } catch(e) {}
 }
-
-setTimeout(initRealMap, 200);
-if (localStorage.getItem('ss_assur_em')) { document.getElementById('logEmail').value = localStorage.getItem('ss_assur_em'); document.getElementById('logPass').value = localStorage.getItem('ss_assur_pw')||''; } if (window.location.pathname.includes("demo-assistance")) { closeModal("loginModal"); const bu=document.getElementById("btnUsersAdmin"), bo=document.getElementById("btnOptsAdmin"), ba=document.getElementById("btnAuthModal"); if(bu)bu.style.display="none"; if(bo)bo.style.display="none"; if(ba){ba.textContent="🎬 MODE DÉMO"; ba.style.background="#f59e0b"; ba.onclick=null;} const bBack=document.createElement("a"); bBack.href="/"; bBack.textContent="← Portail Salem-Sys"; bBack.style.cssText="background:#1e293b;color:#fff;padding:7px 12px;border-radius:8px;font-size:12.5px;font-weight:700;text-decoration:none"; ba?.parentElement?.appendChild(bBack); refresh(); majAgenceSelect(); } else { verifierSessionAuth().then(() => { refresh(); majAgenceSelect(); }); } setInterval(refresh, 5000); setInterval(verifierSOSAssure, 4000);
-</script>
-<script>
 function activerModeDemoLocal() {
-  const lm = document.getElementById('loginModal');
-  if (lm) lm.style.display = 'none';
+  closeModal('loginModal');
   const bu = document.getElementById('btnUsersAdmin'), bo = document.getElementById('btnOptsAdmin'), ba = document.getElementById('btnAuthModal');
   if (bu) bu.style.display = 'none';
   if (bo) bo.style.display = 'none';
   if (ba) { ba.textContent = '🎬 MODE DÉMO'; ba.style.background = '#f59e0b'; ba.onclick = null; }
-  if (typeof refresh === 'function') { refresh(); if (typeof majAgenceSelect === 'function') majAgenceSelect(); }
+  refresh(); majAgenceSelect();
 }
-document.addEventListener('DOMContentLoaded', function() {
-  const btnLogin = document.querySelector('#loginModal button.btn');
-  if (btnLogin) btnLogin.onclick = function(e) { e.preventDefault(); if (typeof seConnecter === 'function') seConnecter(); };
-  const btnDemo = Array.from(document.querySelectorAll('#loginModal button, #loginModal a')).find(el => (el.textContent || '').includes('Tester la démonstration'));
-  if (btnDemo) {
-    btnDemo.onclick = function(e) { e.preventDefault(); activerModeDemoLocal(); };
-  }
-  if (window.location.pathname.includes('demo-assistance')) {
-    activerModeDemoLocal();
-  }
-});
-</script>
-<script>
-async function doStandaloneLogin() {
-  const em = (document.getElementById('logEmail')?.value || '').trim();
-  const pw = document.getElementById('logPass')?.value || '';
-  if (!em || !pw) { alert('Veuillez saisir votre e-mail et votre mot de passe.'); return; }
-  try {
-    const r = await fetch('/api/assistance/login', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email: em, password: pw })
-    });
-    const res = await r.json();
-    if (!r.ok) { alert(res.error || 'Identifiant ou mot de passe incorrect'); return; }
-    document.getElementById('loginModal').style.display = 'none';
-    if (typeof verifierSessionAuth === 'function') await verifierSessionAuth();
-    if (typeof refresh === 'function') await refresh();
-    if (typeof majAgenceSelect === 'function') majAgenceSelect();
-  } catch (err) {
-    alert('Erreur réseau lors de la connexion : ' + err.message);
-  }
-}
-document.querySelectorAll('#loginModal button.btn').forEach(b => { b.onclick = doStandaloneLogin; });
+setTimeout(initRealMap, 200);
+if (localStorage.getItem('ss_assur_em')) { document.getElementById('logEmail').value = localStorage.getItem('ss_assur_em'); document.getElementById('logPass').value = localStorage.getItem('ss_assur_pw')||''; }
+if (window.location.pathname.includes('demo-assistance')) { activerModeDemoLocal(); } else { verifierSessionAuth().then(() => { refresh(); majAgenceSelect(); }); }
+setInterval(refresh, 5000); setInterval(verifierSOSAssure, 4000);
 </script>
 </body>
 </html>
