@@ -552,11 +552,13 @@ async function exporterFacturationCSV() {
 
   let logoDataUrl = '';
   try {
+    const resp = await fetch('/salemsys-logo.svg');
+    const svgTxt = await resp.text();
     const img = new Image();
-    img.src = '/salemsys-logo.svg';
+    img.src = 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(svgTxt)));
     await new Promise(res => { img.onload = res; img.onerror = res; });
-    const cnv = document.createElement('canvas'); cnv.width = 48; cnv.height = 52;
-    cnv.getContext('2d').drawImage(img, 0, 0, 48, 52);
+    const cnv = document.createElement('canvas'); cnv.width = 64; cnv.height = 68;
+    cnv.getContext('2d').drawImage(img, 0, 0, 64, 68);
     logoDataUrl = cnv.toDataURL('image/png');
   } catch (e) {}
 
@@ -585,31 +587,44 @@ async function exporterFacturationCSV() {
 
   const xlsHtml = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://w3.org">
   <head><meta charset="UTF-8">
+  <!--[if gte mso 9]><xml>
+   <x:ExcelWorkbook><x:ExcelWorksheets><x:ExcelWorksheet>
+    <x:Name>Facturation Assistance</x:Name>
+    <x:WorksheetOptions>
+     <x:PageSetup><x:Layout x:Orientation="Landscape"/><x:PageMargins x:Bottom="0.5" x:Left="0.4" x:Right="0.4" x:Top="0.5"/></x:PageSetup>
+     <x:FitToPage/><x:Print><x:FitWidth>1</x:FitWidth><x:FitHeight>0</x:FitHeight></x:Print>
+     <x:Selected/>
+     <x:FreezePanes/><x:FrozenNoSplit/><x:SplitHorizontal>5</x:SplitHorizontal><x:TopRowBottomPane>5</x:TopRowBottomPane><x:ActivePane>2</x:ActivePane>
+    </x:WorksheetOptions>
+   </x:ExcelWorksheet></x:ExcelWorksheets></x:ExcelWorkbook>
+  </xml><![endif]-->
   <style>
     @page { size: A4 landscape; margin: 1cm; }
     table { border-collapse: collapse; font-family: Calibri, Arial, sans-serif; font-size: 10.5pt; width: 100%; }
     th, td { border: 1px solid #cbd5e1; padding: 6px 9px; vertical-align: middle; }
-    .banner td { background: #f8fafc; border-top: 2px solid #0b5ed7; border-bottom: 2px solid #0b5ed7; height: 68px; }
-    .b-left { text-align: left; font-weight: bold; color: #0f172a; font-size: 11.5pt; border-right: none; }
-    .b-mid { text-align: center; font-weight: bold; color: #0b5ed7; font-size: 15pt; border-left: none; border-right: none; }
-    .b-right { text-align: right; color: #334155; font-size: 9.5pt; border-left: none; line-height: 1.45; }
+    .logo-cell { background: #f8fafc; text-align: center; border-top: 2px solid #0b5ed7; border-left: 2px solid #0b5ed7; border-bottom: none; height: 54px; }
+    .brand-cell { background: #f8fafc; text-align: center; font-weight: bold; font-size: 10pt; color: #0f172a; border-top: none; border-left: 2px solid #0b5ed7; border-bottom: 2px solid #0b5ed7; height: 24px; }
+    .mid-cell { background: #f8fafc; text-align: center; font-weight: bold; font-size: 16pt; color: #0b5ed7; border-top: 2px solid #0b5ed7; border-bottom: 2px solid #0b5ed7; }
+    .r1 { background: #f8fafc; text-align: right; font-size: 9.5pt; color: #334155; border-top: 2px solid #0b5ed7; border-right: 2px solid #0b5ed7; border-bottom: none; }
+    .r2 { background: #f8fafc; text-align: right; font-size: 9.5pt; color: #334155; border-top: none; border-right: 2px solid #0b5ed7; border-bottom: none; }
+    .r3 { background: #f8fafc; text-align: right; font-size: 9.5pt; font-weight: bold; color: #0b5ed7; border-top: none; border-right: 2px solid #0b5ed7; border-bottom: 2px solid #0b5ed7; }
     .hdr th { background: #0b5ed7; color: #ffffff; font-weight: bold; text-align: center; height: 30px; }
     .tot td { background: #eff6ff; font-weight: bold; color: #0f172a; border-top: 2px solid #0b5ed7; height: 28px; }
     .ft { border: none; color: #64748b; font-size: 9.5pt; padding-top: 10px; text-align: center; }
   </style></head>
   <body>
     <table>
-      <tr class="banner">
-        <td colspan="3" class="b-left">
-          ${logoDataUrl ? `<img src="${logoDataUrl}" width="38" height="42" style="vertical-align:middle;margin-right:8px">` : ''}
-          <b>SALEM-SYS ASSISTANCE ALGÉRIE</b>
-        </td>
-        <td colspan="6" class="b-mid">ÉTAT RÉCAPITULATIF DE FACTURATION</td>
-        <td colspan="3" class="b-right">
-          <b>Date d'édition :</b> ${dt}<br>
-          <b>Nombre de dossiers :</b> ${intervs.length}<br>
-          <b>Réseau National 58 Wilayas</b>
-        </td>
+      <tr>
+        <td colspan="2" rowspan="2" class="logo-cell">${logoDataUrl ? `<img src="${logoDataUrl}" width="44" height="48">` : ''}</td>
+        <td colspan="7" rowspan="3" class="mid-cell">ÉTAT RÉCAPITULATIF DE FACTURATION</td>
+        <td colspan="3" class="r1"><b>Date d'édition :</b> ${dt}</td>
+      </tr>
+      <tr>
+        <td colspan="3" class="r2"><b>Nombre de dossiers :</b> ${intervs.length}</td>
+      </tr>
+      <tr>
+        <td colspan="2" class="brand-cell">SALEM-SYS ASSISTANCE ALGÉRIE</td>
+        <td colspan="3" class="r3">Réseau National 58 Wilayas</td>
       </tr>
       <tr><td colspan="12" style="border:none;height:8px"></td></tr>
       <tr class="hdr">
