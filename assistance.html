@@ -44,7 +44,8 @@
 <body>
 <header>
   <div class="brand"><img src="/salemsys-logo.svg" alt="Salem-Sys" style="width:34px;height:36px;vertical-align:middle"/> SALEM-SYS ASSISTANCE ALGÉRIE <span class="pill" id="roleBadge">MULTI-COMPAGNIES • 58 WILAYAS</span></div>
-  <div class="nav" style="display:flex;gap:7px;flex-wrap:wrap;align-items:center">
+<div style="display:flex;gap:7px;align-items:center;margin-left:auto"><button id="btnUsersAdmin" onclick="ouvrirUtilisateurs()" style="background:#e0f2fe;color:#0369a1;border-color:#bae6fd;font-weight:700;padding:7px 11px;border-radius:8px;border:1px solid #bae6fd;cursor:pointer">👥 Utilisateurs</button><button id="btnAuthModal" onclick="openModal('loginModal')" style="background:#0b5ed7;color:#fff;border:none;font-weight:800;padding:7px 13px;border-radius:8px;cursor:pointer">🔐 Sign In</button><button id="btnLogout" onclick="seDeconnecter()" title="Déconnexion" style="display:none;background:#fef2f2;color:#dc2626;border:1px solid #fecaca;font-weight:700;padding:7px 10px;border-radius:8px;cursor:pointer">🚪</button></div>
+  <div class="nav" style="width:100%" style="display:flex;gap:7px;flex-wrap:wrap;align-items:center">
     <select id="sessionCompSel" onchange="changerSessionCompagnie()" style="background:#eff6ff;color:#0b5ed7;border-color:#bfdbfe;max-width:230px">
             <option value="SUPER_ADMIN">👑 SUPER ADMIN (13 Compagnies)</option>
       <option value="COMP-SAA">🏢 SAA Assurances</option>
@@ -61,15 +62,14 @@
       <option value="COMP-CARDIF">🏢 Cardif El Djazaïr</option>
       <option value="COMP-CNMA">🏢 CNMA Assurances</option>
     </select>
-    <button onclick="lancerDemoComplete()" style="background:#dcfce7;color:#15803d;border-color:#86efac">🎬 Démo Auto</button><button id="btnOptsAdmin" onclick="ouvrirOptionsCompagnies()" style="background:#f1f5f9;color:#0f172a;border-color:#cbd5e1">⚙️ Options Compagnies</button><button id="btnUsersAdmin" onclick="ouvrirUtilisateurs()" style="background:#e0f2fe;color:#0369a1;border-color:#bae6fd">👥 Utilisateurs</button><button onclick="ouvrirFacturation()" style="background:#fef9c3;color:#854d0e;border-color:#fde047">📊 Facturation</button><button onclick="openModal('guideModal')" style="background:#f3e8ff;color:#6b21a8;border-color:#d8b4fe">📘 Guide &amp; PDF</button><button onclick="resetFlotte()" style="background:#fef3c7;border-color:#fde68a">🔄 Libérer Flotte</button>
+    <button onclick="lancerDemoComplete()" style="background:#dcfce7;color:#15803d;border-color:#86efac">🎬 Démo Auto</button><button id="btnOptsAdmin" onclick="ouvrirOptionsCompagnies()" style="background:#f1f5f9;color:#0f172a;border-color:#cbd5e1">⚙️ Options Compagnies</button><button onclick="ouvrirFacturation()" style="background:#fef9c3;color:#854d0e;border-color:#fde047">📊 Facturation</button><button onclick="openModal('guideModal')" style="background:#f3e8ff;color:#6b21a8;border-color:#d8b4fe">📘 Guide &amp; PDF</button><button onclick="resetFlotte()" style="background:#fef3c7;border-color:#fde68a">🔄 Libérer Flotte</button>
     <button onclick="openModal('agModal')" style="background:#eff6ff;color:#0b5ed7;border-color:#bfdbfe">+ Agence N°</button>
     <button onclick="openModal('depModal')">+ Dépanneur</button>
     <button onclick="openModal('partModal')">+ Garage</button>
     <button onclick="openModal('stkModal')">+ Pièce</button>
     <button onclick="copierLienAssure()" style="background:#fef2f2;color:#dc2626;border-color:#fecaca">📲 Lien GPS Assuré</button>
     <a href="/chauffeur" target="_blank">📱 Chauffeur</a>
-    <a href="/expert-auto" target="_blank">🚗 Expert Auto</a><div style="margin-left:auto;display:flex;gap:6px;align-items:center"><button id="btnAuthModal" onclick="openModal('loginModal')" style="background:#0b5ed7;color:#fff;border-color:#0b5ed7;font-weight:800;padding:8px 14px">🔐 Sign In / Accès Client</button><button id="btnLogout" onclick="seDeconnecter()" style="display:none;background:#fef2f2;color:#dc2626;border-color:#fecaca">🚪 Déconnexion</button></div>
-  </div>
+    <a href="/expert-auto" target="_blank">🚗 Expert Auto</a></div>
 </header>
 <div class="grid">
   <div>
