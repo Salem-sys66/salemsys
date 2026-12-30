@@ -1,13 +1,22 @@
-# PROJECT_CONTEXT — Écosystème SalemSys — Version Gelée v1.0-stable (2026-12-30 01:15)
+# PROJECT CONTEXT — SALEM-SYS (SAAS MULTI-APPLICATIONS ALGÉRIE)
+Version gelée : v1.0-STABLE-ASSISTANCE-DZ (31 Décembre 2026)
+Éditeur : SalemSys — Éditeur de logiciels métiers & plateformes SaaS (Birkhadem, Alger)
+Dépôt GitHub : https://github.com
+URL Production Render : https://onrender.com
 
-## 1. Dépôts, Commits & Tag Gelé (GitHub + Render + OneDrive + D:\)
-- **salem-sys** ($ss) : fcab66b Fix scope w dans handleAssistanceMe
-- **flexy-core** ($fc) : 21bab53 guichet multiservices uniquement sur page client revendeur | Tag gelé : 1.0-stable
-- **Z-Scanner** ($zs) : a87e35d Z-Scanner v17 : camera arriere mobile, eclairage PC et OCR Idoom
-- **Expert-Auto** : Intégré dans salem-sys (/expert-auto, /demo-expert-auto, APIs Neon)
+## 1. APPLICATIONS EN PRODUCTION
+1. **Portail Central & Admin SaaS** (/, /admin) :
+   - Vitrine multi-logiciels, souscription clients avec validation 1-clic dans /admin (4 onglets : Expert Auto, FlexyCore, Z-Scanner, Salem-Sys Assistance Algérie).
+   - Authentification Super Admin centralisée (ADMIN_EMAIL / ADMIN_PASSWORD).
+2. **Salem-Sys Assistance Algérie** (/assistance, /demo-assistance, /assure, /chauffeur) :
+   - **Couverture Nationale** : 58 Wilayas (auto-détection GPS) + 13 Compagnies d'assurance algériennes (SAA, CAAT, CAAR, CASH, CIAR, Alliance, Trust, GAM, Salama, GIG, AXA, Cardif, CNMA).
+   - **Hiérarchie 4 Niveaux & Isolation** : SUPER_ADMIN -> DIRECTION_GENERALE -> DIRECTION_REGIONALE (Secteurs : DR Alger Centre, DR Alger Ouest, DR Alger Est...) -> AGENCE N°.
+   - **Cartographie 2D / 3D / Satellite** : MapLibre GL JS hébergé localement ('self'), routage routier réel OSRM le plus court, 3 repères synchronisés (Agence N° gestionnaire + Véhicule Sinistré + Camion/Grue le plus proche).
+   - **Contrôle GPS Live Anti-Fraude & Passerelle Expert Auto** : Double tracé (itinéraire bleu prévu vs trace verte réellement parcourue), alerte arrêt suspect, Bon de Prise en Charge PDF A4 à l'en-tête de l'agence et injection automatique dans expert_auto_dossiers.
+   - **Administration & Facturation** : Gestion des comptes clients (👥 Utilisateurs), Options & Barèmes sur mesure par compagnie (⚙️ Options Compagnies), Facturation avec Export Excel A4 Paysage en-tête bleu nuit Salem-Sys et volets figés (📊 Facturation), Guide PDF (📘 Guide & PDF) et Mode Démo isolé (/demo-assistance).
+3. **Autres logiciels de la suite** : FlexyCore (/flexy), Expert Automobile Algérie (/expert-auto), Z-Scanner (/z-scanner).
 
-## 2. État Validé & Gelé (1.0-stable)
-- **Guichet Multiservices + Scanner (lexy-core)** : Affiché uniquement sur la page Client / Revendeur (_u.role === "reseller"), masqué chez l'Administrateur.
-- **Agent GSM Windows (lexy-core/cmd/gsm-agent)** : Installateur Windows corrigé, mode simulation + port COM clé USB GSM, raccourci Bureau Configurer Agent GSM FlexyCore.
-- **Coffre E-Voucher (lexy-core)** : Import multi-lots, contrôle des doublons et stock temps réel.
-- **Z-Scanner (39)** : Lecture cartes Idoom 14 et 16 chiffres, export TPE/Ticket/TXT et retour rapide ← Salem-Sys.
+## 2. PROCÉDURE DE GEL & RESTAURATION ANTI-BUG
+- Un tag Git immuable 1.0-STABLE-ASSISTANCE-DZ est enregistré sur GitHub.
+- En cas de besoin avant une démonstration : git checkout v1.0-STABLE-ASSISTANCE-DZ restaure instantanément cette version stable.
+- Microservice autonome prêt dans D:\salemsys-assistance avec Health Check /api/assistance/healthz pour déploiement Zero-Downtime indépendant.
