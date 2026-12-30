@@ -549,21 +549,10 @@ async function exporterFacturationCSV() {
   const intervs = lastData.interventions || [], comps = lastData.compagnies || [], ags = lastData.agences || [];
   const cMap = Object.fromEntries(comps.map(c => [c.ID, c.Nom])), aMap = Object.fromEntries(ags.map(a => [a.ID, a]));
   const dt = new Date().toLocaleDateString('fr-FR');
-
-  let logoDataUrl = '';
-  try {
-    const resp = await fetch('/salemsys-logo.svg');
-    const svgTxt = await resp.text();
-    const img = new Image();
-    img.src = 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(svgTxt)));
-    await new Promise(res => { img.onload = res; img.onerror = res; });
-    const cnv = document.createElement('canvas'); cnv.width = 48; cnv.height = 52;
-    cnv.getContext('2d').drawImage(img, 0, 0, 48, 52);
-    logoDataUrl = cnv.toDataURL('image/png');
-  } catch (e) {}
+  const esc = s => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 
   const headers = ["N° Dossier", "Compagnie d'Assurance", "Agence Gestionnaire (N°)", "Secteur / DR", "Wilaya", "Assuré", "Immatriculation", "Distance (km)", "Remorquage (DA)", "Pièce Stock (DA)", "Total Facturé (DA)", "Statut"];
-  const maxLens = headers.map(x => x.length);
+  const maxLens = headers.map(x => x.length + 2);
   let totKm = 0, totRem = 0, totPcs = 0, totAll = 0;
 
   const dataMatrix = intervs.map(i => {
@@ -586,76 +575,75 @@ async function exporterFacturationCSV() {
       tot.toLocaleString('fr-FR') + ' DA',
       String(i.Statut || '')
     ];
-    row.forEach((v, idx) => { if (v.length > maxLens[idx]) maxLens[idx] = v.length; });
+    row.forEach((v, idx) => { if (v.length + 2 > maxLens[idx]) maxLens[idx] = v.length + 2; });
     return row;
   });
 
-  const colWidths = maxLens.map(l => Math.max(95, l * 9 + 30));
-  const thHtml = headers.map((title, idx) => `<th width="${colWidths[idx]}" style="width:${colWidths[idx]}px;min-width:${colWidths[idx]}px">${title}</th>`).join('');
-  const rowsHtml = dataMatrix.map(r => '<tr>' + r.map((val, idx) => {
-    const align = idx >= 7 && idx <= 10 ? 'right' : (idx === 6 || idx === 11 ? 'center' : 'left');
-    const bold = (idx === 0 || idx === 10) ? 'font-weight:bold;' : '';
-    return `<td width="${colWidths[idx]}" style="width:${colWidths[idx]}px;text-align:${align};${bold}">${val}</td>`;
-  }).join('') + '</tr>').join('');
+  const colsXml = maxLens.map(l => `<Column ss:AutoFitWidth="1" ss:Width="${Math.max(85, Math.ceil(l * 7.4 + 18))}"/>`).join('');
+  const thXml = headers.map(t => `<Cell ss:StyleID="sHdr"><Data ss:Type="String">${esc(t)}</Data></Cell>`).join('');
+  const rowsXml = dataMatrix.map(r => '<Row ss:Height="22">' + r.map((v, idx) => {
+    const st = idx === 0 ? 'sBold' : (idx === 10 ? 'sTotalVal' : (idx >= 7 && idx <= 9 ? 'sNum' : (idx === 6 || idx === 11 ? 'sCenter' : 'sCell')));
+    return `<Cell ss:StyleID="${st}"><Data ss:Type="String">${esc(v)}</Data></Cell>`;
+  }).join('') + '</Row>').join('');
 
-  const xlsHtml = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://w3.org">
-  <head><meta charset="UTF-8">
-  <!--[if gte mso 9]><xml>
-   <x:ExcelWorkbook><x:ExcelWorksheets><x:ExcelWorksheet>
-    <x:Name>Facturation Salem-Sys</x:Name>
-    <x:WorksheetOptions>
-     <x:PageSetup><x:Layout x:Orientation="Landscape"/><x:PageMargins x:Bottom="0.4" x:Left="0.3" x:Right="0.3" x:Top="0.4"/></x:PageSetup>
-     <x:FitToPage/><x:Print><x:FitWidth>1</x:FitWidth><x:FitHeight>0</x:FitHeight></x:Print>
-     <x:Selected/>
-     <x:FreezePanes/><x:FrozenNoSplit/><x:SplitHorizontal>5</x:SplitHorizontal><x:TopRowBottomPane>5</x:TopRowBottomPane><x:ActivePane>2</x:ActivePane>
-    </x:WorksheetOptions>
-   </x:ExcelWorksheet></x:ExcelWorksheets></x:ExcelWorkbook>
-  </xml><![endif]-->
-  <style>
-    @page { size: A4 landscape; margin: 0.8cm; }
-    table { border-collapse: collapse; font-family: 'Segoe UI', Calibri, Arial, sans-serif; font-size: 10.5pt; }
-    th, td { border: 1px solid #cbd5e1; padding: 7px 10px; vertical-align: middle; white-space: nowrap; }
-    .brand-title { background: #0b132b; text-align: left; font-weight: 900; font-size: 20pt; color: #ffffff; border: none; padding-left: 14px; height: 44px; }
-    .brand-sub { background: #0b132b; text-align: left; font-weight: 800; font-size: 10.5pt; color: #38bdf8; letter-spacing: 1px; border: none; border-bottom: 3px solid #38bdf8; padding-left: 14px; height: 26px; }
-    .mid-title { background: #0b132b; text-align: center; font-weight: 800; font-size: 15.5pt; color: #ffffff; border: none; border-bottom: 3px solid #38bdf8; }
-    .r1 { background: #0b132b; text-align: right; font-size: 9.5pt; color: #e2e8f0; border: none; padding-right: 18px; }
-    .r2 { background: #0b132b; text-align: right; font-size: 9.5pt; color: #e2e8f0; border: none; padding-right: 18px; }
-    .r3 { background: #0b132b; text-align: right; font-size: 9.5pt; font-weight: bold; color: #38bdf8; border: none; border-bottom: 3px solid #38bdf8; padding-right: 18px; }
-    .hdr th { background: #0b5ed7; color: #ffffff; font-weight: bold; text-align: center; height: 32px; }
-    .tot td { background: #eff6ff; font-weight: bold; color: #0f172a; border-top: 2px solid #0b5ed7; height: 30px; }
-    .ft { border: none; color: #64748b; font-size: 9.5pt; padding-top: 10px; text-align: center; }
-  </style></head>
-  <body>
-    <table>
-      <tr>
-        <td colspan="2" rowspan="2" class="brand-title">${logoDataUrl ? `<img src="${logoDataUrl}" width="38" height="41" style="vertical-align:middle;margin-right:8px">` : ''}Salem-Sys</td>
-        <td colspan="6" rowspan="3" class="mid-title">ÉTAT RÉCAPITULATIF DE FACTURATION</td>
-        <td colspan="4" class="r1"><b>Date d'édition :</b> ${dt}</td>
-      </tr>
-      <tr>
-        <td colspan="4" class="r2"><b>Nombre de dossiers :</b> ${intervs.length}</td>
-      </tr>
-      <tr>
-        <td colspan="2" class="brand-sub">ASSISTANCE DZ</td>
-        <td colspan="4" class="r3">Réseau National 58 Wilayas</td>
-      </tr>
-      <tr><td colspan="12" style="border:none;height:8px"></td></tr>
-      <tr class="hdr">${thHtml}</tr>
-      ${rowsHtml}
-      <tr class="tot">
-        <td colspan="7" style="text-align:right">TOTAL GÉNÉRAL :</td>
-        <td style="text-align:right">${totKm.toFixed(2)} km</td>
-        <td style="text-align:right">${totRem.toLocaleString('fr-FR')} DA</td>
-        <td style="text-align:right">${totPcs.toLocaleString('fr-FR')} DA</td>
-        <td style="text-align:right;color:#0b5ed7">${totAll.toLocaleString('fr-FR')} DA</td>
-        <td></td>
-      </tr>
-      <tr><td colspan="12" class="ft">© 2026 SalemSys-Éditeur de logiciels métiers &amp; plateformes SaaS</td></tr>
-    </table>
-  </body></html>`;
+  const xmlDoc = `<?xml version="1.0" encoding="UTF-8"?>
+<?mso-application progid="Excel.Sheet"?>
+<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">
+ <Styles>
+  <Style ss:ID="Default" ss:Name="Normal"><Alignment ss:Vertical="Center"/><Font ss:FontName="Segoe UI" ss:Size="10" ss:Color="#0F172A"/></Style>
+  <Style ss:ID="sBrand"><Alignment ss:Horizontal="Left" ss:Vertical="Center" ss:Indent="1"/><Font ss:FontName="Segoe UI" ss:Size="20" ss:Bold="1" ss:Color="#FFFFFF"/><Interior ss:Color="#0B132B" ss:Pattern="Solid"/></Style>
+  <Style ss:ID="sSub"><Alignment ss:Horizontal="Left" ss:Vertical="Center" ss:Indent="1"/><Font ss:FontName="Segoe UI" ss:Size="10" ss:Bold="1" ss:Color="#38BDF8"/><Interior ss:Color="#0B132B" ss:Pattern="Solid"/><Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="2" ss:Color="#38BDF8"/></Borders></Style>
+  <Style ss:ID="sMid"><Alignment ss:Horizontal="Center" ss:Vertical="Center"/><Font ss:FontName="Segoe UI" ss:Size="15" ss:Bold="1" ss:Color="#FFFFFF"/><Interior ss:Color="#0B132B" ss:Pattern="Solid"/><Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="2" ss:Color="#38BDF8"/></Borders></Style>
+  <Style ss:ID="sRTop"><Alignment ss:Horizontal="Right" ss:Vertical="Center" ss:Indent="1"/><Font ss:FontName="Segoe UI" ss:Size="9.5" ss:Color="#E2E8F0"/><Interior ss:Color="#0B132B" ss:Pattern="Solid"/></Style>
+  <Style ss:ID="sRBot"><Alignment ss:Horizontal="Right" ss:Vertical="Center" ss:Indent="1"/><Font ss:FontName="Segoe UI" ss:Size="9.5" ss:Bold="1" ss:Color="#38BDF8"/><Interior ss:Color="#0B132B" ss:Pattern="Solid"/><Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="2" ss:Color="#38BDF8"/></Borders></Style>
+  <Style ss:ID="sHdr"><Alignment ss:Horizontal="Center" ss:Vertical="Center"/><Font ss:FontName="Segoe UI" ss:Size="10" ss:Bold="1" ss:Color="#FFFFFF"/><Interior ss:Color="#0B5ED7" ss:Pattern="Solid"/><Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/><Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/><Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/><Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/></Borders></Style>
+  <Style ss:ID="sCell"><Alignment ss:Horizontal="Left" ss:Vertical="Center"/><Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/><Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/><Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/></Borders></Style>
+  <Style ss:ID="sBold"><Alignment ss:Horizontal="Left" ss:Vertical="Center"/><Font ss:FontName="Segoe UI" ss:Size="10" ss:Bold="1" ss:Color="#0F172A"/><Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/><Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/><Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/></Borders></Style>
+  <Style ss:ID="sCenter"><Alignment ss:Horizontal="Center" ss:Vertical="Center"/><Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/><Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/><Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/></Borders></Style>
+  <Style ss:ID="sNum"><Alignment ss:Horizontal="Right" ss:Vertical="Center"/><Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/><Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/><Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/></Borders></Style>
+  <Style ss:ID="sTotalVal"><Alignment ss:Horizontal="Right" ss:Vertical="Center"/><Font ss:FontName="Segoe UI" ss:Size="10" ss:Bold="1" ss:Color="#0B5ED7"/><Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/><Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/><Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/></Borders></Style>
+  <Style ss:ID="sTotRow"><Alignment ss:Horizontal="Right" ss:Vertical="Center"/><Font ss:FontName="Segoe UI" ss:Size="10.5" ss:Bold="1" ss:Color="#0F172A"/><Interior ss:Color="#EFF6FF" ss:Pattern="Solid"/><Borders><Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="2" ss:Color="#0B5ED7"/><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="2" ss:Color="#0B5ED7"/><Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/><Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/></Borders></Style>
+  <Style ss:ID="sFoot"><Alignment ss:Horizontal="Center" ss:Vertical="Center"/><Font ss:FontName="Segoe UI" ss:Size="9" ss:Color="#64748B"/></Style>
+ </Styles>
+ <Worksheet ss:Name="Facturation Salem-Sys">
+  <Table>
+   ${colsXml}
+   <Row ss:Height="22">
+    <Cell ss:MergeAcross="1" ss:MergeDown="1" ss:StyleID="sBrand"><Data ss:Type="String">Salem-Sys</Data></Cell>
+    <Cell ss:MergeAcross="5" ss:MergeDown="2" ss:StyleID="sMid"><Data ss:Type="String">ÉTAT RÉCAPITULATIF DE FACTURATION</Data></Cell>
+    <Cell ss:MergeAcross="3" ss:StyleID="sRTop"><Data ss:Type="String">Date d'édition : ${esc(dt)}</Data></Cell>
+   </Row>
+   <Row ss:Height="20">
+    <Cell ss:Index="9" ss:MergeAcross="3" ss:StyleID="sRTop"><Data ss:Type="String">Nombre de dossiers : ${intervs.length}</Data></Cell>
+   </Row>
+   <Row ss:Height="20">
+    <Cell ss:MergeAcross="1" ss:StyleID="sSub"><Data ss:Type="String">ASSISTANCE DZ</Data></Cell>
+    <Cell ss:Index="9" ss:MergeAcross="3" ss:StyleID="sRBot"><Data ss:Type="String">Réseau National 58 Wilayas</Data></Cell>
+   </Row>
+   <Row ss:Height="8"/>
+   <Row ss:Height="26">${thXml}</Row>
+   ${rowsXml}
+   <Row ss:Height="26">
+    <Cell ss:MergeAcross="6" ss:StyleID="sTotRow"><Data ss:Type="String">TOTAL GÉNÉRAL :</Data></Cell>
+    <Cell ss:StyleID="sTotRow"><Data ss:Type="String">${totKm.toFixed(2)} km</Data></Cell>
+    <Cell ss:StyleID="sTotRow"><Data ss:Type="String">${totRem.toLocaleString('fr-FR')} DA</Data></Cell>
+    <Cell ss:StyleID="sTotRow"><Data ss:Type="String">${totPcs.toLocaleString('fr-FR')} DA</Data></Cell>
+    <Cell ss:StyleID="sTotRow"><Data ss:Type="String">${totAll.toLocaleString('fr-FR')} DA</Data></Cell>
+    <Cell ss:StyleID="sTotRow"><Data ss:Type="String"></Data></Cell>
+   </Row>
+   <Row ss:Height="22"><Cell ss:MergeAcross="11" ss:StyleID="sFoot"><Data ss:Type="String">© 2026 SalemSys-Éditeur de logiciels métiers &amp; plateformes SaaS</Data></Cell></Row>
+  </Table>
+  <WorksheetOptions xmlns="urn:schemas-microsoft-com:office:excel">
+   <PageSetup><Layout x:Orientation="Landscape"/><PageMargins x:Bottom="0.4" x:Left="0.3" x:Right="0.3" x:Top="0.4"/></PageSetup>
+   <FitToPage/><Print><FitWidth>1</FitWidth><FitHeight>0</FitHeight></Print>
+   <Selected/>
+   <FreezePanes/><FrozenNoSplit/><SplitHorizontal>5</SplitHorizontal><TopRowBottomPane>5</TopRowBottomPane><ActivePane>2</ActivePane>
+  </WorksheetOptions>
+ </Worksheet>
+</Workbook>`;
 
   const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob(['\uFEFF' + xlsHtml], { type: 'application/vnd.ms-excel;charset=utf-8;' }));
+  a.href = URL.createObjectURL(new Blob(['\uFEFF' + xmlDoc], { type: 'application/vnd.ms-excel;charset=utf-8;' }));
   a.download = `Etat_Facturation_SalemSys_${new Date().toISOString().slice(0,10)}.xls`;
   a.click();
 }
