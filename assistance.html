@@ -546,9 +546,65 @@ function ouvrirFacturation() {
   openModal('factModal');
 }
 function exporterFacturationCSV() {
-  const intervs = lastData.interventions || [];
-  const csv = "Code;Compagnie;Agence;Wilaya;Assure;Vehicule;Distance_Km;Remorquage_DA;Piece_DA;Total_DA;Statut\n" + intervs.map(i => `${i.Code};${i.CompagnieID};${i.AgenceID};${i.Wilaya};${i.AssureNom};${i.Matricule};${i.DistanceKm};${i.ForfaitBase+i.CoutKm};${i.CoutPiece};${i.TotalDA};${i.Statut}`).join("\n");
-  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(["\uFEFF"+csv], { type: 'text/csv;charset=utf-8;' })); a.download = 'Facturation_SalemSys_Assistance.csv'; a.click();
+  const intervs = lastData.interventions || [], comps = lastData.compagnies || [], ags = lastData.agences || [];
+  const cMap = Object.fromEntries(comps.map(c => [c.ID, c.Nom])), aMap = Object.fromEntries(ags.map(a => [a.ID, a]));
+  const dt = new Date().toLocaleDateString('fr-FR');
+  let totKm = 0, totRem = 0, totPcs = 0, totAll = 0;
+  const rowsHtml = intervs.map(i => {
+    const ag = aMap[i.AgenceID];
+    const rem = (i.ForfaitBase || 0) + (i.CoutKm || 0);
+    const pcs = i.CoutPiece || 0;
+    const tot = i.TotalDA || 0;
+    totKm += (i.DistanceKm || 0); totRem += rem; totPcs += pcs; totAll += tot;
+    return `<tr>
+      <td><b>${i.Code}</b></td>
+      <td>${cMap[i.CompagnieID] || i.CompagnieID}</td>
+      <td>${ag ? ag.NomAgence : i.AgenceID}</td>
+      <td>${ag ? (ag.Secteur || '') : ''}</td>
+      <td>${i.Wilaya}</td>
+      <td>${i.AssureNom}</td>
+      <td>${i.Matricule}</td>
+      <td style="text-align:right">${(i.DistanceKm || 0).toFixed(2)}</td>
+      <td style="text-align:right">${rem.toLocaleString('fr-FR')}</td>
+      <td style="text-align:right">${pcs.toLocaleString('fr-FR')}</td>
+      <td style="text-align:right;font-weight:bold">${tot.toLocaleString('fr-FR')}</td>
+      <td style="text-align:center">${i.Statut}</td>
+    </tr>`;
+  }).join('');
+
+  const xlsHtml = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://w3.org">
+  <head><meta charset="UTF-8"><style>
+    table{border-collapse:collapse;font-family:Calibri,Arial,sans-serif;font-size:11pt}
+    th,td{border:1px solid #cbd5e1;padding:6px 10px}
+    .title{font-size:15pt;font-weight:bold;color:#0b5ed7;border:none;padding:8px 0}
+    .sub{font-size:10pt;color:#475569;border:none;padding-bottom:10px}
+    .hdr th{background:#0b5ed7;color:#ffffff;font-weight:bold;text-align:center}
+    .tot td{background:#eff6ff;font-weight:bold;color:#0f172a;border-top:2px solid #0b5ed7}
+  </style></head>
+  <body>
+    <table>
+      <tr><td colspan="12" class="title">SALEM-SYS ASSISTANCE ALGÉRIE — ÉTAT RÉCAPITULATIF DE FACTURATION</td></tr>
+      <tr><td colspan="12" class="sub">Date d'édition : ${dt} • Nombre de dossiers : ${intervs.length} • Réseau National 58 Wilayas</td></tr>
+      <tr class="hdr">
+        <th>N° Dossier</th><th>Compagnie d'Assurance</th><th>Agence Gestionnaire (N°)</th><th>Secteur / DR</th><th>Wilaya</th><th>Assuré</th><th>Immatriculation</th><th>Distance (km)</th><th>Remorquage (DA)</th><th>Pièce Stock (DA)</th><th>Total Facturé (DA)</th><th>Statut</th>
+      </tr>
+      ${rowsHtml}
+      <tr class="tot">
+        <td colspan="7" style="text-align:right">TOTAL GÉNÉRAL :</td>
+        <td style="text-align:right">${totKm.toFixed(2)} km</td>
+        <td style="text-align:right">${totRem.toLocaleString('fr-FR')} DA</td>
+        <td style="text-align:right">${totPcs.toLocaleString('fr-FR')} DA</td>
+        <td style="text-align:right;color:#0b5ed7">${totAll.toLocaleString('fr-FR')} DA</td>
+        <td></td>
+      </tr>
+      <tr><td colspan="12" class="sub" style="padding-top:12px">© 2026 SalemSys-Éditeur de logiciels métiers &amp; plateformes SaaS</td></tr>
+    </table>
+  </body></html>`;
+
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(['\uFEFF' + xlsHtml], { type: 'application/vnd.ms-excel;charset=utf-8;' }));
+  a.download = `Etat_Facturation_SalemSys_${new Date().toISOString().slice(0,10)}.xls`;
+  a.click();
 }
 function ouvrirOptionsCompagnies() { document.getElementById('optCompSel').innerHTML = (lastData.compagnies||[]).map(c=>`<option value="${c.ID}">${c.Code} — ${c.Nom}</option>`).join(''); chargerOptionsComp(); openModal('optsModal'); }
 function chargerOptionsComp() { const c = (lastData.compagnies||[]).find(x=>x.ID===document.getElementById('optCompSel').value); if(!c)return; document.getElementById('optForfait').value=c.ForfaitUrbain; document.getElementById('optKm').value=c.TarifKm; let o={}; try{o=JSON.parse(c.OptionsJSON||'{}')}catch(e){} document.getElementById('optAntiDetour').checked=o.anti_detour!==false; document.getElementById('optExpertSync').checked=o.expert_sync!==false; document.getElementById('optNuit').checked=!!o.majoration_nuit; document.getElementById('optExport').checked=!!o.export_avancé; }
