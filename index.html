@@ -296,6 +296,38 @@
             <div class="form-group">
               <label for="softSelect" data-i18n="field_software">Logiciel souhaité *</label>
               <select id="softSelect" name="software" required></select>
+<div id="assurSubFields" style="display:none;background:rgba(11,94,215,.12);border:1px solid rgba(56,189,248,.35);border-radius:10px;padding:12px;margin:10px 0">
+  <label style="display:block;font-size:12px;font-weight:700;margin-bottom:4px;color:#7dd3fc">Compagnie d'Assurance *</label>
+  <select id="assurCompField" style="width:100%;padding:9px;border-radius:8px;margin-bottom:8px">
+    <option value="COMP-SAA">SAA (Société Algérienne des Assurances)</option>
+    <option value="COMP-CAAT">CAAT (Compagnie Algérienne des Assurances)</option>
+    <option value="COMP-CAAR">CAAR Assurances</option>
+    <option value="COMP-CASH">CASH Assurances</option>
+    <option value="COMP-CIAR">CIAR Assurances</option>
+    <option value="COMP-ALLIANCE">Alliance Assurances</option>
+    <option value="COMP-TRUST">Trust Algeria Assurances</option>
+    <option value="COMP-GAM">GAM Assurances</option>
+    <option value="COMP-SALAMA">Salama Assurances Algérie</option>
+    <option value="COMP-GIG">GIG Algeria (ex-2A)</option>
+    <option value="COMP-AXA">AXA Assurances Algérie Dommages</option>
+    <option value="COMP-CARDIF">Cardif El Djazaïr</option>
+    <option value="COMP-CNMA">CNMA Assurances</option>
+  </select>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+    <div>
+      <label style="display:block;font-size:12px;font-weight:700;margin-bottom:4px;color:#7dd3fc">Niveau d'Accès *</label>
+      <select id="assurRoleField" style="width:100%;padding:9px;border-radius:8px">
+        <option value="AGENCE">Agence N°</option>
+        <option value="DIRECTION_REGIONALE">Direction Régionale</option>
+        <option value="DIRECTION_GENERALE">Direction Générale</option>
+      </select>
+    </div>
+    <div>
+      <label style="display:block;font-size:12px;font-weight:700;margin-bottom:4px;color:#7dd3fc">N° Agence ou Secteur *</label>
+      <input id="assurCodeField" placeholder="Ex: 1630 ou DR Alger Ouest" style="width:100%;padding:9px;border-radius:8px">
+    </div>
+  </div>
+</div>
             </div>
             <div class="form-group">
               <label for="typeSelect" data-i18n="field_type">Type de demande *</label>
@@ -304,6 +336,7 @@
                 <option value="subscription" data-i18n="option_subscription">Demander un abonnement</option>
                 <option value="feedback" data-i18n="option_feedback">Signaler un problème / donner un retour</option>
               </select>
+
             </div>
             <div class="form-group" id="periodGroup" hidden>
               <label for="periodSelect" data-i18n="field_period">Durée de l’abonnement *</label>
@@ -311,6 +344,7 @@
                 <option value="monthly" data-i18n="option_monthly">Mensuel</option>
                 <option value="annual" data-i18n="option_annual">Annuel</option>
               </select>
+
             </div>
             <div class="form-group">
               <label for="clientName" data-i18n="field_name">Nom / entreprise *</label>
@@ -606,7 +640,37 @@
     loadCatalog();
   </script>
 <script>const navUp=document.getElementById("navSignUpBtn"),navIn=document.getElementById("navSignInBtn");if(navUp){navUp.addEventListener("click",()=>{const ts=document.getElementById("typeSelect"),pg=document.getElementById("periodGroup");if(ts){ts.value="subscription";if(pg)pg.hidden=false;}});}if(navIn){navIn.addEventListener("click",()=>{const ss=document.getElementById("softSelect");if(ss)setTimeout(()=>ss.focus(),300);});}</script><div id="signInChooserModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:999;align-items:center;justify-content:center;padding:16px"><div style="background:#100e2a;border:1px solid rgba(255,255,255,.2);border-radius:16px;padding:24px;max-width:380px;width:100%;text-align:center"><h3 style="margin-top:0">Choisissez votre logiciel</h3><p style="color:#94a3b8;font-size:13.5px">Accédez directement à votre espace abonné en ligne :</p><div style="display:grid;gap:10px;margin-top:16px"><a href="https://flexy-core.onrender.com"  class="btn-primary" style="padding:11px;text-decoration:none">📡 Connexion FlexyCore (Télécoms)</a><a href="/expert-auto" class="btn-primary" style="padding:11px;text-decoration:none;background:linear-gradient(135deg,#059669,#10b981)">🚗 Connexion Expert Automobile Algérie</a><a href="/z-scanner" class="btn-primary" style="padding:11px;text-decoration:none;background:linear-gradient(135deg,#0284c7,#38bdf8)">⚡ Connexion Z-Scanner (Cartes Idoom)</a>
-<a href="/assistance" style="display:block;padding:12px 16px;border-radius:10px;background:#0b5ed7;color:#fff;font-weight:700;text-decoration:none;margin-bottom:10px;text-align:center">🛡️ Connexion Salem-Sys Assistance</a><button type="button" class="btn-ghost" onclick="document.getElementById('signInChooserModal').style.display='none'">Fermer</button></div></div></div><script>const sBtn=document.getElementById("navSignInBtn");if(sBtn){sBtn.removeAttribute("target");sBtn.href="#";sBtn.onclick=e=>{e.preventDefault();document.getElementById("signInChooserModal").style.display="flex";};}</script></body>
+<a href="/assistance" style="display:block;padding:12px 16px;border-radius:10px;background:#0b5ed7;color:#fff;font-weight:700;text-decoration:none;margin-bottom:10px;text-align:center">🛡️ Connexion Salem-Sys Assistance</a><button type="button" class="btn-ghost" onclick="document.getElementById('signInChooserModal').style.display='none'">Fermer</button></div></div></div><script>const sBtn=document.getElementById("navSignInBtn");if(sBtn){sBtn.removeAttribute("target");sBtn.href="#";sBtn.onclick=e=>{e.preventDefault();document.getElementById("signInChooserModal").style.display="flex";};}</script><script>
+(function(){
+  const ss = document.getElementById('softSelect');
+  const box = document.getElementById('assurSubFields');
+  if (ss && box) {
+    const toggleAssur = () => { box.style.display = (ss.value || '').includes('Assistance') ? 'block' : 'none'; };
+    ss.addEventListener('change', toggleAssur);
+    toggleAssur();
+  }
+  const origFetch = window.fetch;
+  window.fetch = function(url, opts) {
+    if (typeof url === 'string' && url.includes('/api/public/requests') && opts && opts.body) {
+      try {
+        const b = JSON.parse(opts.body);
+        if ((b.software || '').includes('Assistance')) {
+          const c = document.getElementById('assurCompField')?.value || 'COMP-SAA';
+          const r = document.getElementById('assurRoleField')?.value || 'AGENCE';
+          const code = document.getElementById('assurCodeField')?.value || '';
+          const extra = ` | Compagnie: ${c} | Role: ${r} | Secteur: ${code} | Agence: ${code}`;
+          const lines = (b.message || '').split('\n');
+          lines[0] = (lines[0] || '') + extra;
+          b.message = lines.join('\n');
+          opts.body = JSON.stringify(b);
+        }
+      } catch(e) {}
+    }
+    return origFetch.apply(this, arguments);
+  };
+})();
+</script>
+</body>
 </html>
 
 
