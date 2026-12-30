@@ -557,8 +557,8 @@ async function exporterFacturationCSV() {
     const img = new Image();
     img.src = 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(svgTxt)));
     await new Promise(res => { img.onload = res; img.onerror = res; });
-    const cnv = document.createElement('canvas'); cnv.width = 56; cnv.height = 60;
-    cnv.getContext('2d').drawImage(img, 0, 0, 56, 60);
+    const cnv = document.createElement('canvas'); cnv.width = 52; cnv.height = 56;
+    cnv.getContext('2d').drawImage(img, 0, 0, 52, 56);
     logoDataUrl = cnv.toDataURL('image/png');
   } catch (e) {}
 
@@ -576,7 +576,7 @@ async function exporterFacturationCSV() {
       <td>${ag ? (ag.Secteur || '') : ''}</td>
       <td>${i.Wilaya}</td>
       <td>${i.AssureNom}</td>
-      <td>${i.Matricule}</td>
+      <td style="text-align:center">${i.Matricule}</td>
       <td style="text-align:right">${(i.DistanceKm || 0).toFixed(2)}</td>
       <td style="text-align:right">${rem.toLocaleString('fr-FR')}</td>
       <td style="text-align:right">${pcs.toLocaleString('fr-FR')}</td>
@@ -591,7 +591,7 @@ async function exporterFacturationCSV() {
    <x:ExcelWorkbook><x:ExcelWorksheets><x:ExcelWorksheet>
     <x:Name>Facturation Salem-Sys</x:Name>
     <x:WorksheetOptions>
-     <x:PageSetup><x:Layout x:Orientation="Landscape"/><x:PageMargins x:Bottom="0.5" x:Left="0.4" x:Right="0.4" x:Top="0.5"/></x:PageSetup>
+     <x:PageSetup><x:Layout x:Orientation="Landscape"/><x:PageMargins x:Bottom="0.5" x:Left="0.35" x:Right="0.35" x:Top="0.5"/></x:PageSetup>
      <x:FitToPage/><x:Print><x:FitWidth>1</x:FitWidth><x:FitHeight>0</x:FitHeight></x:Print>
      <x:Selected/>
      <x:FreezePanes/><x:FrozenNoSplit/><x:SplitHorizontal>5</x:SplitHorizontal><x:TopRowBottomPane>5</x:TopRowBottomPane><x:ActivePane>2</x:ActivePane>
@@ -599,26 +599,29 @@ async function exporterFacturationCSV() {
    </x:ExcelWorksheet></x:ExcelWorksheets></x:ExcelWorkbook>
   </xml><![endif]-->
   <style>
-    @page { size: A4 landscape; margin: 1cm; }
-    table { border-collapse: collapse; font-family: 'Segoe UI', Calibri, Arial, sans-serif; font-size: 10.5pt; width: 100%; }
-    th, td { border: 1px solid #cbd5e1; padding: 6px 9px; vertical-align: middle; }
-    .logo-box { background: #0b132b; text-align: left; padding-left: 12px; border: none; border-bottom: 3px solid #38bdf8; width: 64px; }
-    .brand-title { background: #0b132b; text-align: left; font-weight: 900; font-size: 21pt; color: #ffffff; border: none; padding-left: 2px; height: 42px; }
-    .brand-sub { background: #0b132b; text-align: left; font-weight: 800; font-size: 10.5pt; color: #38bdf8; letter-spacing: 1px; border: none; border-bottom: 3px solid #38bdf8; padding-left: 2px; height: 26px; }
+    @page { size: A4 landscape; margin: 0.8cm; }
+    table { border-collapse: collapse; font-family: 'Segoe UI', Calibri, Arial, sans-serif; font-size: 10.5pt; }
+    th, td { border: 1px solid #cbd5e1; padding: 6px 10px; vertical-align: middle; white-space: nowrap; }
+    .brand-title { background: #0b132b; text-align: left; font-weight: 900; font-size: 20pt; color: #ffffff; border: none; padding-left: 12px; height: 44px; }
+    .brand-sub { background: #0b132b; text-align: left; font-weight: 800; font-size: 10.5pt; color: #38bdf8; letter-spacing: 1px; border: none; border-bottom: 3px solid #38bdf8; padding-left: 12px; height: 26px; }
     .mid-title { background: #0b132b; text-align: center; font-weight: 800; font-size: 15.5pt; color: #ffffff; border: none; border-bottom: 3px solid #38bdf8; }
-    .r1 { background: #0b132b; text-align: right; font-size: 9.5pt; color: #e2e8f0; border: none; padding-right: 28px; }
-    .r2 { background: #0b132b; text-align: right; font-size: 9.5pt; color: #e2e8f0; border: none; padding-right: 28px; }
-    .r3 { background: #0b132b; text-align: right; font-size: 9.5pt; font-weight: bold; color: #38bdf8; border: none; border-bottom: 3px solid #38bdf8; padding-right: 28px; }
+    .r1 { background: #0b132b; text-align: right; font-size: 9.5pt; color: #e2e8f0; border: none; padding-right: 18px; }
+    .r2 { background: #0b132b; text-align: right; font-size: 9.5pt; color: #e2e8f0; border: none; padding-right: 18px; }
+    .r3 { background: #0b132b; text-align: right; font-size: 9.5pt; font-weight: bold; color: #38bdf8; border: none; border-bottom: 3px solid #38bdf8; padding-right: 18px; }
     .hdr th { background: #0b5ed7; color: #ffffff; font-weight: bold; text-align: center; height: 30px; }
     .tot td { background: #eff6ff; font-weight: bold; color: #0f172a; border-top: 2px solid #0b5ed7; height: 28px; }
     .ft { border: none; color: #64748b; font-size: 9.5pt; padding-top: 10px; text-align: center; }
   </style></head>
   <body>
     <table>
+      <colgroup>
+        <col style="width:145px"><col style="width:225px"><col style="width:240px"><col style="width:145px">
+        <col style="width:110px"><col style="width:190px"><col style="width:130px"><col style="width:105px">
+        <col style="width:125px"><col style="width:115px"><col style="width:130px"><col style="width:95px">
+      </colgroup>
       <tr>
-        <td colspan="1" rowspan="3" class="logo-box">${logoDataUrl ? `<img src="${logoDataUrl}" width="44" height="48">` : ''}</td>
-        <td colspan="2" rowspan="2" class="brand-title">Salem-Sys</td>
-        <td colspan="5" rowspan="3" class="mid-title">ÉTAT RÉCAPITULATIF DE FACTURATION</td>
+        <td colspan="2" rowspan="2" class="brand-title">${logoDataUrl ? `<img src="${logoDataUrl}" width="38" height="41" style="vertical-align:middle;margin-right:8px">` : ''}Salem-Sys</td>
+        <td colspan="6" rowspan="3" class="mid-title">ÉTAT RÉCAPITULATIF DE FACTURATION</td>
         <td colspan="4" class="r1"><b>Date d'édition :</b> ${dt}</td>
       </tr>
       <tr>
