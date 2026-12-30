@@ -122,7 +122,7 @@ photos_apres_json TEXT NOT NULL DEFAULT '[]',
 expert_synced BOOLEAN NOT NULL DEFAULT FALSE,
 created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 )`,
-"ALTER TABLE compagnies_assurance ADD COLUMN IF NOT EXISTS options_json TEXT NOT NULL DEFAULT '{\"anti_detour\":true,\"expert_sync\":true,\"majoration_nuit\":false,\"export_avancé\":false}'",
+"ALTER TABLE compagnies_assurance ADD COLUMN IF NOT EXISTS options_json TEXT NOT NULL DEFAULT '{}'",
 		"ALTER TABLE agences_assurance ADD COLUMN IF NOT EXISTS compagnie_id TEXT NOT NULL DEFAULT 'COMP-SAA'",
 		"INSERT INTO compagnies_assurance (id, code, nom, forfait_urbain_da, tarif_km_da) VALUES ('COMP-SAA','SAA','SAA (Société Algérienne des Assurances)',3500,150),('COMP-CAAT','CAAT','CAAT (Compagnie Algérienne des Assurances)',3500,150),('COMP-CAAR','CAAR','CAAR Assurances',3500,150),('COMP-CASH','CASH','CASH Assurances',3700,160),('COMP-CIAR','CIAR','CIAR Assurances',3800,160),('COMP-ALLIANCE','ALLIANCE','Alliance Assurances',3600,155),('COMP-TRUST','TRUST','Trust Algeria Assurances',3700,155),('COMP-GAM','GAM','GAM Assurances',3600,155),('COMP-SALAMA','SALAMA','Salama Assurances Algérie',3600,155),('COMP-GIG','GIG','GIG Algeria (ex-2A)',3750,160),('COMP-AXA','AXA','AXA Assurances Algérie Dommages',3800,160),('COMP-CARDIF','CARDIF','Cardif El Djazaïr',3700,155),('COMP-CNMA','CNMA','CNMA Assurances',3500,150) ON CONFLICT (id) DO NOTHING",
 "ALTER TABLE agences_assurance ADD COLUMN IF NOT EXISTS wilaya TEXT NOT NULL DEFAULT '16 - Alger'",
