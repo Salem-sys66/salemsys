@@ -557,8 +557,8 @@ async function exporterFacturationCSV() {
     const img = new Image();
     img.src = 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(svgTxt)));
     await new Promise(res => { img.onload = res; img.onerror = res; });
-    const cnv = document.createElement('canvas'); cnv.width = 64; cnv.height = 68;
-    cnv.getContext('2d').drawImage(img, 0, 0, 64, 68);
+    const cnv = document.createElement('canvas'); cnv.width = 66; cnv.height = 70;
+    cnv.getContext('2d').drawImage(img, 0, 0, 66, 70);
     logoDataUrl = cnv.toDataURL('image/png');
   } catch (e) {}
 
@@ -589,7 +589,7 @@ async function exporterFacturationCSV() {
   <head><meta charset="UTF-8">
   <!--[if gte mso 9]><xml>
    <x:ExcelWorkbook><x:ExcelWorksheets><x:ExcelWorksheet>
-    <x:Name>Facturation Assistance</x:Name>
+    <x:Name>Facturation SalemSys</x:Name>
     <x:WorksheetOptions>
      <x:PageSetup><x:Layout x:Orientation="Landscape"/><x:PageMargins x:Bottom="0.5" x:Left="0.4" x:Right="0.4" x:Top="0.5"/></x:PageSetup>
      <x:FitToPage/><x:Print><x:FitWidth>1</x:FitWidth><x:FitHeight>0</x:FitHeight></x:Print>
@@ -600,14 +600,15 @@ async function exporterFacturationCSV() {
   </xml><![endif]-->
   <style>
     @page { size: A4 landscape; margin: 1cm; }
-    table { border-collapse: collapse; font-family: Calibri, Arial, sans-serif; font-size: 10.5pt; width: 100%; }
+    table { border-collapse: collapse; font-family: 'Segoe UI', Calibri, Arial, sans-serif; font-size: 10.5pt; width: 100%; }
     th, td { border: 1px solid #cbd5e1; padding: 6px 9px; vertical-align: middle; }
-    .logo-cell { background: #f8fafc; text-align: center; border-top: 2px solid #0b5ed7; border-left: 2px solid #0b5ed7; border-bottom: none; height: 54px; }
-    .brand-cell { background: #f8fafc; text-align: center; font-weight: bold; font-size: 10pt; color: #0f172a; border-top: none; border-left: 2px solid #0b5ed7; border-bottom: 2px solid #0b5ed7; height: 24px; }
-    .mid-cell { background: #f8fafc; text-align: center; font-weight: bold; font-size: 16pt; color: #0b5ed7; border-top: 2px solid #0b5ed7; border-bottom: 2px solid #0b5ed7; }
-    .r1 { background: #f8fafc; text-align: right; font-size: 9.5pt; color: #334155; border-top: 2px solid #0b5ed7; border-right: 2px solid #0b5ed7; border-bottom: none; }
-    .r2 { background: #f8fafc; text-align: right; font-size: 9.5pt; color: #334155; border-top: none; border-right: 2px solid #0b5ed7; border-bottom: none; }
-    .r3 { background: #f8fafc; text-align: right; font-size: 9.5pt; font-weight: bold; color: #0b5ed7; border-top: none; border-right: 2px solid #0b5ed7; border-bottom: 2px solid #0b5ed7; }
+    .logo-box { background: #0b132b; text-align: center; border: none; border-bottom: 3px solid #38bdf8; height: 74px; }
+    .brand-title { background: #0b132b; text-align: left; font-weight: 900; font-size: 22pt; color: #ffffff; border: none; padding-left: 4px; height: 46px; }
+    .brand-sub { background: #0b132b; text-align: left; font-weight: 800; font-size: 10pt; color: #38bdf8; letter-spacing: 1px; border: none; border-bottom: 3px solid #38bdf8; padding-left: 4px; height: 28px; }
+    .mid-title { background: #0b132b; text-align: center; font-weight: 800; font-size: 16pt; color: #ffffff; border: none; border-bottom: 3px solid #38bdf8; }
+    .r1 { background: #0b132b; text-align: right; font-size: 9.5pt; color: #e2e8f0; border: none; padding-right: 12px; }
+    .r2 { background: #0b132b; text-align: right; font-size: 9.5pt; color: #e2e8f0; border: none; padding-right: 12px; }
+    .r3 { background: #0b132b; text-align: right; font-size: 9.5pt; font-weight: bold; color: #38bdf8; border: none; border-bottom: 3px solid #38bdf8; padding-right: 12px; }
     .hdr th { background: #0b5ed7; color: #ffffff; font-weight: bold; text-align: center; height: 30px; }
     .tot td { background: #eff6ff; font-weight: bold; color: #0f172a; border-top: 2px solid #0b5ed7; height: 28px; }
     .ft { border: none; color: #64748b; font-size: 9.5pt; padding-top: 10px; text-align: center; }
@@ -615,15 +616,16 @@ async function exporterFacturationCSV() {
   <body>
     <table>
       <tr>
-        <td colspan="2" rowspan="2" class="logo-cell">${logoDataUrl ? `<img src="${logoDataUrl}" width="44" height="48">` : ''}</td>
-        <td colspan="7" rowspan="3" class="mid-cell">ÉTAT RÉCAPITULATIF DE FACTURATION</td>
+        <td colspan="1" rowspan="3" class="logo-box">${logoDataUrl ? `<img src="${logoDataUrl}" width="48" height="52">` : ''}</td>
+        <td colspan="2" rowspan="2" class="brand-title">SalemSys</td>
+        <td colspan="6" rowspan="3" class="mid-title">ÉTAT RÉCAPITULATIF DE FACTURATION</td>
         <td colspan="3" class="r1"><b>Date d'édition :</b> ${dt}</td>
       </tr>
       <tr>
         <td colspan="3" class="r2"><b>Nombre de dossiers :</b> ${intervs.length}</td>
       </tr>
       <tr>
-        <td colspan="2" class="brand-cell">SALEM-SYS ASSISTANCE ALGÉRIE</td>
+        <td colspan="2" class="brand-sub">SOFTWARE &amp; SAAS • ASSISTANCE DZ</td>
         <td colspan="3" class="r3">Réseau National 58 Wilayas</td>
       </tr>
       <tr><td colspan="12" style="border:none;height:8px"></td></tr>
