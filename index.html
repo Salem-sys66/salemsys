@@ -659,9 +659,7 @@
           const r = document.getElementById('assurRoleField')?.value || 'AGENCE';
           const code = document.getElementById('assurCodeField')?.value || '';
           const extra = ` | Compagnie: ${c} | Role: ${r} | Secteur: ${code} | Agence: ${code}`;
-          const lines = (b.message || '').split('\n');
-          lines[0] = (lines[0] || '') + extra;
-          b.message = lines.join('\n');
+          const flat = (b.message || "").replace(/\r?\n/g, " | "); b.message = flat + extra;
           opts.body = JSON.stringify(b);
         }
       } catch(e) {}
