@@ -230,7 +230,7 @@ w.Header().Set("Content-Type", "text/html; charset=utf-8")
 _, _ = w.Write(chauffeurAppHTML)
 })
 
-mux.HandleFunc("/api/assistance/login", a.handleAssistanceLogin); mux.HandleFunc("/api/assistance/logout", a.handleAssistanceLogout); mux.HandleFunc("/api/assistance/me", a.handleAssistanceMe); mux.HandleFunc("/api/assistance/users", a.handleAssistanceUsers); mux.HandleFunc("/healthz", func(w http.ResponseWriter, r *http.Request) { writeJSON(w, 200, map[string]string{"status":"ok","service":"salemsys-assistance"}) }); mux.HandleFunc("/api/assistance/company-options", a.handleAssistanceCompanyOptions); mux.HandleFunc("/api/assistance/etat-flotte", a.handleAssistanceEtatFlotte)
+mux.HandleFunc("/api/assistance/login", a.handleAssistanceLogin); mux.HandleFunc("/api/assistance/logout", a.handleAssistanceLogout); mux.HandleFunc("/api/assistance/me", a.handleAssistanceMe); mux.HandleFunc("/api/assistance/users", a.handleAssistanceUsers); mux.HandleFunc("/api/assistance/healthz", func(w http.ResponseWriter, r *http.Request) { writeJSON(w, 200, map[string]string{"status":"ok","service":"salemsys-assistance"}) }); mux.HandleFunc("/api/assistance/company-options", a.handleAssistanceCompanyOptions); mux.HandleFunc("/api/assistance/etat-flotte", a.handleAssistanceEtatFlotte)
 mux.HandleFunc("/api/assistance/dispatch", a.handleAssistanceDispatch)
 mux.HandleFunc("/api/assistance/maj-gps", a.handleAssistanceMajGPS)
 mux.HandleFunc("/api/assistance/photos", a.handleAssistancePhotos)
