@@ -668,6 +668,28 @@
   };
 })();
 </script>
+<script>
+(function(){
+  const box = document.getElementById('assurSubFields');
+  const allSels = Array.from(document.querySelectorAll('select'));
+  const softSel = document.getElementById('softSelect') || allSels.find(s => Array.from(s.options).some(o => (o.text + o.value).includes('Assistance')));
+  if (softSel && box) {
+    const syncAssurBox = () => {
+      const val = (softSel.value || '') + ' ' + (softSel.options[softSel.selectedIndex]?.text || '');
+      box.style.display = val.includes('Assistance') ? 'block' : 'none';
+    };
+    softSel.addEventListener('change', syncAssurBox);
+    syncAssurBox();
+  }
+  const telInp = document.querySelector('input[type="tel"], input[name*="phone"], input[name*="tel"], input[id*="phone"], input[id*="tel"]')
+    || Array.from(document.querySelectorAll('input')).find(i => (i.placeholder + (i.previousElementSibling?.textContent||'')).toLowerCase().includes('téléphone'));
+  if (telInp) {
+    telInp.setAttribute('maxlength', '10');
+    telInp.setAttribute('inputmode', 'numeric');
+    telInp.addEventListener('input', function(){ this.value = this.value.replace(/\D/g, '').slice(0, 10); });
+  }
+})();
+</script>
 </body>
 </html>
 
