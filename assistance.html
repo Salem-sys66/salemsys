@@ -141,6 +141,25 @@
     <div style="margin-top:10px;font-size:12px;color:#94a3b8">Pas encore abonné ? <a href="/#abonnements" style="color:#60a5fa;font-weight:700">Activer un compte sur SalemSys</a></div>
   </div>
 </div>
+<div id="factModal" class="modal"><div class="sheet" style="max-width:880px">
+  <div style="display:flex;justify-content:space-between;border-bottom:2px solid #0b5ed7;padding-bottom:8px"><h3 style="margin:0;color:#0b5ed7">📊 Facturation &amp; État Financier par Compagnie / Agence</h3><div style="display:flex;gap:6px"><button class="btn-sm btn-ok" onclick="exporterFacturationCSV()">📥 Export Excel (CSV)</button><button class="btn-sm" onclick="closeModal('factModal')">Fermer</button></div></div>
+  <div id="factKpis" style="display:flex;gap:14px;margin:10px 0;font-size:13px;font-weight:700;color:#0b5ed7"></div>
+  <div style="max-height:380px;overflow:auto"><table><thead><tr><th>Compagnie</th><th>Agence Gestionnaire</th><th>Dossiers</th><th>Forfaits + Km</th><th>Pièces Stock</th><th>Total Facturé (DA)</th></tr></thead><tbody id="tbFact"></tbody></table></div>
+</div></div>
+
+<div id="optsModal" class="modal"><div class="sheet" style="max-width:540px">
+  <div style="display:flex;justify-content:space-between;border-bottom:2px solid #0b5ed7;padding-bottom:8px"><h3 style="margin:0;color:#0b5ed7">⚙️ Options &amp; Barèmes Sur Mesure par Compagnie</h3><button class="btn-sm" onclick="closeModal('optsModal')">Fermer</button></div>
+  <p style="font-size:12px;color:#475569;margin:8px 0">Activez une amélioration spécifique uniquement pour une compagnie sans impacter les autres assureurs.</p>
+  <label>Compagnie d'Assurance</label><select id="optCompSel" onchange="chargerOptionsComp()"></select>
+  <div class="row2"><div><label>Forfait Urbain Base (DA)</label><input id="optForfait" type="number"></div><div><label>Tarif Kilométrique (DA/km)</label><input id="optKm" type="number"></div></div>
+  <div style="margin-top:10px;display:grid;gap:6px;font-size:13px">
+    <label style="display:flex;align-items:center;gap:8px;color:#0f172a"><input type="checkbox" id="optAntiDetour" style="width:auto"> 🛰️ Module Anti-Détour &amp; Alerte Arrêt Camion</label>
+    <label style="display:flex;align-items:center;gap:8px;color:#0f172a"><input type="checkbox" id="optExpertSync" style="width:auto"> 🚗 Passerelle Automatique Expert Auto DZ</label>
+    <label style="display:flex;align-items:center;gap:8px;color:#0f172a"><input type="checkbox" id="optNuit" style="width:auto"> 🌙 Majoration Nuit / Week-end (+20% sur mesure)</label>
+    <label style="display:flex;align-items:center;gap:8px;color:#0f172a"><input type="checkbox" id="optExport" style="width:auto"> 📊 Export Comptable Avancé par Direction Régionale</label>
+  </div>
+  <button class="btn" onclick="sauverOptionsComp()">💾 Enregistrer la Configuration de cette Compagnie</button>
+</div></div>
 <div id="guideModal" class="modal">
   <div class="sheet" style="max-width:760px;max-height:90vh;overflow:auto">
     <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #0b5ed7;padding-bottom:10px">
@@ -534,11 +553,11 @@ function exporterFacturationCSV() {
 function ouvrirOptionsCompagnies() { document.getElementById('optCompSel').innerHTML = (lastData.compagnies||[]).map(c=>`<option value="${c.ID}">${c.Code} — ${c.Nom}</option>`).join(''); chargerOptionsComp(); openModal('optsModal'); }
 function chargerOptionsComp() { const c = (lastData.compagnies||[]).find(x=>x.ID===document.getElementById('optCompSel').value); if(!c)return; document.getElementById('optForfait').value=c.ForfaitUrbain; document.getElementById('optKm').value=c.TarifKm; let o={}; try{o=JSON.parse(c.OptionsJSON||'{}')}catch(e){} document.getElementById('optAntiDetour').checked=o.anti_detour!==false; document.getElementById('optExpertSync').checked=o.expert_sync!==false; document.getElementById('optNuit').checked=!!o.majoration_nuit; document.getElementById('optExport').checked=!!o.export_avancé; }
 async function sauverOptionsComp() { const o = JSON.stringify({anti_detour:document.getElementById('optAntiDetour').checked, expert_sync:document.getElementById('optExpertSync').checked, majoration_nuit:document.getElementById('optNuit').checked, export_avancé:document.getElementById('optExport').checked}); await fetch('/api/assistance/company-options',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({CompagnieID:document.getElementById('optCompSel').value, Forfait:parseInt(document.getElementById('optForfait').value)||3500, TarifKm:parseInt(document.getElementById('optKm').value)||150, OptionsJSON:o})}); alert('✅ Options enregistrées !'); closeModal('optsModal'); refresh(); }
-async function lancerDispatch() {
+async function lancerDispatch() { const btnD = document.querySelector(".card .btn"); const oldTxt = btnD ? btnD.textContent : ""; if (btnD) { btnD.textContent = "⏳ Calcul itinéraire & réservation stock..."; btnD.disabled = true; } try {
   const payload = { compagnie_id: document.getElementById('compSel').value, agence_id: document.getElementById('agSel').value, wilaya: document.getElementById('wilayaSel').value, assure_nom: document.getElementById('assure').value, assure_tel: document.getElementById('tel').value, matricule: document.getElementById('plate').value, modele: document.getElementById('modele').value, type_sinistre: document.getElementById('sinistre').value, gabarit: document.getElementById('gabarit').value, piece: document.getElementById('piece').value, lat: parseFloat(document.getElementById('lat').value)||36.7667, lng: parseFloat(document.getElementById('lng').value)||3.0333 };
   const r = await fetch('/api/assistance/dispatch', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
   const res = await r.json(); if (!r.ok) { alert(res.error || 'Erreur dispatch'); return; }
-  await refresh(); ouvrirBon(res.id);
+  await refresh(); ouvrirBon(res.id); } finally { if (btnD) { btnD.textContent = oldTxt; btnD.disabled = false; } }
 }
 let liveTimer = null, liveStep = 0;
 function toggleLiveCamion() {
