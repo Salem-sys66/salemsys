@@ -50,6 +50,8 @@
   table { font-size: 11.5px !important; }
   th, td { padding: 6px 5px !important; }
 }
+#loginModal{position:fixed!important;top:0!important;left:0!important;right:0!important;bottom:0!important;width:100vw!important;height:100dvh!important;background:radial-gradient(circle at top,#172554 0%,#090e23 65%,#050814 100%)!important;z-index:99999!important;display:flex;flex-direction:column!important;justify-content:center!important;align-items:center!important;padding:64px 14px 14px!important;box-sizing:border-box!important;overflow-y:auto!important}
+#loginModal .sheet{position:relative!important;margin:auto!important;background:rgba(15,23,42,.95)!important;color:#fff!important;border:1px solid rgba(56,189,248,.35)!important;max-width:400px!important;width:100%!important;padding:22px 18px!important;border-radius:16px!important;box-shadow:0 24px 60px rgba(0,0,0,.65)!important;box-sizing:border-box!important}
 </style>
 </head>
 <body>
@@ -131,7 +133,7 @@
   </div>
 </div>
 <div id="loginModal" class="modal" style="display:flex">
-  <div style="position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:12px 22px;background:rgba(7,11,25,.65);border-bottom:1px solid rgba(255,255,255,.12)"><div style="display:flex;align-items:center;gap:10px"><img src="/salemsys-logo.svg" alt="Salem-Sys" style="width:30px;height:32px"><span style="color:#fff;font-weight:800;font-size:15px">Salem-Sys Assistance Algérie</span></div><a href="/" style="background:rgba(255,255,255,.12);color:#fff;padding:7px 14px;border-radius:9px;text-decoration:none;font-size:12.5px;font-weight:700;border:1px solid rgba(255,255,255,.2)">← Portail Salem-Sys</a></div>
+  <div style="position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:10px 12px;background:rgba(7,11,25,.85);box-sizing:border-box;z-index:100000;border-bottom:1px solid rgba(255,255,255,.12)"><div style="display:flex;align-items:center;gap:10px"><img src="/salemsys-logo.svg" alt="Salem-Sys" style="width:30px;height:32px"><span style="color:#fff;font-weight:800;font-size:15px">Salem-Sys Assistance Algérie</span></div><a href="/" style="background:rgba(255,255,255,.12);color:#fff;padding:7px 14px;border-radius:9px;text-decoration:none;font-size:12.5px;font-weight:700;border:1px solid rgba(255,255,255,.2)">← Portail Salem-Sys</a></div>
   <div class="sheet" style="text-align:center">
     <img src="/salemsys-logo.svg" alt="Salem-Sys" style="width:54px;height:58px;margin-bottom:8px">
     <h2 style="justify-content:center;font-size:20px;color:#fff;margin:0 0 6px">Connexion Espace Assurance</h2>
@@ -146,7 +148,7 @@
       </div>
       <label style="display:flex;align-items:center;gap:6px;margin-top:9px;cursor:pointer;font-size:12px;color:#cbd5e1"><input id="remMe" type="checkbox" checked style="width:auto"> Se souvenir de moi</label>
     </div>
-    <button class="btn" style="background:linear-gradient(135deg,#2563eb,#0b5ed7);margin-top:14px" onclick="seConnecter()">Se connecter</button>
+    <button class="btn" style="background:linear-gradient(135deg,#2563eb,#0b5ed7);margin-top:14px" onclick="window.doStandaloneLogin()">Se connecter</button>
     <button type="button" onclick="window.location.href='/demo-assistance'" style="background:none;border:none;margin-top:12px;font-size:12.5px;color:#38bdf8;font-weight:700;cursor:pointer">🎬 Tester la démonstration complète sans compte</button>
     <div style="margin-top:10px;font-size:12px;color:#94a3b8">Pas encore abonné ? <a href="/#abonnements" style="color:#60a5fa;font-weight:700">Activer un compte sur SalemSys</a></div>
   </div>
@@ -537,6 +539,8 @@ function imprimerGuidePDF() {
   table { font-size: 11.5px !important; }
   th, td { padding: 6px 5px !important; }
 }
+#loginModal{position:fixed!important;top:0!important;left:0!important;right:0!important;bottom:0!important;width:100vw!important;height:100dvh!important;background:radial-gradient(circle at top,#172554 0%,#090e23 65%,#050814 100%)!important;z-index:99999!important;display:flex;flex-direction:column!important;justify-content:center!important;align-items:center!important;padding:64px 14px 14px!important;box-sizing:border-box!important;overflow-y:auto!important}
+#loginModal .sheet{position:relative!important;margin:auto!important;background:rgba(15,23,42,.95)!important;color:#fff!important;border:1px solid rgba(56,189,248,.35)!important;max-width:400px!important;width:100%!important;padding:22px 18px!important;border-radius:16px!important;box-shadow:0 24px 60px rgba(0,0,0,.65)!important;box-sizing:border-box!important}
 </style></head><body>' + c + '<script>
 window.doStandaloneLogin = async function() {
   const em = (document.getElementById('logEmail')?.value || '').trim();
