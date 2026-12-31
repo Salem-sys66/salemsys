@@ -7,8 +7,6 @@
 <link rel="icon" type="image/svg+xml" href="/salemsys-logo.svg"/>
 <link rel="stylesheet" href="/maplibre-gl.css"/>
 <script src="/maplibre-gl.js"></script>
-<script>
-
 <style>
   :root{--bg:#f4f7fb;--card:#fff;--ink:#0f172a;--muted:#64748b;--brand:#0b5ed7;--border:#e2e8f0}
   *{box-sizing:border-box;font-family:'Segoe UI',system-ui,sans-serif}
@@ -42,19 +40,6 @@
   .sheet{background:#fff;max-width:680px;width:100%;border-radius:12px;padding:22px}
   @media print{@page{size:A4;margin:0}body{background:#fff;margin:0}.nav,header,.grid,#agModal,#depModal,#partModal,#stkModal,#catModal,#misModal,#guideModal,.no-print{display:none!important}#bonModal{display:block!important;position:static!important;background:#fff!important;padding:18mm!important}.sheet{box-shadow:none!important;max-width:100%!important;padding:0!important}.pdf-footer{position:fixed;bottom:10mm;left:0;right:0;text-align:center;font-size:11.5px;color:#475569;border-top:1px solid #cbd5e1;padding-top:6px}}
 #loginModal{position:fixed!important;inset:0!important;background:radial-gradient(circle at top,#172554 0%,#090e23 65%,#050814 100%)!important;z-index:99999!important;flex-direction:column!important;justify-content:center!important;align-items:center!important}#loginModal .sheet{background:rgba(15,23,42,.95)!important;color:#fff!important;border:1px solid rgba(56,189,248,.35)!important;max-width:420px!important;width:92%!important;padding:28px!important;border-radius:16px!important;box-shadow:0 24px 60px rgba(0,0,0,.65)!important}#loginModal label{color:#cbd5e1!important}#loginModal input{background:#0b132b!important;color:#fff!important;border:1px solid rgba(96,165,250,.4)!important}
-@media (max-width: 768px) {
-  body { overflow-x: hidden; }
-  header { padding: 10px 12px !important; }
-  .grid { grid-template-columns: 1fr !important; padding: 10px !important; }
-  .row2 { grid-template-columns: 1fr !important; gap: 8px !important; }
-  .sheet { width: 96% !important; max-width: 96% !important; padding: 14px !important; }
-  #realMap { height: 320px !important; min-height: 320px !important; width: 100% !important; }
-  table { font-size: 11.5px !important; }
-  th, td { padding: 6px 5px !important; }
-}
-#loginModal{position:fixed!important;top:0!important;left:0!important;right:0!important;bottom:0!important;width:100vw!important;height:100dvh!important;background:radial-gradient(circle at top,#172554 0%,#090e23 65%,#050814 100%)!important;z-index:99999!important;display:flex;flex-direction:column!important;justify-content:center!important;align-items:center!important;padding:64px 14px 14px!important;box-sizing:border-box!important;overflow-y:auto!important}
-#loginModal .sheet{position:relative!important;margin:auto!important;background:rgba(15,23,42,.95)!important;color:#fff!important;border:1px solid rgba(56,189,248,.35)!important;max-width:400px!important;width:100%!important;padding:22px 18px!important;border-radius:16px!important;box-shadow:0 24px 60px rgba(0,0,0,.65)!important;box-sizing:border-box!important}
-html,body{max-width:100vw!important;overflow-x:hidden!important}*{box-sizing:border-box!important}.card,.grid,header{max-width:100%!important}
 </style>
 </head>
 <body>
@@ -136,7 +121,7 @@ html,body{max-width:100vw!important;overflow-x:hidden!important}*{box-sizing:bor
   </div>
 </div>
 <div id="loginModal" class="modal" style="display:flex">
-  <div style="position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:10px 12px;background:rgba(7,11,25,.85);box-sizing:border-box;z-index:100000;border-bottom:1px solid rgba(255,255,255,.12)"><div style="display:flex;align-items:center;gap:10px"><img src="/salemsys-logo.svg" alt="Salem-Sys" style="width:30px;height:32px"><span style="color:#fff;font-weight:800;font-size:15px">Salem-Sys Assistance Algérie</span></div><a href="/" style="background:rgba(255,255,255,.12);color:#fff;padding:7px 14px;border-radius:9px;text-decoration:none;font-size:12.5px;font-weight:700;border:1px solid rgba(255,255,255,.2)">← Portail Salem-Sys</a></div>
+  <div style="position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:12px 22px;background:rgba(7,11,25,.65);border-bottom:1px solid rgba(255,255,255,.12)"><div style="display:flex;align-items:center;gap:10px"><img src="/salemsys-logo.svg" alt="Salem-Sys" style="width:30px;height:32px"><span style="color:#fff;font-weight:800;font-size:15px">Salem-Sys Assistance Algérie</span></div><a href="/" style="background:rgba(255,255,255,.12);color:#fff;padding:7px 14px;border-radius:9px;text-decoration:none;font-size:12.5px;font-weight:700;border:1px solid rgba(255,255,255,.2)">← Portail Salem-Sys</a></div>
   <div class="sheet" style="text-align:center">
     <img src="/salemsys-logo.svg" alt="Salem-Sys" style="width:54px;height:58px;margin-bottom:8px">
     <h2 style="justify-content:center;font-size:20px;color:#fff;margin:0 0 6px">Connexion Espace Assurance</h2>
@@ -147,11 +132,11 @@ html,body{max-width:100vw!important;overflow-x:hidden!important}*{box-sizing:bor
       <label>Mot de passe</label>
       <div style="position:relative;display:flex;align-items:center">
         <input id="logPass" type="text" autocomplete="off" style="padding-right:38px;-webkit-text-security:disc">
-        <button type="button" onclick="const p=document.getElementById('logPass');p.style.webkitTextSecurity = (p.style.webkitTextSecurity === "none") ? "disc" : "none"" id="btnToggleEye" style="position:absolute;right:8px;background:none;border:none;cursor:pointer;font-size:18px;z-index:10">👁️</button>
+        <button type="button" onclick="const p=document.getElementById('logPass');p.style.webkitTextSecurity=p.style.webkitTextSecurity==='none'?'disc':'none'" style="position:absolute;right:8px;background:none;border:none;cursor:pointer;font-size:16px">👁️</button>
       </div>
       <label style="display:flex;align-items:center;gap:6px;margin-top:9px;cursor:pointer;font-size:12px;color:#cbd5e1"><input id="remMe" type="checkbox" checked style="width:auto"> Se souvenir de moi</label>
     </div>
-    <button class="btn" style="background:linear-gradient(135deg,#2563eb,#0b5ed7);margin-top:14px" id="btnDoLogin">Se connecter</button>
+    <button class="btn" style="background:linear-gradient(135deg,#2563eb,#0b5ed7);margin-top:14px" onclick="seConnecter()">Se connecter</button>
     <button type="button" onclick="window.location.href='/demo-assistance'" style="background:none;border:none;margin-top:12px;font-size:12.5px;color:#38bdf8;font-weight:700;cursor:pointer">🎬 Tester la démonstration complète sans compte</button>
     <div style="margin-top:10px;font-size:12px;color:#94a3b8">Pas encore abonné ? <a href="/#abonnements" style="color:#60a5fa;font-weight:700">Activer un compte sur SalemSys</a></div>
   </div>
@@ -223,7 +208,7 @@ html,body{max-width:100vw!important;overflow-x:hidden!important}*{box-sizing:bor
 <div id="depModal" class="modal"><div class="sheet" style="max-width:440px"><h3>🚛 Nouveau Dépanneur</h3><label>Wilaya</label><select id="ndWilaya"></select><div class="row2"><div><label>Chauffeur</label><input id="ndNom"></div><div><label>Tél</label><input id="ndTel"></div></div><div class="row2"><div><label>Matricule</label><input id="ndMat"></div><div><label>Gabarit</label><select id="ndGab"><option>Plateau</option><option>Grue</option></select></div></div><div class="row2"><div><label>Lat</label><input id="ndLat" type="number" step="0.0001"></div><div><label>Lng</label><input id="ndLng" type="number" step="0.0001"></div></div><div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px"><button class="btn-sm" onclick="closeModal('depModal')">Annuler</button><button class="btn-sm btn-ok" onclick="saveDepanneur()">Enregistrer</button></div></div></div>
 <div id="partModal" class="modal"><div class="sheet" style="max-width:440px"><h3>🏥 Nouveau Garage / Magasin</h3><label>Wilaya</label><select id="npWilaya"></select><div class="row2"><div><label>Nom</label><input id="npNom"></div><div><label>Type</label><select id="npType"><option>Garage &amp; Pièces</option><option>Magasin Pièces</option><option>Garage Agréé</option><option>Vitrier</option></select></div></div><div class="row2"><div><label>Commune</label><input id="npCom"></div><div><label>Tél</label><input id="npTel"></div></div><div class="row2"><div><label>Lat</label><input id="npLat" type="number" step="0.0001"></div><div><label>Lng</label><input id="npLng" type="number" step="0.0001"></div></div><div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px"><button class="btn-sm" onclick="closeModal('partModal')">Annuler</button><button class="btn-sm btn-ok" onclick="savePartenaire()">Enregistrer</button></div></div></div>
 <div id="stkModal" class="modal"><div class="sheet" style="max-width:440px"><h3>📦 Nouvelle Pièce en Stock</h3><label>Centre</label><select id="nsPart"></select><div class="row2"><div><label>Catégorie</label><select id="nsCat"><option>Carrosserie</option><option>Mécanique</option><option>Vitrage</option><option>Éclairage</option><option>Refroidissement</option></select></div><div><label>Réf.</label><input id="nsRef"></div></div><label>Désignation</label><input id="nsDes"><label>Véhicule</label><input id="nsVeh"><div class="row2"><div><label>Prix (DA)</label><input id="nsPrix" type="number" value="15000"></div><div><label>Qté</label><input id="nsQte" type="number" value="4"></div></div><div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px"><button class="btn-sm" onclick="closeModal('stkModal')">Annuler</button><button class="btn-sm btn-ok" onclick="saveStock()">Enregistrer</button></div></div></div>
-
+<script>
 const WILAYAS = [
   ["01 - Adrar",27.8742,-0.2939],["02 - Chlef",36.1653,1.3345],["03 - Laghouat",33.8000,2.8651],["04 - Oum El Bouaghi",35.8754,7.1135],
   ["05 - Batna",35.5559,6.1741],["06 - Béjaïa",36.7509,5.0567],["07 - Biskra",34.8481,5.7248],["08 - Béchar",31.6167,-2.2167],
@@ -532,77 +517,7 @@ function renderMissionsRows(st) {
 function imprimerGuidePDF() {
   const w = window.open('', '_blank');
   const c = document.querySelector('#guideModal .sheet').innerHTML.replace(/<div class="no-print"[\s\S]*?<\/div>/, '');
-  w.document.write('<html><head><title>Guide Salem-Sys</title><style>body{font-family:Segoe UI,sans-serif;padding:24px;color:#0f172a;line-height:1.6}h3{color:#0b5ed7;border-bottom:2px solid #0b5ed7;padding-bottom:6px}@media (max-width: 768px) {
-  body { overflow-x: hidden; }
-  header { padding: 10px 12px !important; }
-  .grid { grid-template-columns: 1fr !important; padding: 10px !important; }
-  .row2 { grid-template-columns: 1fr !important; gap: 8px !important; }
-  .sheet { width: 96% !important; max-width: 96% !important; padding: 14px !important; }
-  #realMap { height: 320px !important; min-height: 320px !important; width: 100% !important; }
-  table { font-size: 11.5px !important; }
-  th, td { padding: 6px 5px !important; }
-}
-#loginModal{position:fixed!important;top:0!important;left:0!important;right:0!important;bottom:0!important;width:100vw!important;height:100dvh!important;background:radial-gradient(circle at top,#172554 0%,#090e23 65%,#050814 100%)!important;z-index:99999!important;display:flex;flex-direction:column!important;justify-content:center!important;align-items:center!important;padding:64px 14px 14px!important;box-sizing:border-box!important;overflow-y:auto!important}
-#loginModal .sheet{position:relative!important;margin:auto!important;background:rgba(15,23,42,.95)!important;color:#fff!important;border:1px solid rgba(56,189,248,.35)!important;max-width:400px!important;width:100%!important;padding:22px 18px!important;border-radius:16px!important;box-shadow:0 24px 60px rgba(0,0,0,.65)!important;box-sizing:border-box!important}
-html,body{max-width:100vw!important;overflow-x:hidden!important}*{box-sizing:border-box!important}.card,.grid,header{max-width:100%!important}
-</style></head><body>' + c + '
-window.doStandaloneLogin = async function() {
-  const em = (document.getElementById('logEmail')?.value || '').trim();
-  const pw = document.getElementById('logPass')?.value || '';
-  if (!em || !pw) { alert('Veuillez saisir votre e-mail et votre mot de passe.'); return; }
-  const btn = document.querySelector('#loginModal button.btn');
-  if (btn) btn.textContent = 'Connexion...';
-  try {
-    const r = await fetch('/api/assistance/login', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email: em, password: pw })
-    });
-    const res = await r.json();
-    if (!r.ok) { alert(res.error || 'Identifiant ou mot de passe incorrect'); if (btn) btn.textContent = 'Se connecter'; return; }
-    document.getElementById('loginModal').style.display = 'none';
-    if (typeof verifierSessionAuth === 'function') await verifierSessionAuth();
-    if (typeof refresh === 'function') await refresh();
-    if (typeof majAgenceSelect === 'function') majAgenceSelect();
-    if (typeof glMap !== 'undefined' && glMap) setTimeout(() => glMap.resize(), 300);
-  } catch (err) {
-    alert('Erreur réseau : ' + err.message);
-    if (btn) btn.textContent = 'Se connecter';
-  }
-};
-window.activerModeDemoLocal = function() {
-  const lm = document.getElementById('loginModal');
-  if (lm) lm.style.display = 'none';
-  const bu = document.getElementById('btnUsersAdmin'), bo = document.getElementById('btnOptsAdmin'), ba = document.getElementById('btnAuthModal');
-  if (bu) bu.style.display = 'none';
-  if (bo) bo.style.display = 'none';
-  if (ba) { ba.textContent = '🎬 MODE DÉMO'; ba.style.background = '#f59e0b'; ba.onclick = null; }
-  if (typeof refresh === 'function') refresh();
-  if (typeof majAgenceSelect === 'function') majAgenceSelect();
-  if (typeof glMap !== 'undefined' && glMap) setTimeout(() => glMap.resize(), 300);
-};
-
-<script>
-(function(){
-  const eye = document.getElementById('btnToggleEye');
-  const pw = document.getElementById('logPass');
-  if (eye && pw) {
-    eye.addEventListener('click', function(e){
-      e.preventDefault();
-      const hidden = pw.style.webkitTextSecurity !== 'none';
-      pw.style.webkitTextSecurity = hidden ? 'none' : 'disc';
-      eye.textContent = hidden ? '🙈' : '👁️';
-    });
-  }
-  const btn = document.getElementById('btnDoLogin');
-  if (btn) {
-    btn.addEventListener('click', function(e){
-      e.preventDefault();
-      if (typeof window.doStandaloneLogin === 'function') window.doStandaloneLogin();
-    });
-  }
-})();
-</script>
-</body></html>');
+  w.document.write('<html><head><title>Guide Salem-Sys</title><style>body{font-family:Segoe UI,sans-serif;padding:24px;color:#0f172a;line-height:1.6}h3{color:#0b5ed7;border-bottom:2px solid #0b5ed7;padding-bottom:6px}</style></head><body>' + c + '</body></html>');
   w.document.close(); w.print();
 }
 async function ouvrirUtilisateurs() {
@@ -634,10 +549,21 @@ async function exporterFacturationCSV() {
   const intervs = lastData.interventions || [], comps = lastData.compagnies || [], ags = lastData.agences || [];
   const cMap = Object.fromEntries(comps.map(c => [c.ID, c.Code || c.Nom])), aMap = Object.fromEntries(ags.map(a => [a.ID, a]));
   const dt = new Date().toLocaleDateString('fr-FR');
-  const esc = s => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+
+  let logoDataUrl = '';
+  try {
+    const resp = await fetch('/salemsys-logo.svg');
+    const svgTxt = await resp.text();
+    const img = new Image();
+    img.src = 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(svgTxt)));
+    await new Promise(res => { img.onload = res; img.onerror = res; });
+    const cnv = document.createElement('canvas'); cnv.width = 48; cnv.height = 52;
+    cnv.getContext('2d').drawImage(img, 0, 0, 48, 52);
+    logoDataUrl = cnv.toDataURL('image/png');
+  } catch (e) {}
 
   const headers = ["N° Dossier", "Compagnie", "Agence Gestionnaire", "Secteur", "Wilaya", "Assuré", "Immatriculation", "Dist. (km)", "Remorq. (DA)", "Pièce (DA)", "Total (DA)", "Statut"];
-  const maxLens = headers.map(x => x.length + 2);
+  const maxLens = headers.map(x => x.length);
   let totKm = 0, totRem = 0, totPcs = 0, totAll = 0;
 
   const dataMatrix = intervs.map(i => {
@@ -660,75 +586,75 @@ async function exporterFacturationCSV() {
       tot.toLocaleString('fr-FR'),
       String(i.Statut || '')
     ];
-    row.forEach((v, idx) => { if (v.length + 2 > maxLens[idx]) maxLens[idx] = v.length + 2; });
+    row.forEach((v, idx) => { if (v.length > maxLens[idx]) maxLens[idx] = v.length; });
     return row;
   });
 
-  const colsXml = maxLens.map(l => `<Column ss:AutoFitWidth="1" ss:Width="${Math.max(58, Math.ceil(l * 6.8 + 18))}"/>`).join('');
-  const thXml = headers.map(t => `<Cell ss:StyleID="sHdr"><Data ss:Type="String">${esc(t)}</Data></Cell>`).join('');
-  const rowsXml = dataMatrix.map(r => '<Row ss:Height="22">' + r.map((v, idx) => {
-    const st = idx === 0 ? 'sBold' : (idx === 10 ? 'sTotalVal' : (idx >= 7 && idx <= 9 ? 'sNum' : (idx === 6 || idx === 11 ? 'sCenter' : 'sCell')));
-    return `<Cell ss:StyleID="${st}"><Data ss:Type="String">${esc(v)}</Data></Cell>`;
-  }).join('') + '</Row>').join('');
+  const colW = maxLens.map(l => Math.max(60, Math.ceil(l * 7.6 + 18)));
+  const thHtml = headers.map((t, idx) => `<th width="${colW[idx]}" style="width:${colW[idx]}px">${t}</th>`).join('');
+  const rowsHtml = dataMatrix.map(r => '<tr>' + r.map((v, idx) => {
+    const al = idx >= 7 && idx <= 10 ? 'right' : (idx === 6 || idx === 11 ? 'center' : 'left');
+    const st = idx === 0 ? 'font-weight:bold;' : (idx === 10 ? 'font-weight:bold;color:#0b5ed7;' : '');
+    return `<td width="${colW[idx]}" style="width:${colW[idx]}px;text-align:${al};${st}">${v}</td>`;
+  }).join('') + '</tr>').join('');
 
-  const xmlDoc = `<?xml version="1.0" encoding="UTF-8"?>
-<?mso-application progid="Excel.Sheet"?>
-<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">
- <Styles>
-  <Style ss:ID="Default" ss:Name="Normal"><Alignment ss:Vertical="Center"/><Font ss:FontName="Segoe UI" ss:Size="9.5" ss:Color="#0F172A"/></Style>
-  <Style ss:ID="sBrand"><Alignment ss:Horizontal="Left" ss:Vertical="Center" ss:Indent="1"/><Font ss:FontName="Segoe UI" ss:Size="18" ss:Bold="1" ss:Color="#FFFFFF"/><Interior ss:Color="#0B132B" ss:Pattern="Solid"/></Style>
-  <Style ss:ID="sSub"><Alignment ss:Horizontal="Left" ss:Vertical="Center" ss:Indent="1"/><Font ss:FontName="Segoe UI" ss:Size="9.5" ss:Bold="1" ss:Color="#38BDF8"/><Interior ss:Color="#0B132B" ss:Pattern="Solid"/><Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="2" ss:Color="#38BDF8"/></Borders></Style>
-  <Style ss:ID="sMid"><Alignment ss:Horizontal="Center" ss:Vertical="Center"/><Font ss:FontName="Segoe UI" ss:Size="14" ss:Bold="1" ss:Color="#FFFFFF"/><Interior ss:Color="#0B132B" ss:Pattern="Solid"/><Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="2" ss:Color="#38BDF8"/></Borders></Style>
-  <Style ss:ID="sRTop"><Alignment ss:Horizontal="Right" ss:Vertical="Center" ss:Indent="1"/><Font ss:FontName="Segoe UI" ss:Size="9" ss:Color="#E2E8F0"/><Interior ss:Color="#0B132B" ss:Pattern="Solid"/></Style>
-  <Style ss:ID="sRBot"><Alignment ss:Horizontal="Right" ss:Vertical="Center" ss:Indent="1"/><Font ss:FontName="Segoe UI" ss:Size="9" ss:Bold="1" ss:Color="#38BDF8"/><Interior ss:Color="#0B132B" ss:Pattern="Solid"/><Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="2" ss:Color="#38BDF8"/></Borders></Style>
-  <Style ss:ID="sHdr"><Alignment ss:Horizontal="Center" ss:Vertical="Center"/><Font ss:FontName="Segoe UI" ss:Size="9.5" ss:Bold="1" ss:Color="#FFFFFF"/><Interior ss:Color="#0B5ED7" ss:Pattern="Solid"/><Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/><Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/><Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/><Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/></Borders></Style>
-  <Style ss:ID="sCell"><Alignment ss:Horizontal="Left" ss:Vertical="Center"/><Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/><Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/><Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/></Borders></Style>
-  <Style ss:ID="sBold"><Alignment ss:Horizontal="Left" ss:Vertical="Center"/><Font ss:FontName="Segoe UI" ss:Size="9.5" ss:Bold="1" ss:Color="#0F172A"/><Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/><Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/><Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/></Borders></Style>
-  <Style ss:ID="sCenter"><Alignment ss:Horizontal="Center" ss:Vertical="Center"/><Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/><Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/><Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/></Borders></Style>
-  <Style ss:ID="sNum"><Alignment ss:Horizontal="Right" ss:Vertical="Center"/><Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/><Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/><Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/></Borders></Style>
-  <Style ss:ID="sTotalVal"><Alignment ss:Horizontal="Right" ss:Vertical="Center"/><Font ss:FontName="Segoe UI" ss:Size="9.5" ss:Bold="1" ss:Color="#0B5ED7"/><Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/><Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/><Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/></Borders></Style>
-  <Style ss:ID="sTotRow"><Alignment ss:Horizontal="Right" ss:Vertical="Center"/><Font ss:FontName="Segoe UI" ss:Size="10" ss:Bold="1" ss:Color="#0F172A"/><Interior ss:Color="#EFF6FF" ss:Pattern="Solid"/><Borders><Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="2" ss:Color="#0B5ED7"/><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="2" ss:Color="#0B5ED7"/><Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/><Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/></Borders></Style>
-  <Style ss:ID="sFoot"><Alignment ss:Horizontal="Center" ss:Vertical="Center"/><Font ss:FontName="Segoe UI" ss:Size="9" ss:Color="#64748B"/></Style>
- </Styles>
- <Worksheet ss:Name="Facturation Salem-Sys">
-  <Table>
-   ${colsXml}
-   <Row ss:Height="22">
-    <Cell ss:MergeAcross="1" ss:MergeDown="1" ss:StyleID="sBrand"><Data ss:Type="String">🛡️ Salem-Sys</Data></Cell>
-    <Cell ss:MergeAcross="5" ss:MergeDown="2" ss:StyleID="sMid"><Data ss:Type="String">ÉTAT RÉCAPITULATIF DE FACTURATION</Data></Cell>
-    <Cell ss:MergeAcross="3" ss:StyleID="sRTop"><Data ss:Type="String">Date d'édition : ${esc(dt)}</Data></Cell>
-   </Row>
-   <Row ss:Height="19">
-    <Cell ss:Index="9" ss:MergeAcross="3" ss:StyleID="sRTop"><Data ss:Type="String">Nombre de dossiers : ${intervs.length}</Data></Cell>
-   </Row>
-   <Row ss:Height="19">
-    <Cell ss:MergeAcross="1" ss:StyleID="sSub"><Data ss:Type="String">ASSISTANCE DZ</Data></Cell>
-    <Cell ss:Index="9" ss:MergeAcross="3" ss:StyleID="sRBot"><Data ss:Type="String">Réseau National 58 Wilayas</Data></Cell>
-   </Row>
-   <Row ss:Height="6"/>
-   <Row ss:Height="25">${thXml}</Row>
-   ${rowsXml}
-   <Row ss:Height="25">
-    <Cell ss:MergeAcross="6" ss:StyleID="sTotRow"><Data ss:Type="String">TOTAL GÉNÉRAL :</Data></Cell>
-    <Cell ss:StyleID="sTotRow"><Data ss:Type="String">${totKm.toFixed(2)}</Data></Cell>
-    <Cell ss:StyleID="sTotRow"><Data ss:Type="String">${totRem.toLocaleString('fr-FR')}</Data></Cell>
-    <Cell ss:StyleID="sTotRow"><Data ss:Type="String">${totPcs.toLocaleString('fr-FR')}</Data></Cell>
-    <Cell ss:StyleID="sTotRow"><Data ss:Type="String">${totAll.toLocaleString('fr-FR')} DA</Data></Cell>
-    <Cell ss:StyleID="sTotRow"><Data ss:Type="String"></Data></Cell>
-   </Row>
-   <Row ss:Height="20"><Cell ss:MergeAcross="11" ss:StyleID="sFoot"><Data ss:Type="String">© 2026 SalemSys-Éditeur de logiciels métiers &amp; plateformes SaaS</Data></Cell></Row>
-  </Table>
-  <WorksheetOptions xmlns="urn:schemas-microsoft-com:office:excel">
-   <PageSetup><Layout x:Orientation="Landscape"/><PageMargins x:Bottom="0.35" x:Left="0.25" x:Right="0.25" x:Top="0.35"/></PageSetup>
-   <FitToPage/><Print><FitWidth>1</FitWidth><FitHeight>0</FitHeight></Print>
-   <Selected/>
-   <FreezePanes/><FrozenNoSplit/><SplitHorizontal>5</SplitHorizontal><TopRowBottomPane>5</TopRowBottomPane><ActivePane>2</ActivePane>
-  </WorksheetOptions>
- </Worksheet>
-</Workbook>`;
+  const xlsDoc = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://w3.org">
+  <head><meta charset="UTF-8">
+  <!--[if gte mso 9]><xml>
+   <x:ExcelWorkbook><x:ExcelWorksheets><x:ExcelWorksheet>
+    <x:Name>Facturation Salem-Sys</x:Name>
+    <x:WorksheetOptions>
+     <x:PageSetup><x:Layout x:Orientation="Landscape"/><x:PageMargins x:Bottom="0.35" x:Left="0.25" x:Right="0.25" x:Top="0.35"/></x:PageSetup>
+     <x:FitToPage/><x:Print><x:FitWidth>1</x:FitWidth><x:FitHeight>0</x:FitHeight></x:Print>
+     <x:Selected/>
+     <x:FreezePanes/><x:FrozenNoSplit/><x:SplitHorizontal>5</x:SplitHorizontal><x:TopRowBottomPane>5</x:TopRowBottomPane><x:ActivePane>2</x:ActivePane>
+    </x:WorksheetOptions>
+   </x:ExcelWorksheet></x:ExcelWorksheets></x:ExcelWorkbook>
+  </xml><![endif]-->
+  <style>
+    @page { size: A4 landscape; margin: 0.7cm; }
+    table { border-collapse: collapse; font-family: 'Segoe UI', Calibri, Arial, sans-serif; font-size: 9.5pt; }
+    th, td { border: 1px solid #cbd5e1; padding: 5px 8px; vertical-align: middle; white-space: nowrap; }
+    .brand-title { background: #0b132b; text-align: left; font-weight: 900; font-size: 18pt; color: #ffffff; border: none; padding-left: 10px; height: 42px; }
+    .brand-sub { background: #0b132b; text-align: left; font-weight: 800; font-size: 9pt; color: #38bdf8; letter-spacing: 1px; border: none; border-bottom: 3px solid #38bdf8; padding-left: 10px; height: 22px; }
+    .mid-title { background: #0b132b; text-align: center; font-weight: 800; font-size: 14pt; color: #ffffff; border: none; border-bottom: 3px solid #38bdf8; }
+    .r1, .r2 { background: #0b132b; text-align: right; font-size: 8.5pt; color: #e2e8f0; border: none; padding-right: 12px; }
+    .r3 { background: #0b132b; text-align: right; font-size: 8.5pt; font-weight: bold; color: #38bdf8; border: none; border-bottom: 3px solid #38bdf8; padding-right: 12px; }
+    .hdr th { background: #0b5ed7; color: #ffffff; font-weight: bold; text-align: center; height: 26px; }
+    .tot td { background: #eff6ff; font-weight: bold; color: #0f172a; border-top: 2px solid #0b5ed7; height: 25px; }
+    .ft { border: none; color: #64748b; font-size: 8.5pt; padding-top: 8px; text-align: center; }
+  </style></head>
+  <body>
+    <table>
+      <tr>
+        <td colspan="2" rowspan="2" class="brand-title">${logoDataUrl ? `<img src="${logoDataUrl}" width="34" height="37" align="left" style="margin-right:8px">` : ''}Salem-Sys</td>
+        <td colspan="6" rowspan="3" class="mid-title">ÉTAT RÉCAPITULATIF DE FACTURATION</td>
+        <td colspan="4" class="r1"><b>Date d'édition :</b> ${dt}</td>
+      </tr>
+      <tr>
+        <td colspan="4" class="r2"><b>Nombre de dossiers :</b> ${intervs.length}</td>
+      </tr>
+      <tr>
+        <td colspan="2" class="brand-sub">ASSISTANCE DZ</td>
+        <td colspan="4" class="r3">Réseau National 58 Wilayas</td>
+      </tr>
+      <tr><td colspan="12" style="border:none;height:6px"></td></tr>
+      <tr class="hdr">${thHtml}</tr>
+      ${rowsHtml}
+      <tr class="tot">
+        <td colspan="7" style="text-align:right">TOTAL GÉNÉRAL :</td>
+        <td style="text-align:right">${totKm.toFixed(2)}</td>
+        <td style="text-align:right">${totRem.toLocaleString('fr-FR')}</td>
+        <td style="text-align:right">${totPcs.toLocaleString('fr-FR')}</td>
+        <td style="text-align:right;color:#0b5ed7">${totAll.toLocaleString('fr-FR')} DA</td>
+        <td></td>
+      </tr>
+      <tr><td colspan="12" class="ft">© 2026 SalemSys-Éditeur de logiciels métiers &amp; plateformes SaaS</td></tr>
+    </table>
+  </body></html>`;
 
   const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob(['\uFEFF' + xmlDoc], { type: 'application/vnd.ms-excel;charset=utf-8;' }));
+  a.href = URL.createObjectURL(new Blob(['\uFEFF' + xlsDoc], { type: 'application/vnd.ms-excel;charset=utf-8;' }));
   a.download = `Etat_Facturation_SalemSys_${new Date().toISOString().slice(0,10)}.xls`;
   a.click();
 }
@@ -826,7 +752,7 @@ async function verifierSOSAssure() {
     }
   } catch(e) {}
 }
-function window.location.href="/demo-assistance" {
+function activerModeDemoLocal() {
   closeModal('loginModal');
   const bu = document.getElementById('btnUsersAdmin'), bo = document.getElementById('btnOptsAdmin'), ba = document.getElementById('btnAuthModal');
   if (bu) bu.style.display = 'none';
@@ -834,68 +760,10 @@ function window.location.href="/demo-assistance" {
   if (ba) { ba.textContent = '🎬 MODE DÉMO'; ba.style.background = '#f59e0b'; ba.onclick = null; }
   refresh(); majAgenceSelect();
 }
-setTimeout(function(){ if(typeof initRealMap==="function") initRealMap(); setTimeout(function(){ if(typeof glMap!=="undefined" && glMap) glMap.resize(); }, 800); }, 250); window.addEventListener("resize", function(){ if(typeof glMap!=="undefined" && glMap) glMap.resize(); });
+setTimeout(initRealMap, 200);
 if (localStorage.getItem('ss_assur_em')) { document.getElementById('logEmail').value = localStorage.getItem('ss_assur_em'); document.getElementById('logPass').value = localStorage.getItem('ss_assur_pw')||''; }
-if (window.location.pathname.includes('demo-assistance')) { window.location.href="/demo-assistance"; } else { verifierSessionAuth().then(() => { refresh(); majAgenceSelect(); }); }
+if (window.location.pathname.includes('demo-assistance')) { activerModeDemoLocal(); } else { verifierSessionAuth().then(() => { refresh(); majAgenceSelect(); }); }
 setInterval(refresh, 5000); setInterval(verifierSOSAssure, 4000);
-
-
-window.doStandaloneLogin = async function() {
-  const em = (document.getElementById('logEmail')?.value || '').trim();
-  const pw = document.getElementById('logPass')?.value || '';
-  if (!em || !pw) { alert('Veuillez saisir votre e-mail et votre mot de passe.'); return; }
-  const btn = document.querySelector('#loginModal button.btn');
-  if (btn) btn.textContent = 'Connexion...';
-  try {
-    const r = await fetch('/api/assistance/login', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email: em, password: pw })
-    });
-    const res = await r.json();
-    if (!r.ok) { alert(res.error || 'Identifiant ou mot de passe incorrect'); if (btn) btn.textContent = 'Se connecter'; return; }
-    document.getElementById('loginModal').style.display = 'none';
-    if (typeof verifierSessionAuth === 'function') await verifierSessionAuth();
-    if (typeof refresh === 'function') await refresh();
-    if (typeof majAgenceSelect === 'function') majAgenceSelect();
-    if (typeof glMap !== 'undefined' && glMap) setTimeout(() => glMap.resize(), 300);
-  } catch (err) {
-    alert('Erreur réseau : ' + err.message);
-    if (btn) btn.textContent = 'Se connecter';
-  }
-};
-window.activerModeDemoLocal = function() {
-  const lm = document.getElementById('loginModal');
-  if (lm) lm.style.display = 'none';
-  const bu = document.getElementById('btnUsersAdmin'), bo = document.getElementById('btnOptsAdmin'), ba = document.getElementById('btnAuthModal');
-  if (bu) bu.style.display = 'none';
-  if (bo) bo.style.display = 'none';
-  if (ba) { ba.textContent = '🎬 MODE DÉMO'; ba.style.background = '#f59e0b'; ba.onclick = null; }
-  if (typeof refresh === 'function') refresh();
-  if (typeof majAgenceSelect === 'function') majAgenceSelect();
-  if (typeof glMap !== 'undefined' && glMap) setTimeout(() => glMap.resize(), 300);
-};
-
-</script>
-<script>
-(function(){
-  const eye = document.getElementById('btnToggleEye');
-  const pw = document.getElementById('logPass');
-  if (eye && pw) {
-    eye.addEventListener('click', function(e){
-      e.preventDefault();
-      const hidden = pw.style.webkitTextSecurity !== 'none';
-      pw.style.webkitTextSecurity = hidden ? 'none' : 'disc';
-      eye.textContent = hidden ? '🙈' : '👁️';
-    });
-  }
-  const btn = document.getElementById('btnDoLogin');
-  if (btn) {
-    btn.addEventListener('click', function(e){
-      e.preventDefault();
-      if (typeof window.doStandaloneLogin === 'function') window.doStandaloneLogin();
-    });
-  }
-})();
 </script>
 </body>
 </html>
