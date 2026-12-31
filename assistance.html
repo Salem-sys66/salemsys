@@ -6,7 +6,9 @@
 <title>Salem-Sys Assistance Algérie — Multi-Compagnies & Suivi GPS</title>
 <link rel="icon" type="image/svg+xml" href="/salemsys-logo.svg"/>
 <link rel="stylesheet" href="/maplibre-gl.css"/>
-<script src="/maplibre-gl.js"></script><script></script>
+<script src="/maplibre-gl.js"></script>
+<script>
+
 <style>
   :root{--bg:#f4f7fb;--card:#fff;--ink:#0f172a;--muted:#64748b;--brand:#0b5ed7;--border:#e2e8f0}
   *{box-sizing:border-box;font-family:'Segoe UI',system-ui,sans-serif}
@@ -145,11 +147,11 @@ html,body{max-width:100vw!important;overflow-x:hidden!important}*{box-sizing:bor
       <label>Mot de passe</label>
       <div style="position:relative;display:flex;align-items:center">
         <input id="logPass" type="text" autocomplete="off" style="padding-right:38px;-webkit-text-security:disc">
-        <button type="button" onclick="const p=document.getElementById('logPass');p.style.webkitTextSecurity = (p.style.webkitTextSecurity === "none") ? "disc" : "none"" style="position:absolute;right:8px;background:none;border:none;cursor:pointer;font-size:16px">👁️</button>
+        <button type="button" onclick="const p=document.getElementById('logPass');p.style.webkitTextSecurity = (p.style.webkitTextSecurity === "none") ? "disc" : "none"" id="btnToggleEye" style="position:absolute;right:8px;background:none;border:none;cursor:pointer;font-size:18px;z-index:10">👁️</button>
       </div>
       <label style="display:flex;align-items:center;gap:6px;margin-top:9px;cursor:pointer;font-size:12px;color:#cbd5e1"><input id="remMe" type="checkbox" checked style="width:auto"> Se souvenir de moi</label>
     </div>
-    <button class="btn" style="background:linear-gradient(135deg,#2563eb,#0b5ed7);margin-top:14px" onclick="doStandaloneLogin()">Se connecter</button>
+    <button class="btn" style="background:linear-gradient(135deg,#2563eb,#0b5ed7);margin-top:14px" id="btnDoLogin">Se connecter</button>
     <button type="button" onclick="window.location.href='/demo-assistance'" style="background:none;border:none;margin-top:12px;font-size:12.5px;color:#38bdf8;font-weight:700;cursor:pointer">🎬 Tester la démonstration complète sans compte</button>
     <div style="margin-top:10px;font-size:12px;color:#94a3b8">Pas encore abonné ? <a href="/#abonnements" style="color:#60a5fa;font-weight:700">Activer un compte sur SalemSys</a></div>
   </div>
@@ -221,7 +223,7 @@ html,body{max-width:100vw!important;overflow-x:hidden!important}*{box-sizing:bor
 <div id="depModal" class="modal"><div class="sheet" style="max-width:440px"><h3>🚛 Nouveau Dépanneur</h3><label>Wilaya</label><select id="ndWilaya"></select><div class="row2"><div><label>Chauffeur</label><input id="ndNom"></div><div><label>Tél</label><input id="ndTel"></div></div><div class="row2"><div><label>Matricule</label><input id="ndMat"></div><div><label>Gabarit</label><select id="ndGab"><option>Plateau</option><option>Grue</option></select></div></div><div class="row2"><div><label>Lat</label><input id="ndLat" type="number" step="0.0001"></div><div><label>Lng</label><input id="ndLng" type="number" step="0.0001"></div></div><div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px"><button class="btn-sm" onclick="closeModal('depModal')">Annuler</button><button class="btn-sm btn-ok" onclick="saveDepanneur()">Enregistrer</button></div></div></div>
 <div id="partModal" class="modal"><div class="sheet" style="max-width:440px"><h3>🏥 Nouveau Garage / Magasin</h3><label>Wilaya</label><select id="npWilaya"></select><div class="row2"><div><label>Nom</label><input id="npNom"></div><div><label>Type</label><select id="npType"><option>Garage &amp; Pièces</option><option>Magasin Pièces</option><option>Garage Agréé</option><option>Vitrier</option></select></div></div><div class="row2"><div><label>Commune</label><input id="npCom"></div><div><label>Tél</label><input id="npTel"></div></div><div class="row2"><div><label>Lat</label><input id="npLat" type="number" step="0.0001"></div><div><label>Lng</label><input id="npLng" type="number" step="0.0001"></div></div><div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px"><button class="btn-sm" onclick="closeModal('partModal')">Annuler</button><button class="btn-sm btn-ok" onclick="savePartenaire()">Enregistrer</button></div></div></div>
 <div id="stkModal" class="modal"><div class="sheet" style="max-width:440px"><h3>📦 Nouvelle Pièce en Stock</h3><label>Centre</label><select id="nsPart"></select><div class="row2"><div><label>Catégorie</label><select id="nsCat"><option>Carrosserie</option><option>Mécanique</option><option>Vitrage</option><option>Éclairage</option><option>Refroidissement</option></select></div><div><label>Réf.</label><input id="nsRef"></div></div><label>Désignation</label><input id="nsDes"><label>Véhicule</label><input id="nsVeh"><div class="row2"><div><label>Prix (DA)</label><input id="nsPrix" type="number" value="15000"></div><div><label>Qté</label><input id="nsQte" type="number" value="4"></div></div><div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px"><button class="btn-sm" onclick="closeModal('stkModal')">Annuler</button><button class="btn-sm btn-ok" onclick="saveStock()">Enregistrer</button></div></div></div>
-<script>
+
 const WILAYAS = [
   ["01 - Adrar",27.8742,-0.2939],["02 - Chlef",36.1653,1.3345],["03 - Laghouat",33.8000,2.8651],["04 - Oum El Bouaghi",35.8754,7.1135],
   ["05 - Batna",35.5559,6.1741],["06 - Béjaïa",36.7509,5.0567],["07 - Biskra",34.8481,5.7248],["08 - Béchar",31.6167,-2.2167],
@@ -579,6 +581,27 @@ window.activerModeDemoLocal = function() {
   if (typeof glMap !== 'undefined' && glMap) setTimeout(() => glMap.resize(), 300);
 };
 
+<script>
+(function(){
+  const eye = document.getElementById('btnToggleEye');
+  const pw = document.getElementById('logPass');
+  if (eye && pw) {
+    eye.addEventListener('click', function(e){
+      e.preventDefault();
+      const hidden = pw.style.webkitTextSecurity !== 'none';
+      pw.style.webkitTextSecurity = hidden ? 'none' : 'disc';
+      eye.textContent = hidden ? '🙈' : '👁️';
+    });
+  }
+  const btn = document.getElementById('btnDoLogin');
+  if (btn) {
+    btn.addEventListener('click', function(e){
+      e.preventDefault();
+      if (typeof window.doStandaloneLogin === 'function') window.doStandaloneLogin();
+    });
+  }
+})();
+</script>
 </body></html>');
   w.document.close(); w.print();
 }
@@ -851,6 +874,28 @@ window.activerModeDemoLocal = function() {
   if (typeof majAgenceSelect === 'function') majAgenceSelect();
   if (typeof glMap !== 'undefined' && glMap) setTimeout(() => glMap.resize(), 300);
 };
+
+</script>
+<script>
+(function(){
+  const eye = document.getElementById('btnToggleEye');
+  const pw = document.getElementById('logPass');
+  if (eye && pw) {
+    eye.addEventListener('click', function(e){
+      e.preventDefault();
+      const hidden = pw.style.webkitTextSecurity !== 'none';
+      pw.style.webkitTextSecurity = hidden ? 'none' : 'disc';
+      eye.textContent = hidden ? '🙈' : '👁️';
+    });
+  }
+  const btn = document.getElementById('btnDoLogin');
+  if (btn) {
+    btn.addEventListener('click', function(e){
+      e.preventDefault();
+      if (typeof window.doStandaloneLogin === 'function') window.doStandaloneLogin();
+    });
+  }
+})();
 </script>
 </body>
 </html>
