@@ -537,7 +537,43 @@ function imprimerGuidePDF() {
   table { font-size: 11.5px !important; }
   th, td { padding: 6px 5px !important; }
 }
-</style></head><body>' + c + '</body></html>');
+</style></head><body>' + c + '<script>
+window.doStandaloneLogin = async function() {
+  const em = (document.getElementById('logEmail')?.value || '').trim();
+  const pw = document.getElementById('logPass')?.value || '';
+  if (!em || !pw) { alert('Veuillez saisir votre e-mail et votre mot de passe.'); return; }
+  const btn = document.querySelector('#loginModal button.btn');
+  if (btn) btn.textContent = 'Connexion...';
+  try {
+    const r = await fetch('/api/assistance/login', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: em, password: pw })
+    });
+    const res = await r.json();
+    if (!r.ok) { alert(res.error || 'Identifiant ou mot de passe incorrect'); if (btn) btn.textContent = 'Se connecter'; return; }
+    document.getElementById('loginModal').style.display = 'none';
+    if (typeof verifierSessionAuth === 'function') await verifierSessionAuth();
+    if (typeof refresh === 'function') await refresh();
+    if (typeof majAgenceSelect === 'function') majAgenceSelect();
+    if (typeof glMap !== 'undefined' && glMap) setTimeout(() => glMap.resize(), 300);
+  } catch (err) {
+    alert('Erreur réseau : ' + err.message);
+    if (btn) btn.textContent = 'Se connecter';
+  }
+};
+window.activerModeDemoLocal = function() {
+  const lm = document.getElementById('loginModal');
+  if (lm) lm.style.display = 'none';
+  const bu = document.getElementById('btnUsersAdmin'), bo = document.getElementById('btnOptsAdmin'), ba = document.getElementById('btnAuthModal');
+  if (bu) bu.style.display = 'none';
+  if (bo) bo.style.display = 'none';
+  if (ba) { ba.textContent = '🎬 MODE DÉMO'; ba.style.background = '#f59e0b'; ba.onclick = null; }
+  if (typeof refresh === 'function') refresh();
+  if (typeof majAgenceSelect === 'function') majAgenceSelect();
+  if (typeof glMap !== 'undefined' && glMap) setTimeout(() => glMap.resize(), 300);
+};
+</script>
+</body></html>');
   w.document.close(); w.print();
 }
 async function ouvrirUtilisateurs() {
@@ -769,10 +805,46 @@ function activerModeDemoLocal() {
   if (ba) { ba.textContent = '🎬 MODE DÉMO'; ba.style.background = '#f59e0b'; ba.onclick = null; }
   refresh(); majAgenceSelect();
 }
-setTimeout(() => { initRealMap(); setTimeout(() => { if (glMap) glMap.resize(); }, 800); }, 250); window.addEventListener("resize", () => { if (glMap) glMap.resize(); });
+setTimeout(function(){ if(typeof initRealMap==="function") initRealMap(); setTimeout(function(){ if(typeof glMap!=="undefined" && glMap) glMap.resize(); }, 800); }, 250); window.addEventListener("resize", function(){ if(typeof glMap!=="undefined" && glMap) glMap.resize(); });
 if (localStorage.getItem('ss_assur_em')) { document.getElementById('logEmail').value = localStorage.getItem('ss_assur_em'); document.getElementById('logPass').value = localStorage.getItem('ss_assur_pw')||''; }
 if (window.location.pathname.includes('demo-assistance')) { activerModeDemoLocal(); } else { verifierSessionAuth().then(() => { refresh(); majAgenceSelect(); }); }
 setInterval(refresh, 5000); setInterval(verifierSOSAssure, 4000);
+</script>
+<script>
+window.doStandaloneLogin = async function() {
+  const em = (document.getElementById('logEmail')?.value || '').trim();
+  const pw = document.getElementById('logPass')?.value || '';
+  if (!em || !pw) { alert('Veuillez saisir votre e-mail et votre mot de passe.'); return; }
+  const btn = document.querySelector('#loginModal button.btn');
+  if (btn) btn.textContent = 'Connexion...';
+  try {
+    const r = await fetch('/api/assistance/login', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: em, password: pw })
+    });
+    const res = await r.json();
+    if (!r.ok) { alert(res.error || 'Identifiant ou mot de passe incorrect'); if (btn) btn.textContent = 'Se connecter'; return; }
+    document.getElementById('loginModal').style.display = 'none';
+    if (typeof verifierSessionAuth === 'function') await verifierSessionAuth();
+    if (typeof refresh === 'function') await refresh();
+    if (typeof majAgenceSelect === 'function') majAgenceSelect();
+    if (typeof glMap !== 'undefined' && glMap) setTimeout(() => glMap.resize(), 300);
+  } catch (err) {
+    alert('Erreur réseau : ' + err.message);
+    if (btn) btn.textContent = 'Se connecter';
+  }
+};
+window.activerModeDemoLocal = function() {
+  const lm = document.getElementById('loginModal');
+  if (lm) lm.style.display = 'none';
+  const bu = document.getElementById('btnUsersAdmin'), bo = document.getElementById('btnOptsAdmin'), ba = document.getElementById('btnAuthModal');
+  if (bu) bu.style.display = 'none';
+  if (bo) bo.style.display = 'none';
+  if (ba) { ba.textContent = '🎬 MODE DÉMO'; ba.style.background = '#f59e0b'; ba.onclick = null; }
+  if (typeof refresh === 'function') refresh();
+  if (typeof majAgenceSelect === 'function') majAgenceSelect();
+  if (typeof glMap !== 'undefined' && glMap) setTimeout(() => glMap.resize(), 300);
+};
 </script>
 </body>
 </html>
