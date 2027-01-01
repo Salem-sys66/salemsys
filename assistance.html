@@ -133,7 +133,7 @@
         <div><label>Gabarit Dépanneuse</label><select id="gabarit" onchange="renderTables()"><option>Plateau</option><option>Grue</option></select></div>
       </div>
       <label>Pièce recherchée en stock (Toutes catégories)</label><input id="piece" list="piecesList" placeholder="Ex: Pare-chocs Clio 4, Radiateur Golf 7, Optique..."><datalist id="piecesList"></datalist>
-      <button class="btn" onclick="lancerDispatch()">⚡ Dispatcher Camion + Tracer Chemin le Plus Court</button>
+      <div style="margin-top:10px;padding:8px 10px;border-radius:8px;background:#f1f5f9;color:#475569;font-size:12px;text-align:center">📡 En attente alerte GPS assure (cliquez sur <b>⚡ Dispatcher Immediatement</b> dans le bandeau rouge des reception)</div>
     </div>
     <div class="card"><h2>📦 Stock Pièces National (Par Catalogue)</h2><table><thead><tr><th>Catalogue</th><th>Réf.</th><th>Stock Total</th><th>Action</th></tr></thead><tbody id="tbStock"></tbody></table></div>
   </div>
@@ -719,8 +719,8 @@ function ouvrirOptionsCompagnies() { document.getElementById('optCompSel').inner
 function chargerOptionsComp() { const c = (lastData.compagnies||[]).find(x=>x.ID===document.getElementById('optCompSel').value); if(!c)return; document.getElementById('optForfait').value=c.ForfaitUrbain; document.getElementById('optKm').value=c.TarifKm; let o={}; try{o=JSON.parse(c.OptionsJSON||'{}')}catch(e){} document.getElementById('optAntiDetour').checked=o.anti_detour!==false; document.getElementById('optExpertSync').checked=o.expert_sync!==false; document.getElementById('optNuit').checked=!!o.majoration_nuit; document.getElementById('optExport').checked=!!o.export_avancé; }
 async function sauverOptionsComp() { const o = JSON.stringify({anti_detour:document.getElementById('optAntiDetour').checked, expert_sync:document.getElementById('optExpertSync').checked, majoration_nuit:document.getElementById('optNuit').checked, export_avancé:document.getElementById('optExport').checked}); await fetch('/api/assistance/company-options',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({CompagnieID:document.getElementById('optCompSel').value, Forfait:parseInt(document.getElementById('optForfait').value)||3500, TarifKm:parseInt(document.getElementById('optKm').value)||150, OptionsJSON:o})}); alert('✅ Options enregistrées !'); closeModal('optsModal'); refresh(); }
 async function lancerDispatch() {
-  const btnD = document.querySelector(".card .btn");
-  const oldTxt = btnD ? btnD.textContent : "⚡ Dispatcher Camion + Tracer Chemin le Plus Court";
+  const btnD = document.querySelector("#sosAlertBanner button");
+  const oldTxt = btnD ? btnD.textContent : "⚡ Dispatcher Immediatement";
   if (btnD) { btnD.textContent = "⏳ Calcul itinéraire & réservation stock..."; btnD.disabled = true; }
   const gv = (ids, def) => { for (const k of ids) { const el = document.getElementById(k); if (el && el.value !== undefined) return el.value; } return def; };
   try {
