@@ -8,7 +8,7 @@
 <style>
   *{box-sizing:border-box;font-family:'Segoe UI',system-ui,sans-serif}
   body{margin:0;background:#f4f7fb;color:#0f172a;padding:14px}
-  .wrap{max-width:480px;margin:auto}@media(min-width:900px){.wrap{max-width:1260px;display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:14px;align-items:start}.card{margin-bottom:0}}
+  .wrap{max-width:480px;margin:auto}@media(min-width:900px){.wrap{max-width:1260px;display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:16px;align-items:stretch;min-height:calc(100vh - 32px)}.card{margin-bottom:0;display:flex;flex-direction:column;justify-content:space-between}}
   .card{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:16px;margin-bottom:14px}
   h1{font-size:17px;margin:0 0 8px;color:#0b5ed7}
   select,input{width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:9px;margin:6px 0 10px;font-size:14px}
@@ -24,7 +24,7 @@
   window.fetch = async function(input, init) {
     const url = typeof input === 'string' ? input : (input && input.url ? input.url : '');
     const method = ((init && init.method) || 'GET').toUpperCase();
-    const isMut = url.includes('/api/') && method !== 'GET';
+    const isMut = url.includes('/api/') && method !== 'GET' && !url.includes('maj-gps');
     if (isMut) {
       if (inFlight > 0) return new Response(JSON.stringify({ error: 'Envoi déjà en cours...' }), { status: 429, headers: { 'Content-Type': 'application/json' } });
       inFlight++;
