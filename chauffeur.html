@@ -56,7 +56,7 @@
   </div>
   <div class="card">
     <h2 style="font-size:15px;margin:0 0 8px">📋 Mission Assignée</h2>
-    <div id="missionInfo" style="font-size:13.5px;color:#475569">En attente de mission...</div>
+    <div id="missionInfo" style="font-size:13.5px;color:#475569">En attente de mission...</div><div id="navBtns" style="display:none;gap:7px;margin-top:10px"></div>
   </div>
   <div class="card" id="photoBox" style="display:none">
     <h2 style="font-size:15px;margin:0 0 8px">📷 Photos Horodatées</h2>
@@ -113,14 +113,20 @@ async function terminerMission() {
 init(); setInterval(envoyerGPS, 5000); setInterval(init, 7000);
 </script>
 <script>
+let lastNavKey = '';
 setInterval(function(){
-  const box = document.getElementById('missionInfo');
-  if (!box || typeof activeInterv === 'undefined' || !activeInterv || box.querySelector('#navBtns')) return;
+  const nav = document.getElementById('navBtns');
+  if (!nav) return;
+  if (typeof activeInterv === 'undefined' || !activeInterv) { nav.style.display = 'none'; lastNavKey = ''; return; }
   const p = (data.partenaires || []).find(x => x.ID === activeInterv.PartenaireID);
-  const gUrl = p ? `https://google.com{p.Lat},${p.Lng}` : '#';
+  const key = `${activeInterv.ID}_${activeInterv.Lat}_${activeInterv.Lng}_${p ? p.ID : ''}`;
+  if (key === lastNavKey) return;
+  lastNavKey = key;
   const sUrl = `https://google.com{activeInterv.Lat},${activeInterv.Lng}`;
-  box.insertAdjacentHTML('beforeend', `<div id="navBtns" style="display:grid;gap:7px;margin-top:10px"><a href="${sUrl}" target="_blank" style="display:block;text-align:center;background:#0b5ed7;color:#fff;padding:9px;border-radius:8px;font-weight:700;text-decoration:none">🧭 Itinéraire GPS vers le Sinistré</a>${p ? `<a href="${gUrl}" target="_blank" style="display:block;text-align:center;background:#0284c7;color:#fff;padding:9px;border-radius:8px;font-weight:700;text-decoration:none">🏥 Itinéraire GPS vers le Garage (${p.Nom})</a>` : ''}<a href="tel:${activeInterv.AssureTel}" style="display:block;text-align:center;background:#f1f5f9;color:#0f172a;padding:8px;border-radius:8px;font-weight:700;text-decoration:none;border:1px solid #cbd5e1">📞 Appeler l'Assuré (${activeInterv.AssureTel})</a></div>`);
-}, 1000);
+  const gUrl = p ? `https://google.com{p.Lat},${p.Lng}` : '#';
+  nav.style.display = 'grid';
+  nav.innerHTML = `<a href="${sUrl}" target="_blank" rel="noopener" style="display:block;text-align:center;background:#0b5ed7;color:#fff;padding:9px;border-radius:8px;font-weight:700;text-decoration:none">🧭 Itinéraire GPS vers le Sinistré</a>${p ? `<a href="${gUrl}" target="_blank" rel="noopener" style="display:block;text-align:center;background:#0284c7;color:#fff;padding:9px;border-radius:8px;font-weight:700;text-decoration:none">🏥 Itinéraire GPS vers le Garage (${p.Nom})</a>` : ''}<a href="tel:${activeInterv.AssureTel}" style="display:block;text-align:center;background:#f1f5f9;color:#0f172a;padding:8px;border-radius:8px;font-weight:700;text-decoration:none;border:1px solid #cbd5e1">📞 Appeler l'Assuré (${activeInterv.AssureTel})</a>`;
+}, 600);
 </script>
 </body>
 </html>
