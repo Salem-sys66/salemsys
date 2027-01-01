@@ -122,8 +122,8 @@ setInterval(function(){
   const key = [activeInterv.ID, activeInterv.Lat, activeInterv.Lng, p ? p.ID : ''].join('_');
   if (key === lastNavKey) return;
   lastNavKey = key;
-  const sUrl = 'https://google.com' + encodeURIComponent(activeInterv.Lat + ',' + activeInterv.Lng);
-  const gUrl = p ? ('https://google.com' + encodeURIComponent(p.Lat + ',' + p.Lng)) : '#';
+  const sUrl = 'https://google.com' + '/maps/dir/?api=1&destination=' + encodeURIComponent(activeInterv.Lat + ',' + activeInterv.Lng);
+  const gUrl = p ? ('https://google.com' + '/maps/dir/?api=1&destination=' + encodeURIComponent(p.Lat + ',' + p.Lng)) : '#';
   nav.style.display = 'grid';
   nav.innerHTML =
     '<a href="' + sUrl + '" target="_blank" rel="noopener noreferrer" style="display:block;text-align:center;background:#0b5ed7;color:#fff;padding:9px;border-radius:8px;font-weight:700;text-decoration:none">🧭 Itinéraire GPS vers le Sinistré</a>' +
