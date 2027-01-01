@@ -184,7 +184,7 @@ func main() {
 		log.Fatal(err)
 	}
 
-	db, err := sql.Open("postgres", databaseURL)
+	db, err := sql.Open("postgres", func(u string) string { if strings.Contains(u, "prefer_simple_protocol") { return u }; sep := "?"; if strings.Contains(u, "?") { sep = "&" }; return u + sep + "prefer_simple_protocol=true" }(databaseURL))
 	if err != nil {
 		log.Fatalf("open database: %v", err)
 	}
