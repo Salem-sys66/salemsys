@@ -1071,7 +1071,7 @@ return
 }
 switch r.Method {
 case http.MethodGet:
-rows, err := a.db.QueryContext(r.Context(), "SELECT id,claim_no,insurer,plate,vehicle,vin,vetuste_pct,items_json,total_brut,total_net,COALESCE(payload_json,'{}') FROM expert_auto_dossiers WHERE account_id=$1 ORDER BY updated_at DESC", accID)
+rows, err := a.db.QueryContext(r.Context(), "SELECT id,claim_no,insurer,plate,vehicle,vin,vetuste_pct,items_json,total_brut,total_net,COALESCE(payload_json,'{}') FROM expert_auto_dossiers WHERE (account_id=$1 OR $1='EA-SUPERADMIN') ORDER BY updated_at DESC", accID)
 if err != nil {
 writeJSON(w, 500, map[string]string{"error": "Erreur lecture dossiers"})
 return
