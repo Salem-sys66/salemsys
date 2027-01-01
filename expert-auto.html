@@ -130,19 +130,17 @@
         <div class="kpi"><small>Rapports terminés</small><strong id="kpiDone">0</strong></div>
         <div class="kpi"><small>Clôturés</small><strong id="kpiClosed">0</strong></div>
       </div>
-      <div class="panel">
-        <h3 style="margin-top:0">20 derniers dossiers :</h3>
-        <table>
-          <thead><tr><th>#</th><th>Rapport N°</th><th>Assuré</th><th>Immatriculation</th><th>Date</th><th>Statut</th></tr></thead>
-          <tbody id="dashRecentBody"></tbody>
-        </table>
+      <div class="panel" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+        <div style="font-size:13.5px;color:#cbd5e1">Consultez, filtrez et recherchez vos dossiers par <b>N° de rapport</b>, <b>nom d'assuré</b>, <b>immatriculation</b> ou <b>date</b> dans l'onglet <b>Dossiers</b>.</div>
+        <button type="button" class="btn btn-primary" onclick="showMain('list');setTimeout(()=>el('searchCases')?.focus(),80)">🔍 Rechercher un dossier →</button>
       </div>
+      <table hidden><tbody id="dashRecentBody"></tbody></table>
     </section>
 
     <section id="viewList" class="panel no-print" hidden>
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px">
         <h3 style="margin:0">📁 Dossiers</h3>
-        <input id="searchCases" name="nofill_search" autocomplete="new-password" placeholder="Rechercher par Rapport N°, assuré, immatriculation..." style="max-width:340px">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><input id="searchCases" name="nofill_search" autocomplete="new-password" placeholder="🔍 Rapport N°, nom assuré, plaque ou date..." style="min-width:260px;max-width:360px"><input id="searchDate" type="date" title="Filtrer par date" style="max-width:165px" oninput="el('searchCases').value=this.value?this.value.split('-').reverse().join('/'):'';renderDashAndLists()"></div>
       </div>
       <table>
         <thead><tr><th>#</th><th>Rapport N°</th><th>Assuré</th><th>Immatriculation</th><th>Date</th><th>Statut</th></tr></thead>
