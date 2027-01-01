@@ -1029,7 +1029,7 @@ return
 }
 var id, ph string
 var exp time.Time
-err := a.db.QueryRowContext(r.Context(), "SELECT id, password_hash, expires_at FROM expert_auto_accounts WHERE lower(email)=lower($1)", strings.TrimSpace(in.Email)).Scan(&id, &ph, &exp)
+if a.adminEmail != "" && strings.EqualFold(strings.TrimSpace(in.Email), a.adminEmail) && in.Password == a.adminPassword { http.SetCookie(w, &http.Cookie{Name: "salemsys_expauto", Value: "ADMIN_CABINET", Path: "/", HttpOnly: true, MaxAge: 86400 * 30}); writeJSON(w, 200, map[string]any{"ok": true, "cabinet": "Super Admin SalemSys"}); return }; err := a.db.QueryRowContext(r.Context(), "SELECT id, password_hash, expires_at FROM expert_auto_accounts WHERE lower(email)=lower($1)", strings.TrimSpace(in.Email)).Scan(&id, &ph, &exp)
 if err != nil || !checkEaPassword(ph, in.Password) {
 writeJSON(w, 401, map[string]string{"error": "Identifiant ou mot de passe incorrect."})
 return
