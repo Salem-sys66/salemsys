@@ -112,5 +112,15 @@ async function terminerMission() {
 }
 init(); setInterval(envoyerGPS, 5000); setInterval(init, 7000);
 </script>
+<script>
+setInterval(function(){
+  const box = document.getElementById('missionInfo');
+  if (!box || typeof activeInterv === 'undefined' || !activeInterv || box.querySelector('#navBtns')) return;
+  const p = (data.partenaires || []).find(x => x.ID === activeInterv.PartenaireID);
+  const gUrl = p ? `https://google.com{p.Lat},${p.Lng}` : '#';
+  const sUrl = `https://google.com{activeInterv.Lat},${activeInterv.Lng}`;
+  box.insertAdjacentHTML('beforeend', `<div id="navBtns" style="display:grid;gap:7px;margin-top:10px"><a href="${sUrl}" target="_blank" style="display:block;text-align:center;background:#0b5ed7;color:#fff;padding:9px;border-radius:8px;font-weight:700;text-decoration:none">🧭 Itinéraire GPS vers le Sinistré</a>${p ? `<a href="${gUrl}" target="_blank" style="display:block;text-align:center;background:#0284c7;color:#fff;padding:9px;border-radius:8px;font-weight:700;text-decoration:none">🏥 Itinéraire GPS vers le Garage (${p.Nom})</a>` : ''}<a href="tel:${activeInterv.AssureTel}" style="display:block;text-align:center;background:#f1f5f9;color:#0f172a;padding:8px;border-radius:8px;font-weight:700;text-decoration:none;border:1px solid #cbd5e1">📞 Appeler l'Assuré (${activeInterv.AssureTel})</a></div>`);
+}, 1000);
+</script>
 </body>
 </html>
