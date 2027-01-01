@@ -8,7 +8,7 @@
 <style>
   *{box-sizing:border-box;font-family:'Segoe UI',system-ui,sans-serif}
   body{margin:0;background:#f4f7fb;color:#0f172a;padding:14px}
-  .wrap{max-width:480px;margin:auto}
+  .wrap{max-width:480px;margin:auto}@media(min-width:900px){.wrap{max-width:1260px;display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:14px;align-items:start}.card{margin-bottom:0}}
   .card{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:16px;margin-bottom:14px}
   h1{font-size:17px;margin:0 0 8px;color:#0b5ed7}
   select,input{width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:9px;margin:6px 0 10px;font-size:14px}
@@ -119,13 +119,16 @@ setInterval(function(){
   if (!nav) return;
   if (typeof activeInterv === 'undefined' || !activeInterv) { nav.style.display = 'none'; lastNavKey = ''; return; }
   const p = (data.partenaires || []).find(x => x.ID === activeInterv.PartenaireID);
-  const key = `${activeInterv.ID}_${activeInterv.Lat}_${activeInterv.Lng}_${p ? p.ID : ''}`;
+  const key = [activeInterv.ID, activeInterv.Lat, activeInterv.Lng, p ? p.ID : ''].join('_');
   if (key === lastNavKey) return;
   lastNavKey = key;
-  const sUrl = `https://google.com{activeInterv.Lat},${activeInterv.Lng}`;
-  const gUrl = p ? `https://google.com{p.Lat},${p.Lng}` : '#';
+  const sUrl = 'https://google.com' + encodeURIComponent(activeInterv.Lat + ',' + activeInterv.Lng);
+  const gUrl = p ? ('https://google.com' + encodeURIComponent(p.Lat + ',' + p.Lng)) : '#';
   nav.style.display = 'grid';
-  nav.innerHTML = `<a href="${sUrl}" target="_blank" rel="noopener" style="display:block;text-align:center;background:#0b5ed7;color:#fff;padding:9px;border-radius:8px;font-weight:700;text-decoration:none">🧭 Itinéraire GPS vers le Sinistré</a>${p ? `<a href="${gUrl}" target="_blank" rel="noopener" style="display:block;text-align:center;background:#0284c7;color:#fff;padding:9px;border-radius:8px;font-weight:700;text-decoration:none">🏥 Itinéraire GPS vers le Garage (${p.Nom})</a>` : ''}<a href="tel:${activeInterv.AssureTel}" style="display:block;text-align:center;background:#f1f5f9;color:#0f172a;padding:8px;border-radius:8px;font-weight:700;text-decoration:none;border:1px solid #cbd5e1">📞 Appeler l'Assuré (${activeInterv.AssureTel})</a>`;
+  nav.innerHTML =
+    '<a href="' + sUrl + '" target="_blank" rel="noopener noreferrer" style="display:block;text-align:center;background:#0b5ed7;color:#fff;padding:9px;border-radius:8px;font-weight:700;text-decoration:none">🧭 Itinéraire GPS vers le Sinistré</a>' +
+    (p ? '<a href="' + gUrl + '" target="_blank" rel="noopener noreferrer" style="display:block;text-align:center;background:#0284c7;color:#fff;padding:9px;border-radius:8px;font-weight:700;text-decoration:none">🏥 Itinéraire GPS vers le Garage (' + p.Nom + ')</a>' : '') +
+    '<a href="tel:' + activeInterv.AssureTel + '" onclick="navigator.clipboard?.writeText(\'' + activeInterv.AssureTel + '\')" style="display:block;text-align:center;background:#f1f5f9;color:#0f172a;padding:8px;border-radius:8px;font-weight:700;text-decoration:none;border:1px solid #cbd5e1">📞 Appeler / Copier : ' + activeInterv.AssureTel + '</a>';
 }, 600);
 </script>
 </body>
