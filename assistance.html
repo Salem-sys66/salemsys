@@ -354,7 +354,7 @@ function maPositionGPS(silent) {
       } else myMarker.setLngLat([lng, lat]);
       glMap.flyTo({ center: [lng, lat], zoom: 13 });
     }
-    const sb=document.getElementById("sosAlertBanner"), st=document.getElementById("sosAlertText"); if(sb && st){ st.textContent=`🚨 ALERTE SOS ASSURÉ : ${sos.assure_nom} (${sos.assure_tel}) • Véhicule : ${sos.modele} [${sos.matricule}] • GPS : ${Number(sos.lat).toFixed(4)}, ${Number(sos.lng).toFixed(4)}`; sb.style.display="flex"; } renderTables();
+    renderTables();
   }, () => {}, { enableHighAccuracy: true });
 }
 
@@ -447,7 +447,7 @@ function centrerAgence() {
     document.getElementById('agenceCardInfo').innerHTML = `<b>🏢 ${ag.NomAgence}</b> (N° <b>${ag.CodeAgence}</b> • <span style="color:#0b5ed7">${ag.Secteur||'DR'}</span>)<br>📍 <b>Adresse :</b> ${ag.Adresse || (ag.Commune + ', ' + ag.Wilaya)}<br>💰 <b>Barème ${cObj ? cObj.Code : ''} :</b> ${cObj ? cObj.ForfaitUrbain.toLocaleString('fr-FR') : 3500} DA base + ${cObj ? cObj.TarifKm : 150} DA/km`;
     if (glMap) glMap.flyTo({ center: [ag.Lng, ag.Lat], zoom: 13 });
   }
-  const sb=document.getElementById("sosAlertBanner"), st=document.getElementById("sosAlertText"); if(sb && st){ st.textContent=`🚨 ALERTE SOS ASSURÉ : ${sos.assure_nom} (${sos.assure_tel}) • Véhicule : ${sos.modele} [${sos.matricule}] • GPS : ${Number(sos.lat).toFixed(4)}, ${Number(sos.lng).toFixed(4)}`; sb.style.display="flex"; } renderTables();
+  renderTables();
 }
 
 document.getElementById('plate').addEventListener('input', function(){
@@ -488,7 +488,7 @@ async function refresh() {
     const cOpts = lastData.compagnies.map(c => `<option value="${c.ID}">${c.Code} — ${c.Nom}</option>`).join('');
     cSel.innerHTML = cOpts; const naC = document.getElementById('naComp'); if (naC) naC.innerHTML = cOpts; majAgenceSelect();
   }
-  const sb=document.getElementById("sosAlertBanner"), st=document.getElementById("sosAlertText"); if(sb && st){ st.textContent=`🚨 ALERTE SOS ASSURÉ : ${sos.assure_nom} (${sos.assure_tel}) • Véhicule : ${sos.modele} [${sos.matricule}] • GPS : ${Number(sos.lat).toFixed(4)}, ${Number(sos.lng).toFixed(4)}`; sb.style.display="flex"; } renderTables();
+  renderTables();
 }
 
 function renderTables() {
