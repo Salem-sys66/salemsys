@@ -146,6 +146,7 @@
         <thead><tr><th>#</th><th>Rapport N°</th><th>Assuré</th><th>Immatriculation</th><th>Date</th><th>Statut</th></tr></thead>
         <tbody id="allCasesBody"></tbody>
       </table>
+      <div id="casesPagination" style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;gap:10px;flex-wrap:wrap"></div>
     </section>
 
     <section id="viewCab" class="panel no-print" hidden>
@@ -570,8 +571,15 @@
       el("kpiNew").textContent = cNew; el("kpiProg").textContent = cProg; el("kpiDone").textContent = cDone; el("kpiClosed").textContent = cClosed;
       const trs = (list, click) => list.length ? list.map(r => `<tr ${click ? `class="clickable" onclick="openById('${r.id}')"` : ""}><td>${r.idx}</td><td><strong>${r.rap}</strong></td><td>${r.ins}</td><td>${r.pl}</td><td>${r.dt}</td><td>${r.st}</td></tr>`).join("") : '<tr><td colspan="6" style="color:#94a3b8">Aucun dossier enregistré.</td></tr>';
       el("dashRecentBody").innerHTML = trs(rows.slice(0, 20), false);
+      window.casesPage = window.casesPage || 1;
       const q = val("searchCases").trim().toLowerCase();
-      el("allCasesBody").innerHTML = trs(rows.filter(r => !q || r.raw.includes(q)), true);
+      const filtered = rows.filter(r => !q || r.raw.includes(q));
+      const perPage = 15, totalPages = Math.max(1, Math.ceil(filtered.length / perPage));
+      if (window.casesPage > totalPages) window.casesPage = totalPages;
+      const start = (window.casesPage - 1) * perPage;
+      el("allCasesBody").innerHTML = trs(filtered.slice(start, start + perPage), true);
+      const pag = el("casesPagination");
+      if (pag) pag.innerHTML = `<span style="font-size:12.5px;color:#94a3b8">Page <b>${window.casesPage}</b> / <b>${totalPages}</b> (${filtered.length} dossier(s))</span><div style="display:flex;gap:8px"><button type="button" class="btn" ${window.casesPage<=1?'disabled':''} onclick="window.casesPage--;renderDashAndLists()">◀ Précédent</button><button type="button" class="btn" ${window.casesPage>=totalPages?'disabled':''} onclick="window.casesPage++;renderDashAndLists()">Suivant ▶</button></div>`;
     }
 
     window.removePhoto = i => { photos.splice(i, 1); el("f_totalPhotos").value = photos.length; renderAll(); }; window.removePhoto = i => { photos.splice(i, 1); el("f_totalPhotos").value = photos.length; renderAll(); }; window.openById = id => { const d = dossiers.find(x => x.id === id); if (!d) return; loadDossier(d); showMain("detail"); showSub("info"); };
@@ -587,7 +595,7 @@
       document.querySelectorAll("[data-main-tab]").forEach(b => b.onclick = () => showMain(b.dataset.mainTab));
       document.querySelectorAll("[data-sub-tab]").forEach(b => b.onclick = () => showSub(b.dataset.subTab));
       el("btnNewMain").onclick = () => { loadDossier(null); showMain("detail"); showSub("info"); };
-      el("searchCases").oninput = renderDashAndLists;
+      el("searchCases").oninput = () => { window.casesPage = 1; renderDashAndLists(); };
       el("f_plate").addEventListener("input", function(){ const d=this.value.replace(/\D/g,"").slice(0,11); this.value=d.length>9?d.slice(0,6)+"-"+d.slice(6,9)+"-"+d.slice(9):d.length>6?d.slice(0,6)+"-"+d.slice(6):d; });
       ["f_accDate","f_expDate"].forEach(id => el(id).addEventListener("input", function(){ const d=this.value.replace(/\D/g,"").slice(0,8); this.value=d.length>4?d.slice(0,2)+"/"+d.slice(2,4)+"/"+d.slice(4):d.length>2?d.slice(0,2)+"/"+d.slice(2):d; }));
       el("addDomBtn").onclick = () => { const elem = val("d_elem").trim(); if (!elem) return; damages.push({ zone: val("d_zone"), elem, type: val("d_type"), grav: val("d_grav"), act: val("d_act"), obs: val("d_obs").trim() }); el("d_elem").value=""; el("d_obs").value=""; renderAll(); };
