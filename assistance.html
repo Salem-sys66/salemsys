@@ -126,8 +126,8 @@
   </div>
   <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;background:#eff6ff;padding:6px 9px;border-radius:7px;margin-top:6px"><span id="agCounterBox" style="font-size:11.5px;color:#0b5ed7;font-weight:700">📊 Réseau Agences : calcul...</span><button type="button" class="btn-sm" style="padding:3px 8px;font-size:11px;color:#0b5ed7;border-color:#bfdbfe" onclick="ouvrirListeAgencesSecteur()">📂 Voir liste</button></div>
       <div class="row2"><div><label>Latitude GPS Sinistré</label><input id="lat" type="number" step="0.0001" value="36.7667"></div><div><label>Longitude GPS Sinistré</label><input id="lng" type="number" step="0.0001" value="3.0333"></div></div>
-      <div class="row2"><div><label>Nom Assuré *</label><input id="assure" value="Amine Boudiaf"></div><div><label>Téléphone *</label><input id="tel" value="0551 90 11 22"></div></div>
-      <div class="row2"><div><label>Plaque (6-3-2)</label><input id="plate" maxlength="13" value="124589-119-16"></div><div><label>Véhicule</label><input id="modele" value="Renault Clio 4"></div></div>
+      <div class="row2"><div><label>Nom Assuré *</label><input id="assure" value="" placeholder="En attente d'alerte SOS..."></div><div><label>Téléphone *</label><input id="tel" value="" placeholder="05XX XX XX XX"></div></div>
+      <div class="row2"><div><label>Plaque (6-3-2)</label><input id="plate" maxlength="13" value="" placeholder="000000-000-16"></div><div><label>Véhicule</label><input id="modele" value="" placeholder="Modèle du véhicule"></div></div>
       <div class="row2">
         <div><label>Nature Sinistre</label><select id="typeSin"><option>Accident / Choc carrosserie</option><option>Bris de glace</option><option>Choc mécanique</option><option>Panne immobilisante</option></select></div>
         <div><label>Gabarit Dépanneuse</label><select id="gabarit" onchange="renderTables()"><option>Plateau</option><option>Grue</option></select></div>
