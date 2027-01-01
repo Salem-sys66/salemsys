@@ -832,8 +832,8 @@ func (a *application) handleAssistanceSOS(w http.ResponseWriter, r *http.Request
 			return
 		}
 		id := fmt.Sprintf("SOS-%d", time.Now().UnixMilli())
-		_, err := a.db.ExecContext(ctx, `INSERT INTO sos_assures (id, agence_id, assure_nom, assure_tel, matricule, modele, type_sinistre, gabarit, lat, lng) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)`,
-			id, req.AssureNom, req.AssureTel, req.Matricule, req.Modele, req.TypeSinistre, req.Gabarit, req.Lat, req.Lng)
+		_, err := a.db.ExecContext(ctx, `INSERT INTO sos_assures (id, agence_id, assure_nom, assure_tel, matricule, modele, type_sinistre, gabarit, lat, lng) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)`,
+			id, req.AgenceID, req.AssureNom, req.AssureTel, req.Matricule, req.Modele, req.TypeSinistre, req.Gabarit, req.Lat, req.Lng)
 		if err != nil {
 			writeJSON(w, 500, map[string]string{"error": err.Error()})
 			return
