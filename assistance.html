@@ -493,7 +493,7 @@ async function refresh() {
 
 function renderTables() {
   const deps = lastData.depanneurs || [], parts = lastData.partenaires || [], stocks = lastData.stocks || [], intervs = lastData.interventions || [], ags = lastData.agences || [];
-  document.getElementById('kLibre').textContent = deps.filter(d => d.Statut === 'LIBRE').length;
+  const freeDeps = deps.filter(d => d.Statut === "LIBRE"); const nPlat = freeDeps.filter(d => (d.Gabarit||"").toLowerCase().includes("plateau")).length, nGrue = freeDeps.filter(d => (d.Gabarit||"").toLowerCase().includes("grue")).length; document.getElementById("kLibre").innerHTML = `${freeDeps.length} <span style="font-size:12px;font-weight:700;color:#16a34a">(${nPlat} Plateau • ${nGrue} Grue)</span>`;
   document.getElementById('kMission').textContent = intervs.filter(i => i.Statut === 'EN_COURS').length;
   
   document.getElementById('kCa').textContent = intervs.reduce((a,b) => a + b.TotalDA, 0).toLocaleString('fr-FR') + ' DA';
