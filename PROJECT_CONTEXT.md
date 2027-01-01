@@ -1,22 +1,26 @@
-# PROJECT CONTEXT — SALEM-SYS (SAAS MULTI-APPLICATIONS ALGÉRIE)
-Version gelée : v1.0-STABLE-ASSISTANCE-DZ (31 Décembre 2026)
-Éditeur : SalemSys — Éditeur de logiciels métiers & plateformes SaaS (Birkhadem, Alger)
-Dépôt GitHub : https://github.com
-URL Production Render : https://onrender.com
+# PROJECT CONTEXT — SALEMSYS & ASSISTANCE ALGÉRIE (VERSION PRODUCTION VALIDÉE)
+Date de sauvegarde : 02 Janvier 2027
+Répertoire local : C:\Users\salem\OneDrive\Desktop\salem-sys
+Sauvegarde miroir : D:\salem-sys & D:\Sauvegardes_SalemSys\
+URL Production : https://onrender.com
 
-## 1. APPLICATIONS EN PRODUCTION
-1. **Portail Central & Admin SaaS** (/, /admin) :
-   - Vitrine multi-logiciels, souscription clients avec validation 1-clic dans /admin (4 onglets : Expert Auto, FlexyCore, Z-Scanner, Salem-Sys Assistance Algérie).
-   - Authentification Super Admin centralisée (ADMIN_EMAIL / ADMIN_PASSWORD).
-2. **Salem-Sys Assistance Algérie** (/assistance, /demo-assistance, /assure, /chauffeur) :
-   - **Couverture Nationale** : 58 Wilayas (auto-détection GPS) + 13 Compagnies d'assurance algériennes (SAA, CAAT, CAAR, CASH, CIAR, Alliance, Trust, GAM, Salama, GIG, AXA, Cardif, CNMA).
-   - **Hiérarchie 4 Niveaux & Isolation** : SUPER_ADMIN -> DIRECTION_GENERALE -> DIRECTION_REGIONALE (Secteurs : DR Alger Centre, DR Alger Ouest, DR Alger Est...) -> AGENCE N°.
-   - **Cartographie 2D / 3D / Satellite** : MapLibre GL JS hébergé localement ('self'), routage routier réel OSRM le plus court, 3 repères synchronisés (Agence N° gestionnaire + Véhicule Sinistré + Camion/Grue le plus proche).
-   - **Contrôle GPS Live Anti-Fraude & Passerelle Expert Auto** : Double tracé (itinéraire bleu prévu vs trace verte réellement parcourue), alerte arrêt suspect, Bon de Prise en Charge PDF A4 à l'en-tête de l'agence et injection automatique dans expert_auto_dossiers.
-   - **Administration & Facturation** : Gestion des comptes clients (👥 Utilisateurs), Options & Barèmes sur mesure par compagnie (⚙️ Options Compagnies), Facturation avec Export Excel A4 Paysage en-tête bleu nuit Salem-Sys et volets figés (📊 Facturation), Guide PDF (📘 Guide & PDF) et Mode Démo isolé (/demo-assistance).
-3. **Autres logiciels de la suite** : FlexyCore (/flexy), Expert Automobile Algérie (/expert-auto), Z-Scanner (/z-scanner).
+## 1. ARCHITECTURE & MODULES VALIDÉS
+- **Portail Central (`index.html`)** : Suite SaaS SalemSys regroupant FlexyCore, Expert Automobile Algérie, Z-Scanner et Assistance Algérie.
+- **Backend Go (`main.go`, `assistance.go`, `stabilite.go`)** :
+  - Compilation propre (`go build -o salem-sys.exe .`), vérification complète des boucles `rows.Err()`.
+  - Compatibilité Neon PostgreSQL PgBouncer (`prefer_simple_protocol=true`) et politiques RLS actives.
+  - Protection anti-crash `safeHandler`, pool DB configuré et verrouillage SQL atomique.
+- **Assistance Algérie (`assistance.html`, `assure.html`, `chauffeur.html`)** :
+  - Hiérarchie Multi-Compagnies à 4 niveaux strictement isolés : `SUPER_ADMIN` -> `DIRECTION_GENERALE` -> `DIRECTION_REGIONALE` -> `AGENCE`.
+  - Compteur KPI détaillé (`Plateau` / `Grue`), bandeau d'alerte SOS temps réel en haut d'écran, vidage automatique du formulaire assuré après dispatch et clôture.
+  - Application Mobile Assuré (`/assure`) avec géolocalisation GPS et validation 10 chiffres.
+  - Terminal Chauffeur PWA (`/chauffeur`) compact sur 1 colonne, envoi GPS live (5s), boutons d'itinéraire direct Google Maps (`/maps/dir/?api=1&destination=`), photos horodatées et clôture synchronisée.
+  - Protection réseau 4G (timeout 10s + anti-double-clic) sur toutes les interfaces terrain.
+- **Expert Automobile Algérie (`expert-auto.html`)** :
+  - Connexion Super Admin (`EA-SUPERADMIN`) et isolation stricte des cabinets indépendants (`account_id`).
+  - Synchronisation automatique et rattrapage des dossiers clôturés depuis Assistance Algérie.
+  - Tableau de bord épuré (compteurs uniquement) + onglet Dossiers avec recherche par N° rapport, nom, plaque, date et pagination à 15 dossiers/page (`◀ Précédent` / `Suivant ▶`).
 
-## 2. PROCÉDURE DE GEL & RESTAURATION ANTI-BUG
-- Un tag Git immuable 1.0-STABLE-ASSISTANCE-DZ est enregistré sur GitHub.
-- En cas de besoin avant une démonstration : git checkout v1.0-STABLE-ASSISTANCE-DZ restaure instantanément cette version stable.
-- Microservice autonome prêt dans D:\salemsys-assistance avec Health Check /api/assistance/healthz pour déploiement Zero-Downtime indépendant.
+## 2. COMMANDES DE DÉMARRAGE & DÉPLOIEMENT
+- Local : `$env:DATABASE_URL="postgres://postgres:MDP@localhost:5432/salem_sys?sslmode=disable"; .\salem-sys.exe`
+- Production : `git add . && git commit -m "..." && git push` (déploiement automatique Render).
