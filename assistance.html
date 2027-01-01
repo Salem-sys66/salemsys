@@ -6,6 +6,44 @@
 <title>Salem-Sys Assistance Algérie — Multi-Compagnies & Suivi GPS</title>
 <link rel="icon" type="image/svg+xml" href="/salemsys-logo.svg"/>
 <link rel="stylesheet" href="/maplibre-gl.css"/>
+<script>
+(function(){
+  const origFetch = window.fetch;
+  let inFlightMutations = 0;
+
+  window.fetch = async function(input, init) {
+    const url = typeof input === 'string' ? input : (input && input.url ? input.url : '');
+    const method = ((init && init.method) || 'GET').toUpperCase();
+    const isMutation = url.includes('/api/') && method !== 'GET';
+
+    if (isMutation) {
+      if (inFlightMutations > 0) {
+        return new Response(JSON.stringify({ error: 'Action déjà en cours, patientez...' }), { status: 429, headers: { 'Content-Type': 'application/json' } });
+      }
+      inFlightMutations++;
+    }
+
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 10000);
+    const mergedInit = Object.assign({}, init || {}, { signal: (init && init.signal) || ctrl.signal });
+
+    try {
+      return await origFetch.call(this, input, mergedInit);
+    } catch (err) {
+      if (isMutation) {
+        const msg = (err && err.name === 'AbortError')
+          ? 'Délai dépassé (10s) : vérifiez votre connexion 4G et réessayez.'
+          : 'Coupure réseau détectée : vérifiez votre connexion internet.';
+        alert('⚠️ ' + msg);
+      }
+      throw err;
+    } finally {
+      clearTimeout(timer);
+      if (isMutation) inFlightMutations = Math.max(0, inFlightMutations - 1);
+    }
+  };
+})();
+</script>
 <script src="/maplibre-gl.js"></script>
 <style>
   :root{--bg:#f4f7fb;--card:#fff;--ink:#0f172a;--muted:#64748b;--brand:#0b5ed7;--border:#e2e8f0}

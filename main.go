@@ -1085,6 +1085,7 @@ var tb, tn int64
 if rows.Scan(&id, &cn, &ins, &pl, &veh, &vin, &vp, &ij, &tb, &tn, &pj) == nil {
 list = append(list, map[string]any{"id": id, "claim_no": cn, "insurer": ins, "plate": pl, "vehicle": veh, "vin": vin, "vetuste_pct": vp, "items_json": ij, "total_brut": tb, "total_net": tn, "payload_json": pj})
 }
+_ = rows.Err()
 }
 writeJSON(w, 200, map[string]any{"dossiers": list})
 case http.MethodPost:
@@ -1141,6 +1142,7 @@ var exp time.Time
 if rows.Scan(&id, &cab, &em, &ph, &per, &exp) == nil {
 out = append(out, map[string]any{"id": id, "cabinet_name": cab, "email": em, "phone": ph, "period": per, "expires_at": exp.UTC().Format(time.RFC3339), "expired": !exp.After(time.Now())})
 }
+_ = rows.Err()
 }
 writeJSON(w, 200, map[string]any{"accounts": out})
 case http.MethodPost:
@@ -1185,6 +1187,7 @@ var code, op, st, at string
 if rows.Scan(&code, &op, &st, &at) == nil {
 out = append(out, map[string]any{"code": code, "operator": op, "status": st, "scanned_at": at})
 }
+_ = rows.Err()
 }
 writeJSON(w, 200, map[string]any{"cards": out})
 case http.MethodPost:
@@ -1414,6 +1417,7 @@ var allowInst bool
 if rows.Scan(&id, &ident, &plan, &status, &ipAddr, &allowInst, &exp, &created) == nil {
 out = append(out, map[string]any{"id": id, "identity": ident, "plan": plan, "status": status, "ip_addr": ipAddr, "allow_install": allowInst, "expires_at": exp, "created_at": created})
 }
+_ = rows.Err()
 }
 writeJSON(w, 200, map[string]any{"accounts": out})
 

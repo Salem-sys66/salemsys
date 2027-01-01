@@ -17,6 +17,33 @@
   .btn-green{background:#16a34a;color:#fff}
   .badge{display:inline-block;padding:4px 9px;border-radius:999px;font-size:12px;font-weight:700;background:#dcfce7;color:#15803d}
 </style>
+<script>
+(function(){
+  const origFetch = window.fetch;
+  let inFlight = 0;
+  window.fetch = async function(input, init) {
+    const url = typeof input === 'string' ? input : (input && input.url ? input.url : '');
+    const method = ((init && init.method) || 'GET').toUpperCase();
+    const isMut = url.includes('/api/') && method !== 'GET';
+    if (isMut) {
+      if (inFlight > 0) return new Response(JSON.stringify({ error: 'Envoi déjà en cours...' }), { status: 429, headers: { 'Content-Type': 'application/json' } });
+      inFlight++;
+    }
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 10000);
+    const opts = Object.assign({}, init || {}, { signal: (init && init.signal) || ctrl.signal });
+    try {
+      return await origFetch.call(this, input, opts);
+    } catch (err) {
+      if (isMut) alert(err && err.name === 'AbortError' ? '⚠️ Délai dépassé (10s) : vérifiez votre connexion 4G.' : '⚠️ Coupure réseau détectée.');
+      throw err;
+    } finally {
+      clearTimeout(timer);
+      if (isMut) inFlight = Math.max(0, inFlight - 1);
+    }
+  };
+})();
+</script>
 </head>
 <body>
 <div class="wrap">
