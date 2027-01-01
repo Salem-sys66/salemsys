@@ -70,20 +70,36 @@ document.getElementById('mat').addEventListener('input', function(){
   const d = this.value.replace(/\D/g,'').slice(0,11);
   this.value = d.length>9 ? d.slice(0,6)+'-'+d.slice(6,9)+'-'+d.slice(9) : d.length>6 ? d.slice(0,6)+'-'+d.slice(6) : d;
 });
+const telEl = document.getElementById('tel');
+if (telEl) { telEl.setAttribute('maxlength','10'); telEl.addEventListener('input', function(){ this.value = this.value.replace(/\D/g,'').slice(0,10); }); }
 async function envoyerSOS() {
-  const r = await fetch('/api/assistance/sos-assure', {
-    method: 'POST', headers: {'Content-Type':'application/json'},
-    body: JSON.stringify({
-      assure_nom: document.getElementById('nom').value || 'Assuré Mobile',
-      assure_tel: document.getElementById('tel').value || '0550000000',
-      matricule: document.getElementById('mat').value || '110000-116-16',
-      modele: document.getElementById('mod').value || 'Véhicule léger',
-      type_sinistre: document.getElementById('sin').value,
-      gabarit: document.getElementById('gab').value,
-      lat, lng
-    })
-  });
-  if (r.ok) alert("✅ Position transmise à votre compagnie d'assurance ! Le dépanneur le plus proche est en cours d'attribution.");
+  const btn = document.querySelector('button.btn');
+  const oldTxt = btn ? btn.textContent : '';
+  if (btn) { btn.textContent = '⏳ Transmission GPS en cours...'; btn.disabled = true; }
+  try {
+    const agId = new URLSearchParams(window.location.search).get('agence') || '';
+    const r = await fetch('/api/assistance/sos-assure', {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({
+        agence_id: agId,
+        assure_nom: document.getElementById('nom').value || 'Assuré Mobile',
+        assure_tel: document.getElementById('tel').value || '0550000000',
+        matricule: document.getElementById('mat').value || '110000-116-16',
+        modele: document.getElementById('mod').value || 'Véhicule léger',
+        type_sinistre: document.getElementById('sin').value,
+        gabarit: document.getElementById('gab').value,
+        lat, lng
+      })
+    });
+    if (r.ok) {
+      alert("✅ Position transmise à votre compagnie d'assurance ! Le dépanneur le plus proche est en cours d'attribution.");
+    } else {
+      const err = await r.json().catch(() => ({}));
+      alert("⚠️ Erreur d'envoi : " + (err.error || r.status));
+    }
+  } finally {
+    if (btn) { btn.textContent = oldTxt; btn.disabled = false; }
+  }
 }
 </script>
 </body>
