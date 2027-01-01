@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Salem-Sys Assistance Algérie — Multi-Compagnies & Suivi GPS</title>
+<title>Assistance Algérie — Multi-Compagnies & Suivi GPS</title>
 <link rel="icon" type="image/svg+xml" href="/salemsys-logo.svg"/>
 <link rel="stylesheet" href="/maplibre-gl.css"/>
 <script>
@@ -82,7 +82,7 @@
 </head>
 <body>
 <header>
-  <div class="brand"><img src="/salemsys-logo.svg" alt="Salem-Sys" style="width:34px;height:36px;vertical-align:middle"/> SALEM-SYS ASSISTANCE ALGÉRIE <span class="pill" id="roleBadge">MULTI-COMPAGNIES • 58 WILAYAS</span></div>
+  <div class="brand"><img src="/salemsys-logo.svg" alt="Salem-Sys" style="width:34px;height:36px;vertical-align:middle"/> ASSISTANCE ALGÉRIE <span class="pill" id="roleBadge">MULTI-COMPAGNIES • 58 WILAYAS</span></div>
 <div style="display:flex;gap:7px;align-items:center;margin-left:auto"><button id="btnUsersAdmin" onclick="ouvrirUtilisateurs()" style="background:#e0f2fe;color:#0369a1;border-color:#bae6fd;font-weight:700;padding:7px 11px;border-radius:8px;border:1px solid #bae6fd;cursor:pointer">👥 Utilisateurs</button><button id="btnAuthModal" onclick="openModal('loginModal')" style="background:#0b5ed7;color:#fff;border:none;font-weight:800;padding:7px 13px;border-radius:8px;cursor:pointer">🔐 Sign In</button><button id="btnLogout" onclick="seDeconnecter()" title="Déconnexion" style="display:none;background:#fef2f2;color:#dc2626;border:1px solid #fecaca;font-weight:700;padding:7px 10px;border-radius:8px;cursor:pointer">🚪</button></div>
   <div class="nav" style="width:100%" style="display:flex;gap:7px;flex-wrap:wrap;align-items:center">
     <select id="sessionCompSel" onchange="changerSessionCompagnie()" style="background:#eff6ff;color:#0b5ed7;border-color:#bfdbfe;max-width:230px">
@@ -159,7 +159,7 @@
   </div>
 </div>
 <div id="loginModal" class="modal" style="display:flex">
-  <div style="position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:12px 22px;background:rgba(7,11,25,.65);border-bottom:1px solid rgba(255,255,255,.12)"><div style="display:flex;align-items:center;gap:10px"><img src="/salemsys-logo.svg" alt="Salem-Sys" style="width:30px;height:32px"><span style="color:#fff;font-weight:800;font-size:15px">Salem-Sys Assistance Algérie</span></div><a href="/" style="background:rgba(255,255,255,.12);color:#fff;padding:7px 14px;border-radius:9px;text-decoration:none;font-size:12.5px;font-weight:700;border:1px solid rgba(255,255,255,.2)">← Portail Salem-Sys</a></div>
+  <div style="position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:12px 22px;background:rgba(7,11,25,.65);border-bottom:1px solid rgba(255,255,255,.12)"><div style="display:flex;align-items:center;gap:10px"><img src="/salemsys-logo.svg" alt="Salem-Sys" style="width:30px;height:32px"><span style="color:#fff;font-weight:800;font-size:15px">Assistance Algérie</span></div><a href="/" style="background:rgba(255,255,255,.12);color:#fff;padding:7px 14px;border-radius:9px;text-decoration:none;font-size:12.5px;font-weight:700;border:1px solid rgba(255,255,255,.2)">← Portail Salem-Sys</a></div>
   <div class="sheet" style="text-align:center">
     <img src="/salemsys-logo.svg" alt="Salem-Sys" style="width:54px;height:58px;margin-bottom:8px">
     <h2 style="justify-content:center;font-size:20px;color:#fff;margin:0 0 6px">Connexion Espace Assurance</h2>
@@ -179,6 +179,24 @@
     <div style="margin-top:10px;font-size:12px;color:#94a3b8">Pas encore abonné ? <a href="/#abonnements" style="color:#60a5fa;font-weight:700">Activer un compte sur SalemSys</a></div>
   </div>
 </div>
+<div id="usersModal" class="modal"><div class="sheet" style="max-width:860px">
+  <div style="display:flex;justify-content:space-between;border-bottom:2px solid #0b5ed7;padding-bottom:8px"><h3 style="margin:0;color:#0b5ed7">👥 Gestion des Comptes Clients (DG / DR / Agences N°)</h3><button class="btn-sm" onclick="closeModal('usersModal')">Fermer</button></div>
+  <div class="row2" style="margin-top:8px">
+    <div><label>Nom / Intitulé *</label><input id="nuNom" placeholder="Ex: Agence N° 1642 — SAA Bab Ezzouar"></div>
+    <div><label>Niveau Hiérarchique *</label><select id="nuRole"><option value="AGENCE">📍 Agence N°</option><option value="DIRECTION_REGIONALE">🏢 Direction Régionale (Secteur)</option><option value="DIRECTION_GENERALE">🏛️ Direction Générale</option><option value="SUPER_ADMIN">👑 Super Admin</option></select></div>
+  </div>
+  <div class="row2">
+    <div><label>Email de connexion *</label><input id="nuEmail" placeholder="ag1642@saa.dz"></div>
+    <div><label>Mot de passe *</label><input id="nuPass" placeholder="saa2026"></div>
+  </div>
+  <div class="row2">
+    <div><label>Compagnie d'Assurance</label><select id="nuComp"></select></div>
+    <div><label>Secteur / DR</label><input id="nuSec" placeholder="Ex: DR Alger Est"></div>
+  </div>
+  <label>Agence rattachée (si rôle = Agence N°)</label><select id="nuAg"></select>
+  <button class="btn" onclick="creerUtilisateur()">➕ Créer ce Compte Client</button>
+  <div style="max-height:240px;overflow:auto;margin-top:12px"><table><thead><tr><th>Nom</th><th>Email</th><th>Rôle</th><th>Compagnie / Secteur</th><th>Action</th></tr></thead><tbody id="tbUsers"></tbody></table></div>
+</div></div>
 <div id="factModal" class="modal"><div class="sheet" style="max-width:880px">
   <div style="display:flex;justify-content:space-between;border-bottom:2px solid #0b5ed7;padding-bottom:8px"><h3 style="margin:0;color:#0b5ed7">📊 Facturation &amp; État Financier par Compagnie / Agence</h3><div style="display:flex;gap:6px"><button class="btn-sm btn-ok" onclick="exporterFacturationCSV()">📥 Export Excel (CSV)</button><button class="btn-sm" onclick="closeModal('factModal')">Fermer</button></div></div>
   <div id="factKpis" style="display:flex;gap:14px;margin:10px 0;font-size:13px;font-weight:700;color:#0b5ed7"></div>
@@ -202,7 +220,7 @@
   <div class="sheet" style="max-width:760px;max-height:90vh;overflow:auto">
     <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #0b5ed7;padding-bottom:10px">
       <div>
-        <h3 style="margin:0;color:#0b5ed7">📘 GUIDE D'UTILISATION — SALEM-SYS ASSISTANCE ALGÉRIE</h3>
+        <h3 style="margin:0;color:#0b5ed7">📘 GUIDE D'UTILISATION — ASSISTANCE ALGÉRIE</h3>
         <small>Plateforme SaaS Multi-Compagnies (58 Wilayas) • Dépannage GPS &amp; Passerelle Expert Auto</small>
       </div>
       <div class="no-print" style="display:flex;gap:6px">
