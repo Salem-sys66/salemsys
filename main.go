@@ -1029,7 +1029,7 @@ return
 }
 var id, ph string
 var exp time.Time
-if a.adminEmail != "" && strings.EqualFold(strings.TrimSpace(in.Email), a.adminEmail) && in.Password == a.adminPassword { http.SetCookie(w, &http.Cookie{Name: "salemsys_expauto", Value: "ADMIN_CABINET", Path: "/", HttpOnly: true, MaxAge: 86400 * 30}); writeJSON(w, 200, map[string]any{"ok": true, "cabinet": "Super Admin SalemSys"}); return }; err := a.db.QueryRowContext(r.Context(), "SELECT id, password_hash, expires_at FROM expert_auto_accounts WHERE lower(email)=lower($1)", strings.TrimSpace(in.Email)).Scan(&id, &ph, &exp)
+if a.adminEmail != "" && strings.EqualFold(strings.TrimSpace(in.Email), a.adminEmail) && in.Password == a.adminPassword { _, _ = a.db.ExecContext(r.Context(), `INSERT INTO expert_auto_accounts (id, cabinet_name, email, phone, password_hash, period, expires_at) VALUES ($1,$2,$3,$4,$5,$6,$7) ON CONFLICT (id) DO UPDATE SET expires_at = EXCLUDED.expires_at`, "EA-SUPERADMIN", "Cabinet Super Admin SalemSys", a.adminEmail, "0550000000", "ADMIN", "Annuel", time.Now().AddDate(10,0,0)); http.SetCookie(w, &http.Cookie{Name: "ea_session", Value: "EA-SUPERADMIN." + a.eaSign("EA-SUPERADMIN"), Path: "/", HttpOnly: true, SameSite: http.SameSiteLaxMode, MaxAge: 86400 * 30}); writeJSON(w, 200, map[string]string{"status": "ok"}); return }; err := a.db.QueryRowContext(r.Context(), "SELECT id, password_hash, expires_at FROM expert_auto_accounts WHERE lower(email)=lower($1)", strings.TrimSpace(in.Email)).Scan(&id, &ph, &exp)
 if err != nil || !checkEaPassword(ph, in.Password) {
 writeJSON(w, 401, map[string]string{"error": "Identifiant ou mot de passe incorrect."})
 return
