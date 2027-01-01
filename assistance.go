@@ -157,6 +157,12 @@ created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 	if err := a.db.QueryRowContext(ctx, `SELECT COUNT(*) FROM assistance_users`).Scan(&cntUsr); err == nil && cntUsr == 0 {
 		_, _ = a.db.ExecContext(ctx, `INSERT INTO assistance_users (id, email, password, nom, role, compagnie_id, secteur, agence_id) VALUES ('USR-SA','admin@salemsys.dz','admin123','SalemSys Super Admin','SUPER_ADMIN','','',''),('USR-DG-CIAR','dg@ciar.dz','ciar123','Direction Générale CIAR','DIRECTION_GENERALE','COMP-CIAR','',''),('USR-DG-SAA','dg@saa.dz','saa123','Direction Générale SAA','DIRECTION_GENERALE','COMP-SAA','',''),('USR-DR-SAA-O','dr.ouest@saa.dz','saa123','DR Alger Ouest — SAA','DIRECTION_REGIONALE','COMP-SAA','DR Alger Ouest',''),('USR-AG-1630','ag1630@saa.dz','saa123','Agence N° 1630 — SAA Birkhadem','AGENCE','COMP-SAA','DR Alger Ouest','AG-SAA-BIRKHADEM'),('USR-AG-1601','ag1601@ciar.dz','ciar123','Agence N° 1601 — CIAR El Biar','AGENCE','COMP-CIAR','DR Alger Ouest','AG-CIAR-ELBIAR') ON CONFLICT (id) DO NOTHING`)
 	}
+	_, _ = a.db.ExecContext(ctx, `INSERT INTO expert_auto_dossiers (id, account_id, claim_no, insurer, plate, vehicle, total_brut, total_net, payload_json)
+SELECT 'EA-' || i.id, COALESCE((SELECT id FROM expert_auto_accounts ORDER BY CASE WHEN id='EA-SUPERADMIN' THEN 1 ELSE 0 END LIMIT 1), 'EA-SUPERADMIN'),
+i.code, COALESCE(c.nom, i.compagnie_id), i.matricule, i.modele, i.total_da, i.total_da,
+json_build_object('fields', json_build_object('f_caseNo', i.code, 'f_status', 'Nouveau', 'f_insured', i.assure_nom, 'f_plate', i.matricule, 'f_brand', i.modele, 'f_place', i.wilaya, 'f_insurer', COALESCE(c.nom, i.compagnie_id), 'f_obs', 'Importé depuis Assistance Algérie'))::text
+FROM interventions i LEFT JOIN compagnies_assurance c ON c.id = i.compagnie_id
+WHERE i.statut = 'TERMINEE' ON CONFLICT (id) DO NOTHING`)
 	var cntComp int
 	if err := a.db.QueryRowContext(ctx, `SELECT COUNT(*) FROM compagnies_assurance`).Scan(&cntComp); err == nil && cntComp < 13 {
 		compSeeds := []string{
@@ -784,7 +790,7 @@ FROM interventions WHERE id = $1
 	}
 
 	var accID string
-	if err := a.db.QueryRowContext(ctx, `SELECT id FROM expert_auto_accounts LIMIT 1`).Scan(&accID); err == nil && accID != "" {
+	if err := a.db.QueryRowContext(ctx, `SELECT id FROM expert_auto_accounts ORDER BY CASE WHEN id='EA-SUPERADMIN' THEN 1 ELSE 0 END LIMIT 1`).Scan(&accID); err != nil || accID == "" { accID = "EA-SUPERADMIN" }; if accID != "" {
 		payload := fmt.Sprintf(`{"fields":{"f_caseNo":"%s","f_status":"Nouveau","f_insured":"%s","f_plate":"%s","f_brand":"%s","f_place":"%s","f_insurer":"%s","f_obs":"Importé depuis Salem-Sys Assistance [%s - %s] (%s - %d DA)"}}`,
 			code, assure, matricule, modele, wilaya, compNom, compNom, wilaya, typeSin, totalDA)
 		_, _ = a.db.ExecContext(ctx, `
