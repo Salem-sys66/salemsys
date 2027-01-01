@@ -718,6 +718,14 @@ async function exporterFacturationCSV() {
 function ouvrirOptionsCompagnies() { document.getElementById('optCompSel').innerHTML = (lastData.compagnies||[]).map(c=>`<option value="${c.ID}">${c.Code} — ${c.Nom}</option>`).join(''); chargerOptionsComp(); openModal('optsModal'); }
 function chargerOptionsComp() { const c = (lastData.compagnies||[]).find(x=>x.ID===document.getElementById('optCompSel').value); if(!c)return; document.getElementById('optForfait').value=c.ForfaitUrbain; document.getElementById('optKm').value=c.TarifKm; let o={}; try{o=JSON.parse(c.OptionsJSON||'{}')}catch(e){} document.getElementById('optAntiDetour').checked=o.anti_detour!==false; document.getElementById('optExpertSync').checked=o.expert_sync!==false; document.getElementById('optNuit').checked=!!o.majoration_nuit; document.getElementById('optExport').checked=!!o.export_avancé; }
 async function sauverOptionsComp() { const o = JSON.stringify({anti_detour:document.getElementById('optAntiDetour').checked, expert_sync:document.getElementById('optExpertSync').checked, majoration_nuit:document.getElementById('optNuit').checked, export_avancé:document.getElementById('optExport').checked}); await fetch('/api/assistance/company-options',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({CompagnieID:document.getElementById('optCompSel').value, Forfait:parseInt(document.getElementById('optForfait').value)||3500, TarifKm:parseInt(document.getElementById('optKm').value)||150, OptionsJSON:o})}); alert('✅ Options enregistrées !'); closeModal('optsModal'); refresh(); }
+function viderFormulaireAssure() {
+  ['assure','assureNom','tel','assureTel','plate','matricule','modele','piece','pieceInput'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = '';
+  });
+  const sb = document.getElementById('sosAlertBanner');
+  if (sb) sb.style.display = 'none';
+}
 async function lancerDispatch() {
   const btnD = document.querySelector("#sosAlertBanner button");
   const oldTxt = btnD ? btnD.textContent : "⚡ Dispatcher Immediatement";
@@ -753,7 +761,7 @@ async function lancerDispatch() {
     const res = await r.json();
     if (!r.ok) { alert(res.error || 'Erreur lors du dispatch'); return; }
     await refresh();
-    if (res.id) ouvrirBon(res.id);
+    viderFormulaireAssure(); if (res.id) ouvrirBon(res.id);
     else if (lastData.interventions && lastData.interventions.length) ouvrirBon(lastData.interventions[0].ID);
   } catch (err) {
     alert('Erreur dispatch : ' + err.message);
@@ -785,7 +793,7 @@ function toggleLiveCamion() {
 async function simulerTrajetRoute(id, lat, lng) { const sLat = parseFloat(document.getElementById('lat').value)||36.7667, sLng = parseFloat(document.getElementById('lng').value)||3.0333; await fetch('/api/assistance/maj-gps', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ depanneur_id: id, lat: lat + (sLat-lat)*0.3, lng: lng + (sLng-lng)*0.3 }) }); refresh(); }
 async function simulerArretSuspect(id, lat, lng) { await fetch('/api/assistance/maj-gps', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ depanneur_id: id, lat, lng }) }); refresh(); }
 async function resetFlotte() { const r = await fetch('/api/assistance/reset-flotte', { method: 'POST' }); if (r.ok) { await refresh(); alert('✅ Flotte libérée !'); } }
-async function cloturer(id) { await fetch('/api/assistance/cloturer', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ intervention_id: id }) }); alert('✔ Mission clôturée et transmise à Expert Automobile Algérie !'); refresh(); }
+async function cloturer(id) { viderFormulaireAssure(); await fetch('/api/assistance/cloturer', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ intervention_id: id }) }); alert('✔ Mission clôturée et transmise à Expert Automobile Algérie !'); refresh(); }
 function ouvrirBon(id) {
   const iv = (lastData.interventions || []).find(x => x.ID === id); if (!iv) return;
   const d = (lastData.depanneurs || []).find(x => x.ID === iv.DepanneurID), p = (lastData.partenaires || []).find(x => x.ID === iv.PartenaireID);
@@ -820,7 +828,7 @@ function activerModeDemoLocal() {
 setTimeout(initRealMap, 200);
 if (localStorage.getItem('ss_assur_em')) { document.getElementById('logEmail').value = localStorage.getItem('ss_assur_em'); document.getElementById('logPass').value = localStorage.getItem('ss_assur_pw')||''; }
 if (window.location.pathname.includes('demo-assistance')) { activerModeDemoLocal(); } else { verifierSessionAuth().then(() => { refresh(); majAgenceSelect(); }); }
-setInterval(refresh, 5000); setInterval(verifierSOSAssure, 4000);
+setInterval(refresh, 5000); setInterval(verifierSOSAssure, 4000); setInterval(() => { const sb = document.getElementById("sosAlertBanner"); const hasEnCours = (lastData.interventions || []).some(i => i.Statut === "EN_COURS"); if ((!sb || sb.style.display === "none") && !hasEnCours) viderFormulaireAssure(); }, 4000);
 </script>
 </body>
 </html>
